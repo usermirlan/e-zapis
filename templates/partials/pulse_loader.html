@@ -1,0 +1,85 @@
+{% comment %}
+  Clinic-style loading overlay: an ECG line runs across a monitor while a page loads or a form is sent.
+  Shows only if the wait is noticeable (no flash on fast pages). A form or link can set its own text
+  with data-loader-label="…"; data-no-loader turns it off for that element.
+{% endcomment %}
+<div id="pulse-loader" class="pl-wrap" role="status" aria-live="polite" aria-hidden="true">
+  <div class="pl-card">
+    <svg class="pl-ecg" viewBox="0 0 240 80" aria-hidden="true">
+      <defs>
+        <linearGradient id="pl-fade" x1="0" x2="1">
+          <stop offset="0" stop-color="var(--primary, #0e7490)" stop-opacity="0"/>
+          <stop offset=".25" stop-color="var(--primary, #0e7490)" stop-opacity="1"/>
+          <stop offset="1" stop-color="var(--accent, #14b8a6)" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      <g class="pl-grid">
+        <path d="M0 20H240M0 40H240M0 60H240M40 0V80M80 0V80M120 0V80M160 0V80M200 0V80"/>
+      </g>
+      <path class="pl-base" d="M0 44 H70 L80 44 L86 30 L92 44 L100 44 L106 8 L114 72 L122 44 L132 44 L140 36 L150 44 H240"/>
+      <path class="pl-line" pathLength="100" d="M0 44 H70 L80 44 L86 30 L92 44 L100 44 L106 8 L114 72 L122 44 L132 44 L140 36 L150 44 H240"/>
+    </svg>
+    <div class="pl-row">
+      <svg class="pl-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+      <span id="pulse-loader-label" data-page="{% if request.LANGUAGE_CODE == 'ky' %}Бет ачылууда…{% else %}Открываем страницу…{% endif %}" data-form="{% if request.LANGUAGE_CODE == 'ky' %}Жөнөтүлүүдө…{% else %}Отправляем…{% endif %}"></span>
+    </div>
+  </div>
+</div>
+<style>
+  .pl-wrap{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:color-mix(in srgb,var(--dark,#f4f7fa) 72%,transparent);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .pl-wrap.on{opacity:1;visibility:visible}
+  .pl-card{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.25rem 1.5rem 1rem;border-radius:18px;background:var(--dark2,#fff);border:1px solid var(--border,rgba(0,0,0,.08));box-shadow:0 18px 50px rgba(15,40,60,.16)}
+  .pl-ecg{width:240px;height:80px;border-radius:10px;background:color-mix(in srgb,var(--primary,#0e7490) 6%,transparent)}
+  .pl-grid path{stroke:var(--primary,#0e7490);stroke-opacity:.09;stroke-width:1;fill:none}
+  .pl-base{fill:none;stroke:var(--primary,#0e7490);stroke-opacity:.14;stroke-width:2;stroke-linejoin:round}
+  .pl-line{fill:none;stroke:url(#pl-fade);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34 66;animation:pl-run 1.6s linear infinite}
+  .pl-row{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.92rem;color:var(--text-main,#0f172a)}
+  .pl-heart{width:18px;height:18px;fill:#ef4444;animation:pl-beat 1.6s ease-in-out infinite;transform-origin:center}
+  @keyframes pl-run{from{stroke-dashoffset:34}to{stroke-dashoffset:-66}}
+  @keyframes pl-beat{0%,40%,100%{transform:scale(1)}48%{transform:scale(1.28)}56%{transform:scale(.96)}64%{transform:scale(1.14)}}
+  @media (prefers-reduced-motion:reduce){.pl-line,.pl-heart{animation:none}.pl-line{stroke-dasharray:none}}
+</style>
+<script>
+(function () {
+  var box = document.getElementById('pulse-loader');
+  var label = document.getElementById('pulse-loader-label');
+  if (!box) return;
+  var timer = null;
+  function show(text, delay) {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      label.textContent = text;
+      box.classList.add('on');
+      box.setAttribute('aria-hidden', 'false');
+    }, delay);
+  }
+  function hide() {
+    clearTimeout(timer);
+    box.classList.remove('on');
+    box.setAttribute('aria-hidden', 'true');
+  }
+  window.pulseLoader = { show: function (t) { show(t || label.dataset.page, 0); }, hide: hide };
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || f.hasAttribute('data-no-loader') || f.target === '_blank') return;
+    if ((f.method || 'get').toLowerCase() === 'get' && !f.hasAttribute('data-loader-label')) return;
+    show(f.getAttribute('data-loader-label') || label.dataset.form, 150);
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== '_self') return;
+    if (a.hasAttribute('download') || a.hasAttribute('data-no-loader')) return;
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:|https?:\/\/wa\.me)/i.test(href)) return;
+    if (a.origin !== location.origin) return;
+    if (a.pathname === location.pathname && a.search === location.search && a.hash) return;
+    show(a.getAttribute('data-loader-label') || label.dataset.page, 350);
+  });
+
+  window.addEventListener('pageshow', hide);
+  window.addEventListener('pagehide', function () { clearTimeout(timer); });
+})();
+</script>

@@ -249,7 +249,7 @@
     </div>
 
     <!-- Form -->
-    <form method="POST">
+    <form method="POST" data-loader-label="{% if request.LANGUAGE_CODE == 'ky' %}Жазылуу ырасталууда…{% else %}Подтверждаем запись…{% endif %}">
       {% csrf_token %}
 
       <div class="mb-4">
