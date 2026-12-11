@@ -179,7 +179,7 @@
 
     .nav-logo { display: flex; align-items: center; gap: .55rem; text-decoration: none; flex-shrink: 0; }
     .logo-pulse-wrap {
-      width: 30px; height: 30px;
+      width: 34px; height: 34px;
       background: transparent;
       border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
@@ -189,7 +189,7 @@
     .logo-pulse-icon { font-size: 1.45rem; color: var(--primary); line-height: 1; }
     .logo-txt { font-family: var(--f2); font-size: 1.18rem; font-weight: 800; color: var(--text-main); letter-spacing: -.4px; line-height: 1; }
     .logo-txt span { color: var(--text-main); }
-    .logo-sub { display: none; }
+    .logo-sub { display: block; font-size: .64rem; font-weight: 500; color: var(--text-light); letter-spacing: .1px; margin-top: 2px; text-transform: none; }
 
     .nav-links { display: flex; gap: .15rem; list-style: none; margin: 0 auto 0 1.2rem; }
     .nav-links a {
@@ -593,11 +593,14 @@
       .f-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
     }
     @media (max-width: 768px) {
-      .hamburger { display: flex; }
+      .hamburger { display: flex; flex-shrink: 0; }
       .mobile-drawer { display: flex; }
-      .pnav-row { padding: .7rem 1rem; }
-      .main-content { padding-top: 68px; }
-      .nav-links, .btn-outline-g.nav-btn-hide, .btn-gold-nav.nav-btn-hide { display: none; }
+      .pnav-row { padding: .65rem 1rem; gap: .5rem; }
+      .main-content { padding-top: 64px; }
+      .nav-links,
+      .nav-btn-hide,
+      .nav-loc { display: none !important; }
+      .nav-acts { gap: .35rem; }
       .srv-grid, .docs-grid { grid-template-columns: 1fr; }
       .f-inner { grid-template-columns: 1fr; gap: 1.8rem; }
       .f-bottom { flex-direction: column; gap: .4rem; text-align: center; }
@@ -607,12 +610,14 @@
       .section { padding: 3.2rem 1.25rem; }
     }
     @media (max-width: 480px) {
-      .logo-txt { font-size: 1.05rem; }
-      .logo-sub { display: none; }
-      .logo-pulse-wrap { width: 36px; height: 36px; }
-      .logo-pulse-icon { font-size: 1.15rem; }
-      .theme-toggle { width: 36px; height: 36px; font-size: 1rem; }
-      .nav-acts { gap: .35rem; }
+      .pnav-row { padding: .6rem .85rem; }
+      .logo-txt { font-size: 1.02rem; }
+      .logo-sub { display: block; font-size: .64rem; font-weight: 500; color: var(--text-light); letter-spacing: .1px; margin-top: 2px; text-transform: none; }
+      .logo-pulse-wrap { width: 26px; height: 26px; }
+      .logo-pulse-icon { font-size: 1.22rem; }
+      .theme-toggle { width: 34px !important; height: 34px !important; font-size: .95rem; }
+      .custom-dropdown-toggle { padding: 0 6px !important; font-size: .82rem !important; }
+      .nav-acts { gap: .25rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -644,9 +649,13 @@
   <div class="pnav-row">
   <a href="{% url 'home' %}" class="nav-logo">
     <div class="logo-pulse-wrap">
-      <div class="logo-pulse-icon"><i class="bi bi-plus-square-fill"></i></div>
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M13 4.5C13 3.67 13.67 3 14.5 3H21.5C22.33 3 23 3.67 23 4.5V13H31.5C32.33 13 33 13.67 33 14.5V21.5C33 22.33 32.33 23 31.5 23H23V31.5C23 32.33 22.33 33 21.5 33H14.5C13.67 33 13 32.33 13 31.5V23H4.5C3.67 23 3 22.33 3 21.5V14.5C3 13.67 3.67 13 4.5 13H13V4.5Z" stroke="var(--primary)" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M12.5 23.5C12.5 17.5 17.5 12.5 24 12.5C24 19 19 24 12.5 23.5Z" fill="var(--primary)"/>
+        <path d="M12.5 23.5C15.5 20.5 18.5 17.5 22 14.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
     </div>
-    <span class="logo-txt">Мед<span>Запись</span><small class="logo-sub">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерге жазылуу{% else %}Запись к врачу{% endif %}</small></span>
+    <span class="logo-txt">Мед<span>Запись</span><small class="logo-sub">{% if request.LANGUAGE_CODE == 'ky' %}клиника &amp; онлайн-жазылуу{% else %}клиника &amp; онлайн-запись{% endif %}</small></span>
   </a>
 
   <ul class="nav-links">
