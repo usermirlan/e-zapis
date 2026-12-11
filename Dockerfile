@@ -17,5 +17,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 6. Долбоордун калган бардык файлдарын контейнерге көчүрөбүз
 COPY . /app/
 
-# 7. Django серверин иштетүүчү команда
-CMD python manage.py migrate && python manage.py runserver 0.0.0.0:8000
+# 6.1 Статикалык файлдарды (админка, CSS, JS) чогултабыз
+RUN SECRET_KEY=build-temp-key DEBUG=False python manage.py collectstatic --noinput
+
+# 7. Django (ASGI/Daphne) серверин иштетүүчү команда
+CMD sh -c "python manage.py migrate && daphne -b 0.0.0.0 -p ${PORT:-8000} clinic_queue.asgi:application"
