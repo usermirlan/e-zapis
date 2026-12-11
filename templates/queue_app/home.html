@@ -77,6 +77,8 @@
     .stats-bar-sec .s-num { font-size: 1.9rem; }
     .stats-bar-sec .s-lbl { font-size: .68rem; }
   }
+  .srv-card { padding-bottom: 2.6rem !important; }
+  .srv-desc { padding-right: 1.5rem; }
 </style>
 <!-- ===================== HERO ===================== -->
 <section class="hero hero-sec">
@@ -236,25 +238,25 @@
         {% if svc.is_new %}<span class="srv-new" style="position:absolute; top:1rem; right:1rem; background:linear-gradient(135deg,var(--gold),var(--blue)); color:#fff; font-size:.65rem; font-weight:800; padding:.2rem .6rem; border-radius:50px; text-transform:uppercase; letter-spacing:.5px;">NEW</span>{% endif %}
       </a>
       {% empty %}
-      <div class="srv-card c-gd reveal">
+      <a href="{% url 'services' %}" class="srv-card c-gd reveal">
         <div class="srv-ico gd">🫀</div>
         <div class="srv-name">Кардиология</div>
         <div class="srv-desc">Диагностика и лечение сердечно-сосудистых заболеваний с применением современных методов.</div>
         <div class="srv-arrow">→</div>
-      </div>
-      <div class="srv-card c-vt reveal" style="transition-delay:.1s">
+      </a>
+      <a href="{% url 'services' %}" class="srv-card c-vt reveal" style="transition-delay:.1s">
         <div class="srv-ico vt">🧠</div>
         <div class="srv-name">Неврология</div>
         <div class="srv-desc">Диагностика и лечение заболеваний нервной системы, головного и спинного мозга.</div>
         <div class="srv-arrow">→</div>
-      </div>
-      <div class="srv-card c-cy reveal" style="transition-delay:.2s">
+      </a>
+      <a href="{% url 'services' %}" class="srv-card c-cy reveal" style="transition-delay:.2s">
         <div class="srv-ico cy">🦷</div>
         <div class="srv-name">Стоматология</div>
         <div class="srv-desc">Профессиональная помощь: от профилактики до сложного протезирования.</div>
         <div class="srv-arrow">→</div>
         <span class="srv-new" style="position:absolute; top:1rem; right:1rem; background:linear-gradient(135deg,var(--gold),var(--blue)); color:#fff; font-size:.65rem; font-weight:800; padding:.2rem .6rem; border-radius:50px; text-transform:uppercase; letter-spacing:.5px;">NEW</span>
-      </div>
+      </a>
       {% endfor %}
     </div>
   </div>

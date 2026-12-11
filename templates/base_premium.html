@@ -1119,9 +1119,9 @@
     <div class="f-col">
       <h4>Поддержка</h4>
       <ul>
-        <li><a href="#">FAQ</a></li>
-        <li><a href="#">Контакты</a></li>
-        <li><a href="#">Политика конфид.</a></li>
+        <li><a href="#faq" onclick="openSupportModal('faq'); return false;">FAQ</a></li>
+        <li><a href="#contacts" onclick="openSupportModal('contacts'); return false;">Контакты</a></li>
+        <li><a href="#privacy" onclick="openSupportModal('privacy'); return false;">Политика конфид.</a></li>
       </ul>
     </div>
   </div>
@@ -1130,6 +1130,49 @@
     <span>Сервис электронной записи</span>
   </div>
 </footer>
+
+<!-- Модальное окно Поддержки (FAQ / Контакты / Политика) -->
+<div id="supportModal" onclick="if(event.target===this) closeSupportModal()" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:1rem;">
+  <div style="background:var(--dark2); color:var(--text-main); border:1px solid var(--border); border-radius:20px; max-width:520px; width:100%; padding:1.6rem 1.8rem; box-shadow:0 24px 60px rgba(0,0,0,0.35); position:relative;">
+    <button type="button" onclick="closeSupportModal()" aria-label="Закрыть" style="position:absolute; top:1rem; right:1rem; background:transparent; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>
+    <h3 id="supportModalTitle" style="margin:0 0 1rem; font-size:1.25rem; font-weight:800; color:var(--text-main);"></h3>
+    <div id="supportModalBody" style="font-size:.92rem; line-height:1.65; color:var(--text-muted);"></div>
+  </div>
+</div>
+
+<script>
+  function openSupportModal(type) {
+    var modal = document.getElementById('supportModal');
+    var title = document.getElementById('supportModalTitle');
+    var body = document.getElementById('supportModalBody');
+    var content = {
+      faq: {
+        t: 'Частые вопросы (FAQ)',
+        b: '<p style="margin:0 0 .7rem;"><strong>Как записаться к врачу?</strong><br>Выберите специалиста в разделе «Врачи», укажите свободную дату и время — талон появится в «Моих записях».</p>' +
+           '<p style="margin:0 0 .7rem;"><strong>Нужно ли звонить в регистратуру?</strong><br>Нет, номер в электронной очереди присваивается автоматически.</p>' +
+           '<p style="margin:0 0 .7rem;"><strong>Как отменить или перенести запись?</strong><br>Откройте раздел «Мои записи» в личном кабинете и нажмите «Отменить».</p>' +
+           '<p style="margin:0;"><strong>Не приходит письмо с кодом?</strong><br>Проверьте папку «Спам» или войдите в 1 клик через Google.</p>'
+      },
+      contacts: {
+        t: 'Контакты поддержки',
+        b: '<p style="margin:0 0 .6rem;"><strong>Служба поддержки:</strong> <a href="mailto:mirlanakunaliev@gmail.com" style="color:var(--primary); text-decoration:none; font-weight:600;">mirlanakunaliev@gmail.com</a></p>' +
+           '<p style="margin:0 0 .6rem;"><strong>Режим работы онлайн-записи:</strong> круглосуточно, 24/7</p>' +
+           '<p style="margin:0;"><strong>Регион:</strong> г. Ош, Кыргызстан</p>'
+      },
+      privacy: {
+        t: 'Политика конфиденциальности',
+        b: '<p style="margin:0 0 .7rem;">Сервис «МедЗапись» обрабатывает ФИО, email, номер телефона и дату рождения исключительно для оформления записи к врачу и отправки уведомлений о приёме.</p>' +
+           '<p style="margin:0;">Ваши данные доступны только лечащему врачу и регистратуре клиники и не передаются третьим лицам.</p>'
+      }
+    };
+    title.textContent = content[type].t;
+    body.innerHTML = content[type].b;
+    modal.style.display = 'flex';
+  }
+  function closeSupportModal() {
+    document.getElementById('supportModal').style.display = 'none';
+  }
+</script>
 
 <script>
 /* ================================================
