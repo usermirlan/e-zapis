@@ -48,7 +48,8 @@ ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # CSRF & Session Security for Production
-CSRF_TRUSTED_ORIGINS = ['https://ezapis.pythonanywhere.com']
+_csrf_origins = _cfg('CSRF_TRUSTED_ORIGINS', default='https://*.onrender.com,https://ezapis.pythonanywhere.com')
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(',') if o.strip()]
 SESSION_COOKIE_SECURE = not DEBUG  # False on localhost (HTTP), True on production (HTTPS)
 CSRF_COOKIE_SECURE = not DEBUG    # False on localhost (HTTP), True on production (HTTPS)
 CSRF_COOKIE_HTTPONLY = False  # Allows JS to read the cookie if needed for AJAX
@@ -219,15 +220,18 @@ LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
 
-# ─── Email (Gmail SMTP) ───────────────────────────────────────────────────────
-EMAIL_BACKEND = _cfg('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+# ─── Email (Apps Script HTTPS / SMTP fallback) ───────────────────────────────
+if _cfg('APPS_SCRIPT_URL', default=''):
+    EMAIL_BACKEND = 'clinic_queue.email_backend.AppsScriptEmailBackend'
+else:
+    EMAIL_BACKEND = _cfg('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST = _cfg('EMAIL_HOST', default='smtp.gmail.com')
 EMAIL_PORT = _cfg('EMAIL_PORT', default=465, cast=int)
 EMAIL_USE_TLS = _cfg('EMAIL_USE_TLS', default=False, cast=bool)
 EMAIL_USE_SSL = _cfg('EMAIL_USE_SSL', default=True, cast=bool)
 EMAIL_HOST_USER = _cfg('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = _cfg('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = _cfg('DEFAULT_FROM_EMAIL', default='akunaliuulumirlan@gmail.com')
+DEFAULT_FROM_EMAIL = _cfg('DEFAULT_FROM_EMAIL', default='mirlanakunaliev@gmail.com')
 
 # ─── Сообщения — маппинг тегов ────────────────────────────────────────────────
 from django.contrib.messages import constants as message_constants
