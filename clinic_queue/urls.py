@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 
 # Отключаем ссылку "ОТКРЫТЬ САЙТ" в Django Admin
 admin.site.site_url = None
@@ -14,6 +15,13 @@ urlpatterns = [
     # Favicon Redirect to solve 404s
     path('favicon.ico', RedirectView.as_view(url='/static/img/favicon.ico')),
     path('admin/', admin.site.urls),
+    path(
+        'accounts/password_reset/',
+        auth_views.PasswordResetView.as_view(
+            html_email_template_name='registration/password_reset_email_html.html',
+        ),
+        name='password_reset',
+    ),
     path('accounts/', include('accounts.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
     path('i18n/', include('django.conf.urls.i18n')),
