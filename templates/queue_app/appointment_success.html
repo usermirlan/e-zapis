@@ -1,0 +1,347 @@
+{% extends 'base_premium.html' %}
+{% load static %}
+
+{% block title %}Запись подтверждена №{{ appointment.queue_number }} — МедЗапись{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Center main-content container */
+  .main-content {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+
+  .success-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6.5rem 1rem 4rem;
+    min-height: calc(100vh - 80px);
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .success-glass-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 24px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+    box-shadow:
+      0 0 0 1px rgba(14,165,233,0.08),
+      0 20px 60px rgba(0,0,0,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.1);
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  body:not(.dark-theme) .success-glass-card {
+    background: rgba(255,255,255,0.85);
+    border-color: rgba(14,165,233,0.15);
+    box-shadow:
+      0 0 0 1px rgba(14,165,233,0.08),
+      0 20px 60px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+
+  .success-pulse-icon {
+    width: 80px; height: 80px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(14,165,233,0.2));
+    border: 2px solid rgba(16,185,129,0.4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    color: #10b981;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 0 30px rgba(16,185,129,0.3);
+    position: relative;
+  }
+  .success-pulse-icon::before {
+    content: ''; position: absolute;
+    inset: -6px;
+    border-radius: 28px;
+    border: 2px solid rgba(16,185,129,0.5);
+    animation: pingPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pingPulse {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.08); opacity: 0.3; }
+    100% { transform: scale(0.95); opacity: 0.8; }
+  }
+
+  .queue-ticket-neon {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border-radius: 20px;
+    padding: 1.75rem 2rem;
+    color: #fff;
+    max-width: 320px;
+    margin: 1.5rem auto 2rem;
+    box-shadow: 0 15px 35px rgba(14,165,233,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .queue-ticket-neon::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+  }
+
+  .ticket-lbl { font-size: .78rem; opacity: .85; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
+  .ticket-num { font-size: 3.5rem; font-weight: 900; line-height: 1; margin: .4rem 0; font-family: var(--f2); }
+  .ticket-dt { font-size: .95rem; opacity: .9; font-weight: 600; }
+
+  .live-status-card {
+    border: 1px solid rgba(14,165,233,0.3);
+    border-radius: 18px;
+    background: rgba(14,165,233,0.06);
+    padding: 1.25rem;
+    margin-bottom: 1.75rem;
+    position: relative;
+    transition: all .5s ease;
+  }
+  .live-dot-pulse {
+    width: 10px; height: 10px;
+    background: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+    animation: blinkDot 1.5s infinite;
+  }
+  @keyframes blinkDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .status-badge-neon {
+    font-size: 1.1rem;
+    font-weight: 800;
+    padding: .6rem 2rem;
+    border-radius: 50px;
+    display: inline-block;
+    transition: all .5s ease;
+  }
+
+  .detail-neon-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .85rem 1.15rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    margin-bottom: .65rem;
+    border: 1px solid var(--border);
+  }
+  body:not(.dark-theme) .detail-neon-item {
+    background: rgba(255,255,255,0.7);
+  }
+  .detail-neon-item .lbl {
+    font-size: .825rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .detail-neon-item .val {
+    font-size: .95rem;
+    color: var(--text-main);
+    font-weight: 800;
+    font-family: var(--f2);
+  }
+
+  .btn-actions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .btn-neon-main {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: .9rem 1.5rem;
+    font-family: var(--f2);
+    font-weight: 700;
+    font-size: .95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    box-shadow: 0 8px 24px rgba(14,165,233,0.35);
+    transition: all .2s ease;
+    text-decoration: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .btn-neon-main:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(14,165,233,0.5);
+  }
+
+  .btn-sub-group {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .btn-neon-sub {
+    background: transparent;
+    color: var(--text-main);
+    border: 1.5px solid rgba(14,165,233,0.4);
+    border-radius: 14px;
+    padding: .85rem 1.2rem;
+    font-family: var(--f2);
+    font-weight: 700;
+    font-size: .88rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    transition: all .2s ease;
+    text-decoration: none;
+    flex: 1;
+    box-sizing: border-box;
+  }
+  .btn-neon-sub:hover {
+    background: rgba(14,165,233,0.1);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  @media print {
+    nav, footer, .no-print { display: none !important; }
+    .success-glass-card { background: white !important; color: black !important; box-shadow: none; border: 1px solid #ccc; }
+  }
+
+  @media (max-width: 576px) {
+    .success-wrap { padding: 5rem .75rem 2rem; }
+    .success-glass-card { padding: 1.5rem 1.25rem; }
+    .btn-sub-group { flex-direction: column; gap: .75rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-wrap">
+  <div class="success-glass-card fade-in">
+
+    <!-- Pulse Icon -->
+    <div class="success-pulse-icon">
+      <i class="bi bi-check-lg"></i>
+    </div>
+    <h1 class="h3 fw-extrabold text-main mb-1" style="font-family:var(--f2);">Запись подтверждена!</h1>
+    <p class="text-muted small mb-3">Ваш электронный талон успешно сформирован</p>
+
+    <!-- Ticket -->
+    <div class="queue-ticket-neon">
+      <div class="ticket-lbl">Номер талона</div>
+      <div class="ticket-num">#{{ appointment.queue_number }}</div>
+      <div class="ticket-dt"><i class="bi bi-calendar3 me-1"></i>{{ appointment.time_slot.date|date:"d E Y" }}</div>
+    </div>
+
+    <!-- Live Status Tracking -->
+    <div class="live-status-card" id="liveStatusCard">
+      <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+        <span class="live-dot-pulse" id="liveDot"></span>
+        <span class="small fw-bold text-success" id="liveLabel">Онлайн-трекинг активен</span>
+      </div>
+      <p class="text-muted small mb-2">Текущий статус вашей записи</p>
+      <span class="status-badge-neon bg-warning-subtle text-warning border border-warning-subtle" id="liveStatus">
+        {{ appointment.get_status_display }}
+      </span>
+      <div class="text-muted small mt-2" style="font-size: 0.78rem;">
+        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+        Статус обновляется автоматически в режиме реального времени
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="text-start mb-3">
+      <h3 class="h6 fw-bold text-main mb-3" style="font-family:var(--f2);">
+        <i class="bi bi-info-circle-fill text-gold me-2"></i>Детали приёма
+      </h3>
+
+      <div class="detail-neon-item">
+        <span class="lbl"><i class="bi bi-person-badge me-1"></i> Врач</span>
+        <span class="val">{{ appointment.specialist.get_full_name }}</span>
+      </div>
+      <div class="detail-neon-item">
+        <span class="lbl"><i class="bi bi-grid-fill me-1"></i> Услуга</span>
+        <span class="val">{{ appointment.service.name }}</span>
+      </div>
+      <div class="detail-neon-item">
+        <span class="lbl"><i class="bi bi-clock-fill me-1"></i> Время</span>
+        <span class="val">{{ appointment.time_slot.time|time:"H:i" }}</span>
+      </div>
+      {% if appointment.specialist.cabinet %}
+      <div class="detail-neon-item">
+        <span class="lbl"><i class="bi bi-geo-alt-fill me-1"></i> Кабинет</span>
+        <span class="val">Каб. {{ appointment.specialist.cabinet }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Action Buttons with ample spacing -->
+    <div class="btn-actions-container no-print">
+      <a href="{% url 'profile' %}" class="btn-neon-main">
+        <i class="bi bi-person-circle"></i> Перейти в Личный кабинет
+      </a>
+      <div class="btn-sub-group">
+        <button onclick="window.print();" class="btn-neon-sub">
+          <i class="bi bi-printer-fill me-1"></i> Печать
+        </button>
+        <a href="{% url 'home' %}" class="btn-neon-sub">
+          <i class="bi bi-house-fill me-1"></i> На главную
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const appointmentId = "{{ appointment.id }}";
+  const statusMap = {
+    'pending': { text: 'Ожидает приёма', class: 'bg-warning-subtle text-warning border-warning-subtle' },
+    'confirmed': { text: 'Подтверждено', class: 'bg-primary-subtle text-primary border-primary-subtle' },
+    'completed': { text: 'Приём завершён', class: 'bg-success-subtle text-success border-success-subtle' },
+    'cancelled': { text: 'Отменено', class: 'bg-danger-subtle text-danger border-danger-subtle' },
+    'no_show': { text: 'Не явился', class: 'bg-secondary-subtle text-secondary border-secondary-subtle' }
+  };
+
+  function checkStatus() {
+    fetch(`/api/appointments/${appointmentId}/status/`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.status) {
+          const statusEl = document.getElementById('liveStatus');
+          const info = statusMap[data.status] || { text: data.status_display, class: 'bg-light text-dark' };
+          if (statusEl.innerText.trim() !== info.text) {
+            statusEl.innerText = info.text;
+            statusEl.className = 'status-badge-neon ' + info.class;
+          }
+        }
+      })
+      .catch(() => {});
+  }
+
+  setInterval(checkStatus, 5000);
+</script>
+{% endblock %}

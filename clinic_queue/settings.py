@@ -13,7 +13,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def _cfg(key, default=None, cast=None):
     """Читает из .env через decouple, иначе из os.environ или default."""
     if _USE_DECOUPLE:
-        # Пробуем загрузить .env явно из корня проекта
         from decouple import Config, RepositoryEnv
         env_path = BASE_DIR / '.env'
         if env_path.exists():
@@ -21,7 +20,7 @@ def _cfg(key, default=None, cast=None):
             if cast is not None:
                 return config_env(key, default=default, cast=cast)
             return config_env(key, default=default)
-        
+
         if cast is not None:
             return config(key, default=default, cast=cast)
         return config(key, default=default)
@@ -38,7 +37,6 @@ SECRET_KEY = _cfg(
 
 DEBUG = _cfg('DEBUG', default=True, cast=bool)
 
-# В продакшене (DEBUG=False) запуск с дефолтным ключом недопустим: им подписываются сессии и токены
 if not DEBUG and SECRET_KEY.startswith('django-insecure'):
     from django.core.exceptions import ImproperlyConfigured
     raise ImproperlyConfigured('Задайте SECRET_KEY в .env для DEBUG=False')
@@ -50,9 +48,9 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # CSRF & Session Security for Production
 _csrf_origins = _cfg('CSRF_TRUSTED_ORIGINS', default='https://*.onrender.com,https://ezapis.pythonanywhere.com')
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(',') if o.strip()]
-SESSION_COOKIE_SECURE = not DEBUG  # False on localhost (HTTP), True on production (HTTPS)
-CSRF_COOKIE_SECURE = not DEBUG    # False on localhost (HTTP), True on production (HTTPS)
-CSRF_COOKIE_HTTPONLY = False  # Allows JS to read the cookie if needed for AJAX
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 
@@ -64,11 +62,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'django.contrib.sites',  # Required by allauth
+    'django.contrib.sites',
 
     # Наши приложения
-    'accounts',   # Аутентификация и пользователи
-    'queue_app',  # Очереди, услуги, специалисты
+    'accounts',
+    'queue_app',
 
     # API и интеграции
     'rest_framework',
@@ -78,10 +76,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Static files (production)
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',  # i18n
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -89,15 +87,39 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# Автовход ?login_as=<username> только для снятия скриншотов локально, никогда в продакшене
 if DEBUG and os.environ.get('ENABLE_SCREENSHOT_AUTOLOGIN') == '1':
     MIDDLEWARE.append('clinic_queue.middleware.ScreenshotAutoLoginMiddleware')
 
-STATICFILES_STORAGE = (
+_static_backend = (
     'whitenoise.storage.CompressedStaticFilesStorage'
     if DEBUG
     else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 )
+_cloud_name = _cfg('CLOUDINARY_CLOUD_NAME', default='')
+
+if _cloud_name:
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': _cloud_name,
+        'API_KEY': _cfg('CLOUDINARY_API_KEY', default=''),
+        'API_SECRET': _cfg('CLOUDINARY_API_SECRET', default=''),
+    }
+    STORAGES = {
+        'default': {
+            'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+        },
+        'staticfiles': {
+            'BACKEND': _static_backend,
+        },
+    }
+else:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        },
+        'staticfiles': {
+            'BACKEND': _static_backend,
+        },
+    }
 
 ROOT_URLCONF = 'clinic_queue.urls'
 
@@ -136,7 +158,6 @@ if _db_url:
             }
         }
 else:
-    # Localhost SQLite (development)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -238,10 +259,9 @@ from django.contrib.messages import constants as message_constants
 MESSAGE_TAGS = {
     message_constants.ERROR: 'danger',
 }
-DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000  
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
 
 # ─── Динамическое подключение (Survival Mode) ──────────────────────────────────
-# Daphne, Allauth and Channels are loaded safely for compatibility
 try:
     import daphne
     if 'daphne' not in INSTALLED_APPS:
@@ -258,13 +278,10 @@ try:
             'allauth.socialaccount',
             'allauth.socialaccount.providers.google',
         ]
-    # Add allauth middleware and backend dynamically
     if 'allauth.account.middleware.AccountMiddleware' not in MIDDLEWARE:
         MIDDLEWARE.insert(6, 'allauth.account.middleware.AccountMiddleware')
     if 'allauth.account.auth_backends.AuthenticationBackend' not in AUTHENTICATION_BACKENDS:
         AUTHENTICATION_BACKENDS.append('allauth.account.auth_backends.AuthenticationBackend')
-    
-    # Use robust adapter to prevent MultipleObjectsReturned errors
     SOCIALACCOUNT_ADAPTER = 'accounts.adapter.RobustSocialAccountAdapter'
 except ImportError:
     pass
@@ -273,6 +290,14 @@ try:
     import channels
     if 'channels' not in INSTALLED_APPS:
         INSTALLED_APPS.append('channels')
+except ImportError:
+    pass
+
+try:
+    import cloudinary_storage
+    import cloudinary
+    if 'cloudinary_storage' not in INSTALLED_APPS:
+        INSTALLED_APPS += ['cloudinary_storage', 'cloudinary']
 except ImportError:
     pass
 
@@ -287,7 +312,6 @@ REST_FRAMEWORK = {
     ],
 }
 
-# Production-до DEBUG=False болгондо CORS_ALLOW_ALL_ORIGINS=False болот
 if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
 else:

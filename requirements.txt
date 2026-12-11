@@ -28,3 +28,6 @@ dj-database-url
 
 # Security
 django-ratelimit>=4.0,<5
+
+cloudinary
+django-cloudinary-storage
