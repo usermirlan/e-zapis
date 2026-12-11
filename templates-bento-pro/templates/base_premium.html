@@ -1,0 +1,1146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}МедЗапись — Онлайн-запись к врачу{% endblock %}</title>
+  <meta name="description" content="Онлайн-запись в поликлинику нового поколения. Запишитесь к лучшим врачам быстро и удобно.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  
+
+  <!-- Класс js: скрытие блоков до анимации появления включается только при работающем JS -->
+  <script>document.documentElement.classList.add('js');</script>
+
+
+  <style>
+    /* ============================================================
+       ROOT — LIGHT BENTO PRO (MEDICAL)
+    ============================================================ */
+    :root {
+      --navy:       #0f172a;
+      --primary:    #0d9488;
+      --primary-d:  #0f766e;
+      --primary-l:  rgba(13, 148, 136, 0.10);
+      --accent:     #0ea5e9;
+
+      --gold:       var(--primary);
+      --gold-d:     var(--primary-d);
+      --gold-glow:  rgba(13, 148, 136, 0.20);
+      --blue:       #0ea5e9;
+      --violet:     #14b8a6;
+      --cyan:       #06b6d4;
+      --emerald:    #10b981;
+      --rose:       #f43f5e;
+
+      --dark:       #f4f8f7; /* Page canvas */
+      --dark2:      #ffffff; /* Bento card */
+      --dark3:      #eaf2f1; /* Secondary surface */
+
+      --text-main:  #0f172a;
+      --text-muted: #334155;
+      --text-light: #64748b;
+
+      --glass:      rgba(255, 255, 255, 0.80);
+      --glass-b:    rgba(255, 255, 255, 0.94);
+      --border:     rgba(15, 23, 42, 0.08);
+
+      --radius:     20px;
+      --radius-sm:  12px;
+      --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.03), 0 10px 28px rgba(15, 23, 42, 0.05);
+
+      --f1:         'Inter', sans-serif;
+      --f2:         'Inter', sans-serif;
+      --ease:       cubic-bezier(.16, 1, .3, 1);
+    }
+
+    /* ============================================================
+       DARK BENTO PRO
+    ============================================================ */
+    body.dark-theme {
+      --navy:       #f8fafc;
+      --primary:    #14b8a6;
+      --primary-d:  #2dd4bf;
+      --primary-l:  rgba(20, 184, 166, 0.14);
+      --accent:     #38bdf8;
+      --gold-glow:  rgba(20, 184, 166, 0.24);
+
+      --dark:       #090f1d; /* Midnight slate canvas */
+      --dark2:      #111a2e; /* Elevated bento card */
+      --dark3:      #17233c; /* Inner bento surface */
+
+      --text-main:  #f8fafc;
+      --text-muted: #94a3b8;
+      --text-light: #64748b;
+
+      --glass:      rgba(9, 15, 29, 0.78);
+      --glass-b:    rgba(17, 26, 46, 0.94);
+      --border:     rgba(255, 255, 255, 0.08);
+
+      --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px rgba(0, 0, 0, 0.30);
+    }
+
+    body.dark-theme::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% -5%, rgba(20, 184, 166, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(14, 165, 233, 0.09) 0%, transparent 60%),
+        #090f1d;
+    }
+    body.dark-theme::after { display: none; }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(110px);
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    body.dark-theme .bg-orb { opacity: 0.38; }
+    .bg-orb-1 {
+      width: 460px; height: 460px;
+      top: -150px; left: -100px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.20) 0%, transparent 70%);
+    }
+    .bg-orb-2 {
+      width: 380px; height: 380px;
+      bottom: -100px; right: -80px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, transparent 70%);
+    }
+    .bg-orb-3 { display: none; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16.5px; overflow-x: clip; }
+    body {
+      font-family: var(--f1);
+      background: var(--dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body:not(.dark-theme) {
+      background:
+        radial-gradient(ellipse 70% 45% at 15% 5%, rgba(13, 148, 136, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 85%, rgba(14, 165, 233, 0.05) 0%, transparent 55%),
+        var(--dark);
+    }
+
+    .pnav, .main-content, .pfooter { position: relative; z-index: 1; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark3); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+    #bg-canvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+
+    /* ============================================================
+       NAVBAR (CLEAN BENTO GLASS)
+    ============================================================ */
+    .pnav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: all .3s var(--ease);
+    }
+    .pnav.scrolled {
+      background: var(--glass-b);
+      box-shadow: 0 6px 28px rgba(15, 23, 42, 0.07);
+    }
+    body.dark-theme .pnav.scrolled {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40);
+    }
+    .pnav-row {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .8rem 2rem; gap: 1rem;
+    }
+
+    .nav-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
+    .logo-pulse-wrap {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; flex-shrink: 0;
+      box-shadow: 0 4px 14px var(--gold-glow);
+    }
+    .logo-pulse-icon { font-size: 1.3rem; color: #fff; }
+    .logo-txt { font-family: var(--f2); font-size: 1.25rem; font-weight: 800; color: var(--text-main); letter-spacing: -.3px; line-height: 1.1; }
+    .logo-txt span { color: var(--primary); }
+    .logo-sub { display: block; font-size: .64rem; font-weight: 600; color: var(--text-light); letter-spacing: .4px; text-transform: uppercase; margin-top: 2px; }
+
+    .nav-links { display: flex; gap: .25rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none;
+      padding: .5rem 1rem; border-radius: 10px;
+      font-weight: 600; font-size: .9rem; transition: all .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary-d); background: var(--primary-l); }
+
+    .nav-acts { display: flex; align-items: center; gap: .6rem; }
+
+    .btn-outline-g {
+      padding: .52rem 1.15rem; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); color: var(--text-main);
+      font-weight: 600; font-size: .85rem; text-decoration: none;
+      transition: all .2s var(--ease); background: var(--dark2);
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    }
+    .btn-outline-g:hover { border-color: var(--primary); color: var(--primary-d); background: var(--primary-l); }
+
+    .btn-gold-nav, .btn-med {
+      padding: .55rem 1.35rem; border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #fff; font-weight: 700; font-size: .85rem;
+      text-decoration: none; border: none;
+      box-shadow: 0 4px 14px var(--gold-glow);
+      transition: all .2s var(--ease);
+      display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    }
+    .btn-gold-nav:hover, .btn-med:hover {
+      background: var(--primary-d); color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--gold-glow);
+    }
+    body.dark-theme .btn-gold-nav, body.dark-theme .btn-med { color: #042f2e; }
+    body.dark-theme .btn-gold-nav:hover, body.dark-theme .btn-med:hover { color: #042f2e; }
+
+    /* ============================================================
+       LAYOUT & SECTIONS
+    ============================================================ */
+    .main-content { flex: 1; padding-top: 76px; position: relative; z-index: 2; }
+    .section { position: relative; z-index: 2; padding: 4.5rem 2rem; }
+    .section-alt { background: transparent; }
+    .s-inner { max-width: 1200px; margin: 0 auto; }
+    .s-head { text-align: left; margin-bottom: 2.2rem; }
+    .s-tag {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: var(--primary-l); color: var(--primary-d);
+      padding: .32rem .85rem; border-radius: 50px;
+      font-size: .74rem; font-weight: 700; letter-spacing: .6px;
+      text-transform: uppercase; margin-bottom: .75rem;
+    }
+    .s-title {
+      font-family: var(--f2); font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+      font-weight: 800; color: var(--text-main); line-height: 1.18;
+      letter-spacing: -.7px; margin-bottom: .6rem;
+    }
+    .s-desc { color: var(--text-muted); font-size: .98rem; line-height: 1.65; max-width: 600px; }
+
+    /* ============================================================
+       SEARCH & FILTER BENTO CONTROLS
+    ============================================================ */
+    .p-search { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+    .p-search-inner {
+      flex: 1; display: flex; align-items: center;
+      background: var(--dark2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); overflow: hidden;
+      transition: all .25s var(--ease);
+      box-shadow: var(--card-shadow);
+    }
+    .p-search-inner:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-l);
+    }
+    .p-search-inner span { padding: 0 .9rem 0 1.1rem; color: var(--text-light); }
+    .p-search-inner input {
+      background: transparent; border: none; outline: none;
+      color: var(--text-main); font-size: .96rem; font-family: var(--f1);
+      padding: .9rem 0; flex: 1; min-width: 0;
+    }
+    .p-search-inner input::placeholder { color: var(--text-light); }
+    .btn-search {
+      padding: .9rem 1.4rem; background: var(--primary);
+      border: none; color: #fff; font-weight: 700;
+      font-size: .92rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-search:hover { background: var(--primary-d); }
+    body.dark-theme .btn-search { color: #042f2e; }
+
+    /* ============================================================
+       BENTO CARDS — DOCTORS & SERVICES
+    ============================================================ */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.4rem;
+    }
+    .doc-card {
+      border-radius: var(--radius); overflow: hidden;
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+      position: relative; display: flex; flex-direction: column;
+    }
+    .doc-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(13, 148, 136, 0.35);
+      box-shadow: 0 16px 36px rgba(13, 148, 136, 0.10);
+    }
+    body.dark-theme .doc-card:hover {
+      border-color: rgba(20, 184, 166, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+    .doc-card-top {
+      height: 82px;
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.12) 0%, rgba(14, 165, 233, 0.14) 100%);
+      position: relative;
+    }
+    body.dark-theme .doc-card-top {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.16) 0%, rgba(14, 165, 233, 0.14) 100%);
+    }
+    .doc-verified {
+      position: absolute; top: 12px; right: 12px;
+      background: var(--glass); backdrop-filter: blur(8px);
+      border-radius: 50px; padding: 4px 10px;
+      font-size: .68rem; color: var(--primary-d); font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .doc-avatar {
+      position: absolute; bottom: -42px; left: 50%;
+      transform: translateX(-50%);
+      width: 84px; height: 84px; border-radius: 50%;
+      border: 4px solid var(--dark2);
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+      background: var(--dark3);
+    }
+    .doc-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .doc-avatar .initials {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f2); font-size: 1.45rem; font-weight: 800; color: #fff;
+    }
+    .doc-body { padding: 3.1rem 1.4rem 1.5rem; text-align: center; flex: 1; display: flex; flex-direction: column; }
+    .doc-name { font-family: var(--f2); font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-bottom: .35rem; }
+    .doc-spec {
+      display: inline-block;
+      background: var(--primary-l); color: var(--primary-d);
+      font-size: .78rem; font-weight: 700;
+      padding: .28rem .85rem; border-radius: 50px;
+      margin-bottom: 1.1rem; align-self: center;
+    }
+    .doc-stats {
+      display: flex; justify-content: center; gap: 0; margin-bottom: 1.15rem;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: .7rem 0;
+    }
+    .ds { flex: 1; text-align: center; }
+    .ds + .ds { border-left: 1px solid var(--border); }
+    .ds-v { font-family: var(--f2); font-size: 1.05rem; font-weight: 800; color: var(--text-main); }
+    .ds-v.gold { color: #f59e0b; }
+    body.dark-theme .ds-v.gold { color: #fbbf24; }
+    .ds-l { font-size: .64rem; color: var(--text-light); text-transform: uppercase; letter-spacing: .3px; font-weight: 600; }
+    .doc-bio { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.55; }
+
+    .btn-book {
+      display: flex; align-items: center; justify-content: center; gap: .45rem;
+      background: var(--primary-l);
+      border: 1px solid transparent; color: var(--primary-d);
+      padding: .78rem 1rem; border-radius: var(--radius-sm); font-weight: 700;
+      font-size: .92rem; text-decoration: none;
+      transition: all .22s var(--ease); margin-top: auto;
+    }
+    .btn-book:hover {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 6px 18px var(--gold-glow);
+    }
+    body.dark-theme .btn-book:hover { color: #042f2e; }
+
+    /* Service Bento Cards */
+    .srv-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.4rem;
+    }
+    .srv-card {
+      position: relative; border-radius: var(--radius); padding: 1.75rem 1.75rem 2.6rem;
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
+      cursor: pointer; overflow: hidden;
+      text-decoration: none; display: block;
+    }
+    .srv-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(13, 148, 136, 0.35);
+      box-shadow: 0 16px 36px rgba(13, 148, 136, 0.10);
+    }
+    body.dark-theme .srv-card:hover {
+      border-color: rgba(20, 184, 166, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    .srv-ico, .srv-ico.gd, .srv-ico.vt, .srv-ico.cy, .srv-ico.em, .srv-ico.bl, .srv-ico.rs {
+      width: 54px; height: 54px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1.25rem;
+      color: var(--primary-d); background: var(--primary-l); border: none;
+    }
+    .srv-name { font-family: var(--f2); font-size: 1.18rem; font-weight: 800; color: var(--text-main); margin-bottom: .5rem; }
+    .srv-desc { font-size: .88rem; color: var(--text-muted); line-height: 1.6; padding-right: 1.5rem; }
+    .srv-meta { font-size: .82rem; color: var(--text-light); margin-top: 1rem; display: flex; gap: 1rem; font-weight: 600; }
+    .srv-arrow {
+      position: absolute; bottom: 1.5rem; right: 1.5rem;
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--dark3); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--text-muted);
+      transition: all .22s var(--ease);
+    }
+    .srv-card:hover .srv-arrow { background: var(--primary); border-color: var(--primary); color: #fff; }
+    body.dark-theme .srv-card:hover .srv-arrow { color: #042f2e; }
+
+    /* Filters / Pills */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.8rem; align-items: center; }
+    .filter-lbl { font-size: .8rem; color: var(--text-light); text-transform: uppercase; letter-spacing: .8px; font-weight: 700; margin-right: .4rem; }
+    .pill {
+      padding: .52rem 1.05rem; border-radius: 50px;
+      background: var(--dark2); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: .84rem; font-weight: 600;
+      text-decoration: none; transition: all .2s;
+    }
+    .pill:hover { background: var(--dark3); color: var(--text-main); }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    body.dark-theme .pill.active { color: #042f2e; }
+
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-btn {
+      padding: .55rem 1.1rem; border-radius: var(--radius-sm);
+      background: var(--dark2); border: 1px solid var(--border);
+      color: var(--text-main); font-size: .85rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: .5rem;
+    }
+    .dropdown-content {
+      display: none; position: absolute; right: 0; top: 110%;
+      background: var(--dark2); min-width: 170px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); box-shadow: 0 12px 36px rgba(0, 0, 0, .14); z-index: 100;
+      overflow: hidden;
+    }
+    .dropdown:hover .dropdown-content { display: block; }
+    .dropdown-content a {
+      color: var(--text-muted); padding: .75rem 1rem; text-decoration: none;
+      display: block; font-size: .85rem; border-bottom: 1px solid var(--border); font-weight: 500;
+    }
+    .dropdown-content a:hover, .dropdown-content a.active { background: var(--dark3); color: var(--primary-d); }
+
+    /* Empty & Flash */
+    .empty-box {
+      text-align: center; padding: 3rem 2rem; border-radius: var(--radius);
+      background: var(--dark2); border: 1px dashed var(--border);
+    }
+    .empty-box .bi { font-size: 2.5rem; color: var(--primary); opacity: .7; display: block; margin-bottom: .8rem; }
+    .empty-box h3 { color: var(--text-main); font-size: 1.15rem; font-weight: 800; margin-bottom: .4rem; }
+    .empty-box p { color: var(--text-muted); margin-bottom: 1.4rem; }
+
+    .flash-wrap { max-width: 1200px; margin: 1.2rem auto 0; padding: 0 2rem; display: flex; flex-direction: column; gap: .6rem; position: relative; z-index: 3; }
+    .flash {
+      display: flex; align-items: center; gap: .7rem; padding: .85rem 1rem; border-radius: var(--radius-sm);
+      background: var(--dark2); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      box-shadow: var(--card-shadow); color: var(--text-main); font-size: .92rem; font-weight: 500;
+    }
+    .flash .bi { font-size: 1.15rem; color: var(--primary); }
+    .flash span { flex: 1; }
+    .flash-success { border-left-color: #16a34a; } .flash-success .bi { color: #16a34a; }
+    .flash-danger, .flash-error { border-left-color: #dc2626; } :is(.flash-danger, .flash-error) .bi { color: #dc2626; }
+    .flash-warning { border-left-color: #d97706; } .flash-warning .bi { color: #d97706; }
+    .flash-close { background: none; border: 0; font-size: 1.4rem; line-height: 1; color: var(--text-light); cursor: pointer; padding: 0 .2rem; }
+    .flash-close:hover { color: var(--text-main); }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .pfooter {
+      position: relative; z-index: 2;
+      background: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 3rem 2rem 2rem;
+      margin-top: auto;
+    }
+    body.dark-theme .pfooter { background: #060b16; }
+    .f-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; }
+    .pfooter .logo-txt { color: #fff; }
+    .pfooter .logo-txt span { color: #14b8a6; }
+    .f-brand p { font-size: .85rem; color: rgba(255, 255, 255, .7); line-height: 1.7; margin-top: .85rem; max-width: 260px; }
+    .f-col h4 { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #2dd4bf; margin-bottom: 1.1rem; }
+    .f-col ul { list-style: none; }
+    .f-col ul li { margin-bottom: .55rem; }
+    .f-col ul li a { color: rgba(255, 255, 255, .72); text-decoration: none; font-size: .85rem; transition: all .2s; display: inline-block; font-weight: 500; }
+    .f-col ul li a:hover { color: #fff; transform: translateX(3px); }
+    .f-bottom {
+      max-width: 1200px; margin: 2rem auto 0;
+      padding-top: 1.4rem; border-top: 1px solid rgba(255, 255, 255, .10);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .78rem; color: rgba(255, 255, 255, .55); font-weight: 500;
+    }
+
+    /* ============================================================
+       ANIMATIONS & RESPONSIVE
+    ============================================================ */
+    .reveal { transition: opacity .45s var(--ease), transform .45s var(--ease); }
+    html.js .reveal:not(.vis) { opacity: 0; transform: translateY(14px); }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 6px; border: none; background: transparent; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--text-main); border-radius: 2px; transition: all .3s var(--ease); }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-drawer {
+      display: none; position: fixed; top: 0; right: -100%; bottom: 0;
+      width: 280px; z-index: 999; background: var(--dark2);
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.16);
+      padding: 5rem 1.5rem 2rem; flex-direction: column; gap: .4rem;
+      transition: right .35s var(--ease); border-left: 1px solid var(--border);
+    }
+    .mobile-drawer.open { right: 0; }
+    .mobile-overlay { display: none; position: fixed; inset: 0; z-index: 998; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); }
+    .mobile-overlay.open { display: block; }
+    .mobile-drawer a {
+      color: var(--text-main); text-decoration: none; padding: .85rem 1rem; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: .95rem; display: flex; align-items: center; gap: .7rem; transition: all .2s;
+    }
+    .mobile-drawer a:hover { background: var(--primary-l); color: var(--primary-d); }
+    .mobile-drawer-divider { height: 1px; background: var(--border); margin: .6rem 0; }
+    .mobile-drawer .btn-gold-nav { text-align: center; margin-top: .5rem; padding: .8rem; border-radius: var(--radius-sm); }
+
+    .theme-toggle {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      background: var(--primary-l); border: 1px solid transparent;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1.1rem; transition: all .25s;
+      color: var(--primary-d); flex-shrink: 0;
+    }
+    .theme-toggle:hover { background: var(--primary); color: #fff; }
+    body.dark-theme .theme-toggle:hover { color: #042f2e; }
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    body.dark-theme .theme-toggle .icon-sun { display: block; }
+    body.dark-theme .theme-toggle .icon-moon { display: none; }
+
+    .custom-dropdown { position: relative; display: inline-block; }
+    .custom-dropdown-menu {
+      display: none; position: absolute; top: 100%; right: 0; margin-top: .5rem;
+      background: var(--dark2); min-width: 130px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+      z-index: 1000; overflow: hidden; padding: 0; list-style: none;
+    }
+    .custom-dropdown.show .custom-dropdown-menu { display: block; }
+    .custom-dropdown-menu li { margin: 0; padding: 0; }
+    .custom-dropdown-item {
+      display: block; width: 100%; padding: .7rem 1rem; font-size: .85rem;
+      font-weight: 500; color: var(--text-main); background: transparent;
+      border: none; text-align: left; cursor: pointer; transition: background .2s;
+    }
+    .custom-dropdown-item:hover { background: var(--primary-l); color: var(--primary-d); }
+
+    @media (max-width: 1024px) {
+      .srv-grid, .docs-grid { grid-template-columns: repeat(2, 1fr); }
+      .f-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+      .mobile-drawer { display: flex; }
+      .pnav-row { padding: .7rem 1rem; }
+      .main-content { padding-top: 68px; }
+      .nav-links, .btn-outline-g.nav-btn-hide, .btn-gold-nav.nav-btn-hide { display: none; }
+      .srv-grid, .docs-grid { grid-template-columns: 1fr; }
+      .f-inner { grid-template-columns: 1fr; gap: 1.8rem; }
+      .f-bottom { flex-direction: column; gap: .4rem; text-align: center; }
+      .p-search { flex-direction: column; }
+      .p-search-inner .btn-search { width: auto; flex: none; padding: .9rem 1.1rem; }
+      .flash-wrap { padding: 0 1rem; }
+      .section { padding: 3.2rem 1.25rem; }
+    }
+    @media (max-width: 480px) {
+      .logo-txt { font-size: 1.05rem; }
+      .logo-sub { display: none; }
+      .logo-pulse-wrap { width: 36px; height: 36px; }
+      .logo-pulse-icon { font-size: 1.15rem; }
+      .theme-toggle { width: 36px; height: 36px; font-size: 1rem; }
+      .nav-acts { gap: .35rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .bg-orb { display: none; }
+      html.js .reveal:not(.vis) { opacity: 1; transform: none; }
+    }
+  </style>
+  {# Блок вне <style>: страницы кладут сюда свои <style>/<link>; вложенный <style> ломал CSS #}
+  {% block extra_head %}{% endblock %}
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<script>
+  /* Светлая тема по умолчанию; тёмная — только если пользователь выбрал её сам */
+  if (localStorage.getItem('ezapis-theme') === 'dark') document.body.classList.add('dark-theme');
+</script>
+
+
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- Floating background orbs -->
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="pnav" id="pnav">
+  <div class="pnav-row">
+  <a href="{% url 'home' %}" class="nav-logo">
+    <div class="logo-pulse-wrap">
+      <div class="logo-pulse-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+    </div>
+    <span class="logo-txt">Мед<span>Запись</span><small class="logo-sub">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерге жазылуу{% else %}Запись к врачу{% endif %}</small></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="{% url 'specialists' %}" class="{% if request.resolver_match.url_name == 'specialists' or request.resolver_match.url_name == 'specialists_by_service' %}active{% endif %}">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерлер{% else %}Врачи{% endif %}</a></li>
+    <li><a href="{% url 'services' %}" class="{% if request.resolver_match.url_name == 'services' %}active{% endif %}">{% if request.LANGUAGE_CODE == 'ky' %}Кызматтар{% else %}Услуги{% endif %}</a></li>
+  </ul>
+
+  <div class="nav-acts">
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему">
+      <i class="bi bi-moon-fill icon-moon"></i>
+      <i class="bi bi-sun-fill icon-sun"></i>
+    </button>
+    {% if user.is_authenticated %}
+      <a href="{% url 'my_appointments' %}" class="btn-outline-g nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Менин жазууларым{% else %}Мои записи{% endif %}</a>
+      <a href="{% url 'logout' %}" class="btn-gold-nav nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}</a>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn-outline-g nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Кирүү{% else %}Войти{% endif %}</a>
+      <a href="{% url 'register' %}" class="btn-gold-nav nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Жазылуу{% else %}Записаться{% endif %}</a>
+    {% endif %}
+
+    <div class="custom-dropdown" id="langDropdown">
+      <button class="theme-toggle custom-dropdown-toggle" id="langDropdownBtn" type="button" style="width: auto; padding: 0 10px; font-weight: bold; border: none; background: transparent; font-size: .9rem;">
+        🌐 {% if request.LANGUAGE_CODE == 'ky' %}KG{% else %}RU{% endif %}
+      </button>
+      <ul class="custom-dropdown-menu" id="langDropdownMenu">
+        <li>
+          <form action="{% url 'set_language' %}" method="post">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <input name="language" type="hidden" value="ru">
+            <button type="submit" class="custom-dropdown-item">🇷🇺 Русский</button>
+          </form>
+        </li>
+        <li>
+          <form action="{% url 'set_language' %}" method="post">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <input name="language" type="hidden" value="ky">
+            <button type="submit" class="custom-dropdown-item">🇰🇬 Кыргызча</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Hamburger (mobile only) -->
+    <button class="hamburger" id="hamburger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  </div>
+</nav>
+
+<!-- Mobile overlay -->
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<!-- Mobile drawer -->
+<div class="mobile-drawer" id="mobileDrawer">
+  <a href="{% url 'home' %}"><i class="bi bi-house-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Башкы бет{% else %}Главная{% endif %}</a>
+  <a href="{% url 'specialists' %}"><i class="bi bi-people-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Дарыгерлер{% else %}Врачи{% endif %}</a>
+  <a href="{% url 'services' %}"><i class="bi bi-grid-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Кызматтар{% else %}Услуги{% endif %}</a>
+  <div class="mobile-drawer-divider"></div>
+  {% if user.is_authenticated %}
+    <a href="{% url 'my_appointments' %}"><i class="bi bi-calendar-check-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Менин жазууларым{% else %}Мои записи{% endif %}</a>
+    <a href="{% url 'profile' %}"><i class="bi bi-person-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Профиль{% else %}Профиль{% endif %}</a>
+    <div class="mobile-drawer-divider"></div>
+    <a href="{% url 'logout' %}" style="color:var(--rose);"><i class="bi bi-box-arrow-right"></i> {% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}</a>
+  {% else %}
+    <a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> {% if request.LANGUAGE_CODE == 'ky' %}Кирүү{% else %}Войти{% endif %}</a>
+    <a href="{% url 'register' %}" class="btn-gold-nav"><i class="bi bi-calendar-plus"></i> {% if request.LANGUAGE_CODE == 'ky' %}Жазылуу{% else %}Записаться{% endif %}</a>
+  {% endif %}
+</div>
+
+<div class="main-content">
+  {% if messages %}
+  <div class="flash-wrap" role="status">
+    {% for message in messages %}
+    <div class="flash flash-{{ message.tags|default:'info' }}">
+      <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'danger' or message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'warning' %}bi-exclamation-circle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+      <span>{{ message }}</span>
+      <button type="button" class="flash-close" aria-label="Закрыть" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="pfooter">
+  <div class="f-inner">
+    <div class="f-brand">
+      <span class="logo-txt">Мед<span>Запись</span></span>
+      <p>Электронная запись к врачу, электронная очередь и напоминания о приёме — без звонков в регистратуру.</p>
+    </div>
+    <div class="f-col">
+      <h4>Навигация</h4>
+      <ul>
+        <li><a href="{% url 'home' %}">Главная</a></li>
+        <li><a href="{% url 'services' %}">Все услуги</a></li>
+        <li><a href="{% url 'specialists' %}">Специалисты</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Аккаунт</h4>
+      <ul>
+        {% if user.is_authenticated %}
+        <li><a href="{% url 'my_appointments' %}">Мои записи</a></li>
+        <li><a href="{% url 'logout' %}">Выйти</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}">Войти</a></li>
+        <li><a href="{% url 'register' %}">Регистрация</a></li>
+        {% endif %}
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Поддержка</h4>
+      <ul>
+        <li><a href="#faq" onclick="openSupportModal('faq'); return false;">FAQ</a></li>
+        <li><a href="#contacts" onclick="openSupportModal('contacts'); return false;">Контакты</a></li>
+        <li><a href="#privacy" onclick="openSupportModal('privacy'); return false;">Политика конфид.</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="f-bottom">
+    <span>© 2026 МедЗапись. Все права защищены.</span>
+    <span>Сервис электронной записи</span>
+  </div>
+</footer>
+
+<!-- Модальное окно Поддержки (FAQ / Контакты / Политика) -->
+<div id="supportModal" onclick="if(event.target===this) closeSupportModal()" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:1rem;">
+  <div style="background:var(--dark2); color:var(--text-main); border:1px solid var(--border); border-radius:20px; max-width:520px; width:100%; padding:1.6rem 1.8rem; box-shadow:0 24px 60px rgba(0,0,0,0.35); position:relative;">
+    <button type="button" onclick="closeSupportModal()" aria-label="Закрыть" style="position:absolute; top:1rem; right:1rem; background:transparent; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>
+    <h3 id="supportModalTitle" style="margin:0 0 1rem; font-size:1.25rem; font-weight:800; color:var(--text-main);"></h3>
+    <div id="supportModalBody" style="font-size:.92rem; line-height:1.65; color:var(--text-muted);"></div>
+  </div>
+</div>
+
+<script>
+  function openSupportModal(type) {
+    var modal = document.getElementById('supportModal');
+    var title = document.getElementById('supportModalTitle');
+    var body = document.getElementById('supportModalBody');
+    var content = {
+      faq: {
+        t: 'Частые вопросы (FAQ)',
+        b: '<p style="margin:0 0 .7rem;"><strong>Как записаться к врачу?</strong><br>Выберите специалиста в разделе «Врачи», укажите свободную дату и время — талон появится в «Моих записях».</p>' +
+           '<p style="margin:0 0 .7rem;"><strong>Нужно ли звонить в регистратуру?</strong><br>Нет, номер в электронной очереди присваивается автоматически.</p>' +
+           '<p style="margin:0 0 .7rem;"><strong>Как отменить или перенести запись?</strong><br>Откройте раздел «Мои записи» в личном кабинете и нажмите «Отменить».</p>' +
+           '<p style="margin:0;"><strong>Не приходит письмо с кодом?</strong><br>Проверьте папку «Спам» или войдите в 1 клик через Google.</p>'
+      },
+      contacts: {
+        t: 'Контакты поддержки',
+        b: '<p style="margin:0 0 .6rem;"><strong>Служба поддержки:</strong> <a href="mailto:mirlanakunaliev@gmail.com" style="color:var(--primary); text-decoration:none; font-weight:600;">mirlanakunaliev@gmail.com</a></p>' +
+           '<p style="margin:0 0 .6rem;"><strong>Режим работы онлайн-записи:</strong> круглосуточно, 24/7</p>' +
+           '<p style="margin:0;"><strong>Регион:</strong> г. Ош, Кыргызстан</p>'
+      },
+      privacy: {
+        t: 'Политика конфиденциальности',
+        b: '<p style="margin:0 0 .7rem;">Сервис «МедЗапись» обрабатывает ФИО, email, номер телефона и дату рождения исключительно для оформления записи к врачу и отправки уведомлений о приёме.</p>' +
+           '<p style="margin:0;">Ваши данные доступны только лечащему врачу и регистратуре клиники и не передаются третьим лицам.</p>'
+      }
+    };
+    title.textContent = content[type].t;
+    body.innerHTML = content[type].b;
+    modal.style.display = 'flex';
+  }
+  function closeSupportModal() {
+    document.getElementById('supportModal').style.display = 'none';
+  }
+</script>
+
+<script>
+/* ================================================
+   THEME TOGGLE
+================================================ */
+document.addEventListener('DOMContentLoaded', function(){
+  const btn = document.getElementById('themeToggle');
+  if(btn){
+    btn.addEventListener('click', function(){
+      document.body.classList.toggle('dark-theme');
+      const isDark = document.body.classList.contains('dark-theme');
+      localStorage.setItem('ezapis-theme', isDark ? 'dark' : 'light');
+    });
+  }
+});
+
+/* ================================================
+   PARTICLE CANVAS (adapts to theme)
+================================================ */
+/* ================================================
+   MEDICAL CANVAS ANIMATION (ECG, Crosses, Pulses)
+================================================ */
+(function(){
+  const cv = document.getElementById('bg-canvas');
+  if(!cv) return;
+  const cx = cv.getContext('2d');
+  let W, H;
+
+  function isDark(){ return document.body.classList.contains('dark-theme'); }
+
+  function resize(){
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // --- 1. Floating Hexagonal Bio-Molecules & Micro-Capsules ---
+  class BioMolecule {
+    constructor(){ this.reset(); }
+    reset(){
+      this.x = Math.random() * W;
+      this.y = H + Math.random() * 100;
+      this.size = Math.random() * 12 + 8;
+      this.speed = Math.random() * 0.35 + 0.15;
+      this.alpha = Math.random() * 0.3 + 0.08;
+      this.rot = Math.random() * Math.PI * 2;
+      this.rotSpeed = (Math.random() - 0.5) * 0.008;
+      this.isHex = Math.random() > 0.4; // 60% hexagons, 40% micro-capsules
+      this.hue = Math.random() > 0.5 ? 'rgba(14, 165, 233, ' : 'rgba(20, 184, 166, ';
+    }
+    update(){
+      this.y -= this.speed;
+      this.rot += this.rotSpeed;
+      if(this.y < -50) this.reset();
+    }
+    draw(){
+      const opacity = isDark() ? this.alpha : this.alpha * 0.4;
+      cx.save();
+      cx.translate(this.x, this.y);
+      cx.rotate(this.rot);
+      cx.strokeStyle = this.hue + opacity + ')';
+      cx.fillStyle = this.hue + (opacity * 0.25) + ')';
+      cx.lineWidth = 1.2;
+
+      const r = this.size;
+      cx.beginPath();
+      if(this.isHex) {
+        // Draw 6-sided Hexagon (Medical Molecule)
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI / 3);
+          const px = r * Math.cos(angle);
+          const py = r * Math.sin(angle);
+          if (i === 0) cx.moveTo(px, py);
+          else cx.lineTo(px, py);
+        }
+        cx.closePath();
+        cx.fill();
+        cx.stroke();
+
+        // Inner nucleus dot
+        cx.beginPath();
+        cx.arc(0, 0, 2, 0, Math.PI * 2);
+        cx.fillStyle = this.hue + (opacity * 1.2) + ')';
+        cx.fill();
+      } else {
+        // Draw Pill/Capsule shape
+        const w = r * 1.6, h = r * 0.8;
+        cx.roundRect(-w/2, -h/2, w, h, h/2);
+        cx.fill();
+        cx.stroke();
+      }
+      cx.restore();
+    }
+  }
+
+  // --- 2. ECG Heartbeat Line Wave ---
+  let ecgX = 0;
+  const ecgSpeed = 2.5;
+  const ecgPoints = [];
+  const maxEcgPoints = 300;
+
+  function getEcgY(x, baseY) {
+    const cycle = (x % 350);
+    // PQRST Heartbeat waveform pattern
+    if (cycle > 80 && cycle < 95) {
+      // P wave
+      return baseY - Math.sin((cycle - 80) / 15 * Math.PI) * 12;
+    } else if (cycle >= 105 && cycle < 112) {
+      // Q drop
+      return baseY + 10;
+    } else if (cycle >= 112 && cycle < 125) {
+      // R spike UP
+      return baseY - 65;
+    } else if (cycle >= 125 && cycle < 135) {
+      // S drop DOWN
+      return baseY + 25;
+    } else if (cycle >= 150 && cycle < 180) {
+      // T wave
+      return baseY - Math.sin((cycle - 150) / 30 * Math.PI) * 18;
+    }
+    // Small random noise (biometric line effect)
+    return baseY + (Math.random() - 0.5) * 1.5;
+  }
+
+  // --- 3. Heartbeat Pulse Rings (Sonar/Ultrasound) ---
+  class PulseRing {
+    constructor(){ this.reset(); }
+    reset(){
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.r = 0;
+      this.maxR = Math.random() * 80 + 40;
+      this.speed = Math.random() * 0.8 + 0.4;
+      this.alpha = 0.6;
+    }
+    update(){
+      this.r += this.speed;
+      this.alpha = 0.6 * (1 - this.r / this.maxR);
+      if (this.r >= this.maxR) this.reset();
+    }
+    draw(){
+      if (this.alpha <= 0) return;
+      const opacity = isDark() ? this.alpha : this.alpha * 0.4;
+      cx.beginPath();
+      cx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      cx.strokeStyle = `rgba(14, 165, 233, ${opacity})`;
+      cx.lineWidth = 1.2;
+      cx.stroke();
+
+      // Center dot
+      cx.beginPath();
+      cx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(6, 182, 212, ${opacity * 1.5})`;
+      cx.fill();
+    }
+  }
+
+  // --- 4. Micro Floating Cells/Particles ---
+  class BioCell {
+    constructor(){ this.reset(); }
+    reset(){
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.r = Math.random() * 3 + 1.5;
+    }
+    update(){
+      this.x += this.vx; this.y += this.vy;
+      if(this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw(){
+      const a = isDark() ? 0.35 : 0.15;
+      cx.beginPath();
+      cx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      cx.fillStyle = `rgba(14, 165, 233, ${a})`;
+      cx.fill();
+    }
+  }
+
+  // Init objects
+  const bioMolecules = Array.from({length: 10}, () => new BioMolecule());
+  const rings = Array.from({length: 6}, () => new PulseRing());
+  const cells = Array.from({length: 35}, () => new BioCell());
+
+  let mx = W/2, my = H/2;
+  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function draw(){
+    cx.clearRect(0, 0, W, H);
+    // Режим «уменьшить движение»: фон без анимации
+    if (reduceMotion) { requestAnimationFrame(draw); return; }
+    const dark = isDark();
+
+    // Частицы, кольца и молекулы — только в тёмной теме; в светлой остаётся одна линия ЭКГ
+    if (dark) {
+    // Mouse glow spot
+    {
+      const mg = cx.createRadialGradient(mx, my, 0, mx, my, 280);
+      mg.addColorStop(0, 'rgba(14, 165, 233, 0.08)');
+      mg.addColorStop(0.5, 'rgba(20, 184, 166, 0.04)');
+      mg.addColorStop(1, 'transparent');
+      cx.fillStyle = mg;
+      cx.fillRect(0, 0, W, H);
+    }
+
+    // --- Draw Bio Cells & Connections ---
+    cells.forEach(c => { c.update(); c.draw(); });
+    const lineA = isDark() ? 0.15 : 0.06;
+    for(let i=0; i<cells.length; i++){
+      for(let j=i+1; j<cells.length; j++){
+        const dx = cells[i].x - cells[j].x;
+        const dy = cells[i].y - cells[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if(d < 110){
+          cx.beginPath();
+          cx.moveTo(cells[i].x, cells[i].y);
+          cx.lineTo(cells[j].x, cells[j].y);
+          cx.strokeStyle = `rgba(14, 165, 233, ${lineA * (1 - d/110)})`;
+          cx.lineWidth = 0.6;
+          cx.stroke();
+        }
+      }
+    }
+
+    // Subtle calm Bento mode: keep ECG wave clean without noisy floating hexes/rings
+    }
+
+    // --- Draw ECG Line ---
+    ecgX = (ecgX + ecgSpeed) % (W + 200);
+    const ecgY = getEcgY(ecgX, H * 0.45);
+    ecgPoints.push({ x: ecgX, y: ecgY, alpha: 1 });
+    if (ecgPoints.length > maxEcgPoints) ecgPoints.shift();
+
+    if (ecgPoints.length > 1) {
+      for (let i = 1; i < ecgPoints.length; i++) {
+        const p1 = ecgPoints[i - 1];
+        const p2 = ecgPoints[i];
+        if (p2.x < p1.x) continue; // линия дошла до края и началась заново — не соединяем
+        const age = (i / ecgPoints.length); // fade tail
+        const lineAlpha = dark ? age * 0.6 : age * 0.5;
+
+        cx.beginPath();
+        cx.moveTo(p1.x, p1.y);
+        cx.lineTo(p2.x, p2.y);
+        // В светлой теме — основной бирюзовый цвет сайта
+        cx.strokeStyle = dark ? `rgba(20, 184, 166, ${lineAlpha * 0.65})` : `rgba(13, 148, 136, ${lineAlpha * 0.55})`;
+        cx.lineWidth = dark ? 1.8 : 2;
+        cx.shadowColor = '#0ea5e9';
+        cx.shadowBlur = dark ? 8 : 0;
+        cx.stroke();
+        cx.shadowBlur = 0; // reset
+      }
+
+      // ECG leading glowing pulse dot
+      const lastP = ecgPoints[ecgPoints.length - 1];
+      cx.beginPath();
+      cx.arc(lastP.x, lastP.y, 3.5, 0, Math.PI * 2);
+      cx.fillStyle = dark ? '#38bdf8' : '#0e7490';
+      cx.shadowColor = dark ? '#38bdf8' : 'rgba(14, 116, 144, .5)';
+      cx.shadowBlur = dark ? 12 : 6;
+      cx.fill();
+      cx.shadowBlur = 0;
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+})();
+
+/* ================================================
+   NAVBAR SCROLL
+================================================ */
+const nav = document.getElementById('pnav');
+if(nav){
+  window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>50));
+}
+
+/* ================================================
+   AOS & LOTTIE SCROLL INIT
+================================================ */
+const revs = document.querySelectorAll('.reveal');
+if(revs.length > 0 && window.IntersectionObserver){
+  const ro = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('vis');ro.unobserve(e.target);} });
+  },{threshold:0, rootMargin:'0px 0px 15% 0px'});  // срабатывает чуть раньше, чем блок войдёт в экран
+  // Блоки первого экрана показываем сразу, не дожидаясь срабатывания observer
+  revs.forEach(el=>{
+    if (el.getBoundingClientRect().top < innerHeight * 1.15) el.classList.add('vis');
+    else ro.observe(el);
+  });
+} else {
+  revs.forEach(el=>el.classList.add('vis'));
+}
+
+/* ================================================
+   MOBILE HAMBURGER MENU
+================================================ */
+(function(){
+  const hamburger = document.getElementById('hamburger');
+  const drawer    = document.getElementById('mobileDrawer');
+  const overlay   = document.getElementById('mobileOverlay');
+  if(!hamburger || !drawer || !overlay) return;
+
+  function openMenu(){
+    hamburger.classList.add('open');
+    drawer.classList.add('open');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu(){
+    hamburger.classList.remove('open');
+    drawer.classList.remove('open');
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  hamburger.addEventListener('click', ()=>{
+    drawer.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  overlay.addEventListener('click', closeMenu);
+
+  // Close on ESC
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMenu(); });
+
+  // Close when a drawer link is clicked
+  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click', closeMenu));
+})();
+
+/* ================================================
+   CUSTOM LANGUAGE DROPDOWN
+================================================ */
+(function(){
+  const dropdown = document.getElementById('langDropdown');
+  const btn = document.getElementById('langDropdownBtn');
+  if(!dropdown || !btn) return;
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dropdown.classList.toggle('show');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!dropdown.contains(e.target)) {
+      dropdown.classList.remove('show');
+    }
+  });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+{% include 'partials/pulse_loader.html' %}
+</body>
+</html>
