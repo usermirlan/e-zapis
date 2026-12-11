@@ -153,53 +153,84 @@
     }
 
     /* ============================================================
-       NAVBAR (CLEAN BENTO GLASS)
+       NAVBAR (EXACT MOCKUP HEADER)
     ============================================================ */
     .pnav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--dark2);
       border-bottom: 1px solid var(--border);
-      transition: all .3s var(--ease);
+      transition: all .25s var(--ease);
     }
     .pnav.scrolled {
       background: var(--glass-b);
-      box-shadow: 0 6px 28px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
     }
     body.dark-theme .pnav.scrolled {
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.38);
     }
     .pnav-row {
       max-width: 1240px;
       margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between;
-      padding: .8rem 2rem; gap: 1rem;
+      padding: .72rem 2rem; gap: 1.2rem;
     }
 
-    .nav-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
+    .nav-logo { display: flex; align-items: center; gap: .55rem; text-decoration: none; flex-shrink: 0; }
     .logo-pulse-wrap {
-      width: 42px; height: 42px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      border-radius: 13px;
+      width: 30px; height: 30px;
+      background: transparent;
+      border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
       position: relative; flex-shrink: 0;
-      box-shadow: 0 4px 14px var(--gold-glow);
+      box-shadow: none;
     }
-    .logo-pulse-icon { font-size: 1.3rem; color: #fff; }
-    .logo-txt { font-family: var(--f2); font-size: 1.25rem; font-weight: 800; color: var(--text-main); letter-spacing: -.3px; line-height: 1.1; }
-    .logo-txt span { color: var(--primary); }
-    .logo-sub { display: block; font-size: .64rem; font-weight: 600; color: var(--text-light); letter-spacing: .4px; text-transform: uppercase; margin-top: 2px; }
+    .logo-pulse-icon { font-size: 1.45rem; color: var(--primary); line-height: 1; }
+    .logo-txt { font-family: var(--f2); font-size: 1.18rem; font-weight: 800; color: var(--text-main); letter-spacing: -.4px; line-height: 1; }
+    .logo-txt span { color: var(--text-main); }
+    .logo-sub { display: none; }
 
-    .nav-links { display: flex; gap: .25rem; list-style: none; }
+    .nav-links { display: flex; gap: .15rem; list-style: none; margin: 0 auto 0 1.2rem; }
     .nav-links a {
       color: var(--text-muted); text-decoration: none;
-      padding: .5rem 1rem; border-radius: 10px;
-      font-weight: 600; font-size: .9rem; transition: all .2s;
+      padding: .45rem .85rem; border-radius: 8px;
+      font-weight: 500; font-size: .88rem; transition: all .18s; white-space: nowrap;
     }
     .nav-links a:hover, .nav-links a.active { color: var(--primary-d); background: var(--primary-l); }
 
-    .nav-acts { display: flex; align-items: center; gap: .6rem; }
+    .nav-acts { display: flex; align-items: center; gap: .45rem; flex-shrink: 0; }
+    .nav-ico-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: transparent; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 1rem; text-decoration: none;
+      cursor: pointer; transition: all .18s;
+    }
+    .nav-ico-btn:hover { background: var(--dark3); color: var(--text-main); border-color: var(--border); }
+    .nav-cabinet-pill {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .34rem .82rem .34rem .42rem;
+      border-radius: 50px;
+      background: var(--dark2); border: 1px solid var(--border);
+      color: var(--text-main); font-size: .84rem; font-weight: 600;
+      text-decoration: none; transition: all .18s; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .nav-cabinet-pill:hover { border-color: var(--primary); color: var(--primary-d); }
+    .nav-cabinet-ava {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--primary-l); color: var(--primary-d);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 700;
+    }
+    .nav-loc {
+      display: inline-flex; align-items: center; gap: .3rem;
+      font-size: .84rem; font-weight: 500; color: var(--text-muted);
+      padding: 0 .35rem; white-space: nowrap;
+    }
+    .nav-loc i { color: var(--text-light); font-size: .85rem; }
+    @media (max-width: 960px) { .nav-loc, .nav-hide-md { display: none; } }
 
     .btn-outline-g {
       padding: .52rem 1.15rem; border-radius: var(--radius-sm);
@@ -613,28 +644,37 @@
   <div class="pnav-row">
   <a href="{% url 'home' %}" class="nav-logo">
     <div class="logo-pulse-wrap">
-      <div class="logo-pulse-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div class="logo-pulse-icon"><i class="bi bi-plus-square-fill"></i></div>
     </div>
     <span class="logo-txt">Мед<span>Запись</span><small class="logo-sub">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерге жазылуу{% else %}Запись к врачу{% endif %}</small></span>
   </a>
 
   <ul class="nav-links">
     <li><a href="{% url 'specialists' %}" class="{% if request.resolver_match.url_name == 'specialists' or request.resolver_match.url_name == 'specialists_by_service' %}active{% endif %}">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерлер{% else %}Врачи{% endif %}</a></li>
-    <li><a href="{% url 'services' %}" class="{% if request.resolver_match.url_name == 'services' %}active{% endif %}">{% if request.LANGUAGE_CODE == 'ky' %}Кызматтар{% else %}Услуги{% endif %}</a></li>
+    <li><a href="{% url 'services' %}" class="{% if request.resolver_match.url_name == 'services' %}active{% endif %}">{% if request.LANGUAGE_CODE == 'ky' %}Кызматтар{% else %}Специальности{% endif %}</a></li>
+    <li class="nav-hide-md"><a href="{% url 'home' %}#how">{% if request.LANGUAGE_CODE == 'ky' %}Кантип жазылуу керек{% else %}Как это работает{% endif %}</a></li>
+    <li class="nav-hide-md"><a href="#contacts" onclick="openSupportModal('contacts'); return false;">{% if request.LANGUAGE_CODE == 'ky' %}Байланыш{% else %}Контакты{% endif %}</a></li>
   </ul>
 
   <div class="nav-acts">
-    <button class="theme-toggle" id="themeToggle" title="Переключить тему">
-      <i class="bi bi-moon-fill icon-moon"></i>
-      <i class="bi bi-sun-fill icon-sun"></i>
+    <a href="{% url 'specialists' %}" class="nav-ico-btn nav-btn-hide" title="Поиск врача"><i class="bi bi-search"></i></a>
+    <button class="theme-toggle nav-ico-btn" id="themeToggle" title="Переключить тему" style="width:36px;height:36px;background:transparent;border:1px solid transparent;">
+      <i class="bi bi-moon icon-moon"></i>
+      <i class="bi bi-sun icon-sun"></i>
     </button>
     {% if user.is_authenticated %}
-      <a href="{% url 'my_appointments' %}" class="btn-outline-g nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Менин жазууларым{% else %}Мои записи{% endif %}</a>
-      <a href="{% url 'logout' %}" class="btn-gold-nav nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}</a>
+      <a href="{% url 'my_appointments' %}" class="nav-cabinet-pill nav-btn-hide">
+        <span class="nav-cabinet-ava"><i class="bi bi-person-fill"></i></span>
+        {% if request.LANGUAGE_CODE == 'ky' %}Жеке кабинет{% else %}Личный кабинет{% endif %}
+      </a>
+      <a href="{% url 'logout' %}" class="nav-ico-btn nav-btn-hide" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" style="color:var(--rose);"><i class="bi bi-box-arrow-right"></i></a>
     {% else %}
-      <a href="{% url 'login' %}" class="btn-outline-g nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Кирүү{% else %}Войти{% endif %}</a>
-      <a href="{% url 'register' %}" class="btn-gold-nav nav-btn-hide">{% if request.LANGUAGE_CODE == 'ky' %}Жазылуу{% else %}Записаться{% endif %}</a>
+      <a href="{% url 'login' %}" class="nav-cabinet-pill nav-btn-hide">
+        <span class="nav-cabinet-ava"><i class="bi bi-person-fill"></i></span>
+        {% if request.LANGUAGE_CODE == 'ky' %}Кирүү{% else %}Личный кабинет{% endif %}
+      </a>
     {% endif %}
+    <span class="nav-loc"><i class="bi bi-geo-alt"></i> Ош</span>
 
     <div class="custom-dropdown" id="langDropdown">
       <button class="theme-toggle custom-dropdown-toggle" id="langDropdownBtn" type="button" style="width: auto; padding: 0 10px; font-weight: bold; border: none; background: transparent; font-size: .9rem;">
@@ -734,6 +774,7 @@
       <h4>Поддержка</h4>
       <ul>
         <li><a href="#faq" onclick="openSupportModal('faq'); return false;">FAQ</a></li>
+        <li><a href="tel:+996550003334">+996 550 003 334</a></li>
         <li><a href="#contacts" onclick="openSupportModal('contacts'); return false;">Контакты</a></li>
         <li><a href="#privacy" onclick="openSupportModal('privacy'); return false;">Политика конфид.</a></li>
       </ul>
@@ -769,7 +810,8 @@
       },
       contacts: {
         t: 'Контакты поддержки',
-        b: '<p style="margin:0 0 .6rem;"><strong>Служба поддержки:</strong> <a href="mailto:mirlanakunaliev@gmail.com" style="color:var(--primary); text-decoration:none; font-weight:600;">mirlanakunaliev@gmail.com</a></p>' +
+        b: '<p style="margin:0 0 .6rem;"><strong>Телефон:</strong> <a href="tel:+996550003334" style="color:var(--primary); text-decoration:none; font-weight:600;">+996 550 003 334</a></p>' +
+           '<p style="margin:0 0 .6rem;"><strong>Служба поддержки:</strong> <a href="mailto:mirlanakunaliev@gmail.com" style="color:var(--primary); text-decoration:none; font-weight:600;">mirlanakunaliev@gmail.com</a></p>' +
            '<p style="margin:0 0 .6rem;"><strong>Режим работы онлайн-записи:</strong> круглосуточно, 24/7</p>' +
            '<p style="margin:0;"><strong>Регион:</strong> г. Ош, Кыргызстан</p>'
       },

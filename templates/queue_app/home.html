@@ -340,7 +340,7 @@
           {% if top_doc and top_doc.photo %}
             <img src="{{ top_doc.photo.url }}" alt="{{ top_doc.get_full_name }}">
           {% else %}
-            <div class="b-doc-photo-placeholder"><i class="bi bi-person-badge"></i></div>
+            <div class="b-doc-photo-placeholder" style="flex-direction:column;gap:.25rem;"><div style="width:52px;height:52px;border-radius:50%;background:var(--dark2);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800;color:var(--primary-d);box-shadow:0 4px 12px rgba(13,148,136,.15);">{{ top_doc.first_name|first|default:"Д" }}{{ top_doc.last_name|first|default:"Р" }}</div></div>
           {% endif %}
         </div>
         <div class="b-doc-name">{% if top_doc %}{{ top_doc.get_full_name }}{% else %}Ведущий специалист{% endif %}</div>
