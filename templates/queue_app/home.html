@@ -5,146 +5,466 @@
 
 {% block content %}
 <style>
-  /* Hero Bento Section (Light + Dark unified) */
-  .hero-sec {
-    position: relative; overflow: hidden;
-    padding: 2.8rem 2rem 2.2rem;
+  /* ============================================================
+     BENTO PRO HERO (EXACT 2-COLUMN SPLIT + 2x2 BENTO GRID)
+  ============================================================ */
+  .bento-hero {
+    padding: 3.2rem 2rem 2.5rem;
   }
-  .hero-grid {
-    display: grid; grid-template-columns: 1.25fr .75fr; gap: 1.5rem; align-items: stretch;
+  .bento-hero-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 2.8rem;
+    align-items: center;
   }
-  .h-left {
+
+  /* Left Column (Clean Typography + Search + Pills) */
+  .bh-pill {
+    display: inline-flex; align-items: center; gap: .45rem;
+    background: var(--dark2); border: 1px solid var(--border);
+    padding: .38rem .9rem; border-radius: 50px;
+    font-size: .78rem; font-weight: 600; color: var(--text-muted);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1.35rem;
+  }
+  .bh-pill i { color: #f59e0b; }
+
+  .bh-title {
+    font-family: var(--f2);
+    font-size: clamp(2.2rem, 4.1vw, 3.35rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -1.4px;
+    color: var(--text-main);
+    margin-bottom: 1.1rem;
+  }
+  .bh-sub {
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin-bottom: 1.6rem;
+  }
+
+  .bh-search-form {
+    position: relative;
+    max-width: 540px;
+    margin-bottom: 1rem;
+  }
+  .bh-search-box {
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--dark2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: .38rem .4rem .38rem 1rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .bh-search-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-l);
+  }
+  .bh-search-box > i { color: var(--text-light); font-size: 1rem; flex-shrink: 0; }
+  .bh-search-box input {
+    flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+    color: var(--text-main); font-size: .95rem; font-family: var(--f1); padding: .55rem .2rem;
+  }
+  .bh-search-box input::placeholder { color: var(--text-light); }
+  .bh-search-btn {
+    background: #0d9488; color: #fff; border: none; border-radius: 10px;
+    padding: .68rem 1.25rem; font-weight: 700; font-size: .88rem; cursor: pointer;
+    transition: background .2s, transform .15s; flex-shrink: 0;
+  }
+  .bh-search-btn:hover { background: #0f766e; }
+  body.dark-theme .bh-search-btn { background: #14b8a6; color: #042f2e; }
+  body.dark-theme .bh-search-btn:hover { background: #2dd4bf; }
+
+  .bh-quick-pills {
+    display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.5rem; max-width: 540px;
+  }
+  .bh-qpill {
+    background: var(--dark2); border: 1px solid var(--border);
+    color: var(--text-muted); font-size: .78rem; font-weight: 600;
+    padding: .34rem .78rem; border-radius: 8px; text-decoration: none;
+    transition: all .18s;
+  }
+  .bh-qpill:hover {
+    border-color: var(--primary); color: var(--primary-d); background: var(--primary-l);
+  }
+
+  .bh-trust {
+    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+    font-size: .88rem; color: var(--text-muted); font-weight: 600;
+  }
+  .bh-trust .star { color: #f59e0b; font-size: 1rem; }
+  .bh-trust strong { color: var(--text-main); }
+
+  /* Right Column (2x2 Bento Grid) */
+  .bh-bento-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .b-card {
     background: var(--dark2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 2.4rem 2.2rem;
-    box-shadow: var(--card-shadow);
-    display: flex; flex-direction: column; justify-content: center;
-  }
-  .h-badge {
-    display: inline-flex; align-items: center; gap: .45rem; align-self: flex-start;
-    font-size: .74rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
-    color: var(--primary-d); background: var(--primary-l);
-    padding: .35rem .85rem; border-radius: 50px; margin-bottom: 1.1rem;
-  }
-  .h-title {
-    font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 800; line-height: 1.14;
-    letter-spacing: -.9px; color: var(--text-main); margin-bottom: .9rem;
-  }
-  .h-title span { color: var(--primary); }
-  .h-sub { font-size: 1rem; color: var(--text-muted); line-height: 1.65; max-width: 540px; margin-bottom: 1.5rem; }
-  .hero-sec .p-search { max-width: 560px; margin-bottom: 1.1rem; position: relative; }
-  .h-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
-  .btn-hero {
-    display: inline-flex; align-items: center; gap: .5rem; padding: .82rem 1.4rem;
-    border-radius: var(--radius-sm); font-weight: 700; font-size: .92rem; text-decoration: none;
-    transition: all .2s var(--ease);
-  }
-  .btn-hero.primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px var(--gold-glow); }
-  .btn-hero.primary:hover { background: var(--primary-d); color: #fff; transform: translateY(-1px); }
-  body.dark-theme .btn-hero.primary, body.dark-theme .btn-hero.primary:hover { color: #042f2e; }
-  .btn-hero.ghost { background: var(--dark3); border: 1px solid var(--border); color: var(--text-main); }
-  .btn-hero.ghost:hover { border-color: var(--primary); color: var(--primary-d); background: var(--primary-l); }
-  .h-note { margin-top: 1.2rem; font-size: .84rem; color: var(--text-light); display: flex; align-items: center; gap: .45rem; }
-  .h-note .bi { color: var(--primary); }
-
-  /* Right Bento Card («Как записаться») */
-  .h-panel {
-    background: var(--dark2); border-radius: var(--radius); overflow: hidden;
-    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.15rem;
     box-shadow: var(--card-shadow);
     display: flex; flex-direction: column;
+    transition: transform .25s var(--ease), border-color .25s var(--ease);
   }
-  .h-panel-head { padding: 1.4rem 1.5rem 1rem; border-bottom: 1px solid var(--border); }
-  .h-panel-head h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 .2rem; color: var(--text-main); }
-  .h-panel-head p { font-size: .84rem; color: var(--text-light); margin: 0; }
-  .h-step { display: flex; gap: .9rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); align-items: flex-start; }
-  .h-step-ico {
-    width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px;
-    background: var(--primary-l); color: var(--primary-d); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  .b-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(13, 148, 136, 0.28);
   }
-  .h-step b { display: block; font-size: .92rem; font-weight: 700; color: var(--text-main); margin-bottom: .15rem; }
-  .h-step small { font-size: .82rem; color: var(--text-muted); line-height: 1.45; }
-  .h-panel-cta {
-    display: block; margin: auto 1.5rem 1.4rem; padding: .85rem; text-align: center;
-    background: var(--primary); color: #fff; font-weight: 700; font-size: .92rem;
-    text-decoration: none; border-radius: var(--radius-sm); transition: all .2s;
-    margin-top: 1.15rem;
-  }
-  .h-panel-cta:hover { background: var(--primary-d); color: #fff; }
-  body.dark-theme .h-panel-cta, body.dark-theme .h-panel-cta:hover { color: #042f2e; }
 
-  @media (max-width: 992px) {
-    .hero-sec { padding: 1.8rem 1.25rem 1.5rem; }
-    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .h-left { padding: 1.6rem 1.4rem; }
-    .stats-grid-wrap { grid-template-columns: repeat(2, 1fr) !important; gap: 1rem !important; }
+  /* Card 1: Featured Doctor */
+  .b-doc-photo {
+    width: 100%; height: 112px; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
+    margin-bottom: .85rem; position: relative;
   }
-  @media (max-width: 480px) {
-    .h-actions .btn-hero { flex: 1 1 100%; justify-content: center; }
-    .stats-bar-sec .s-num { font-size: 1.9rem !important; }
-    .stats-bar-sec .s-lbl { font-size: .68rem !important; }
+  body.dark-theme .b-doc-photo {
+    background: linear-gradient(135deg, #132a3e 0%, #0f2e32 100%);
+  }
+  .b-doc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .b-doc-photo-placeholder {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem; color: var(--primary);
+  }
+  .b-doc-name { font-size: .98rem; font-weight: 800; color: var(--text-main); margin-bottom: .18rem; line-height: 1.25; }
+  .b-doc-meta { font-size: .76rem; color: var(--text-light); margin-bottom: .65rem; }
+  .b-green-pill {
+    display: inline-flex; align-items: center; gap: .35rem; align-self: flex-start;
+    background: rgba(16, 185, 129, 0.12); color: #059669;
+    font-size: .72rem; font-weight: 700; padding: .24rem .6rem; border-radius: 50px;
+    margin-bottom: .8rem;
+  }
+  body.dark-theme .b-green-pill { background: rgba(20, 184, 166, 0.16); color: #34d399; }
+  .b-doc-foot {
+    margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  }
+  .b-rating { font-size: .78rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: .25rem; }
+  .b-rating i { color: #f59e0b; }
+  .b-rating span { color: var(--text-light); font-weight: 500; }
+  .b-mini-btn {
+    padding: .34rem .72rem; border-radius: 8px; font-size: .76rem; font-weight: 700;
+    border: 1px solid var(--border); background: var(--dark2); color: var(--text-main);
+    text-decoration: none; transition: all .18s; white-space: nowrap;
+  }
+  .b-mini-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+  body.dark-theme .b-mini-btn:hover { color: #042f2e; }
+
+  /* Card 2: Wait Time + Sparkline */
+  .b-kpi-num { font-size: 2.15rem; font-weight: 800; color: var(--text-main); letter-spacing: -1px; line-height: 1.05; }
+  .b-kpi-sub { font-size: .8rem; color: var(--text-light); margin-top: .2rem; margin-bottom: 1rem; }
+  .b-spark-row {
+    display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+    margin-top: auto; margin-bottom: .85rem;
+  }
+  .b-spark-txt { font-size: .78rem; font-weight: 700; color: var(--text-main); line-height: 1.35; }
+  .b-live-pill {
+    display: inline-flex; align-items: center; gap: .35rem; align-self: flex-start;
+    background: rgba(16, 185, 129, 0.12); color: #059669;
+    font-size: .72rem; font-weight: 700; padding: .24rem .62rem; border-radius: 50px;
+  }
+  body.dark-theme .b-live-pill { background: rgba(20, 184, 166, 0.16); color: #2dd4bf; }
+  .b-live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Card 3: E-Ticket with QR */
+  .b-card-title { font-size: .96rem; font-weight: 800; color: var(--text-main); margin-bottom: .75rem; }
+  .b-ticket-box {
+    background: var(--dark3); border: 1px solid var(--border);
+    border-radius: 14px; padding: .75rem;
+    display: flex; align-items: center; gap: .75rem;
+    margin-bottom: .75rem;
+  }
+  .b-qr-wrap {
+    width: 58px; height: 58px; background: #fff; border-radius: 8px; padding: 4px;
+    flex-shrink: 0; border: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .b-ticket-num { font-size: .84rem; font-weight: 800; color: var(--text-main); margin-bottom: .15rem; }
+  .b-ticket-meta { font-size: .7rem; color: var(--text-muted); line-height: 1.35; margin-bottom: .35rem; }
+  .b-ticket-status {
+    display: inline-block; background: rgba(16, 185, 129, 0.14); color: #059669;
+    font-size: .68rem; font-weight: 700; padding: .16rem .5rem; border-radius: 50px;
+  }
+  body.dark-theme .b-ticket-status { color: #34d399; }
+  .b-ticket-btn {
+    margin-top: auto; display: flex; align-items: center; justify-content: center; gap: .4rem;
+    width: 100%; padding: .5rem; border-radius: 10px;
+    background: var(--dark2); border: 1px solid var(--border);
+    color: var(--text-main); font-size: .76rem; font-weight: 700; text-decoration: none;
+    transition: all .18s;
+  }
+  .b-ticket-btn:hover { border-color: var(--primary); color: var(--primary-d); }
+
+  /* Card 4: Telemed / Quick Booking Visual */
+  .b-card-sub { font-size: .76rem; color: var(--text-light); margin-top: -.45rem; margin-bottom: .8rem; }
+  .b-tele-visual {
+    margin-top: auto; height: 118px; border-radius: 14px; overflow: hidden; position: relative;
+    background: linear-gradient(135deg, #0f766e 0%, #0ea5e9 100%);
+    padding: .75rem; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .b-tele-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .b-tele-badge {
+    background: rgba(255, 255, 255, 0.92); color: #0f172a;
+    font-size: .68rem; font-weight: 700; padding: .28rem .58rem; border-radius: 8px;
+    line-height: 1.25; max-width: 120px;
+  }
+  .b-tele-mini-cam {
+    width: 44px; height: 32px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.35); border: 1.5px solid rgba(255, 255, 255, 0.7);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: .85rem;
+  }
+  .b-tele-acts { display: flex; gap: .45rem; justify-content: flex-end; }
+  .b-tele-ico {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; text-decoration: none; transition: transform .18s;
+  }
+  .b-tele-ico.light { background: rgba(255, 255, 255, 0.92); color: #0f172a; }
+  .b-tele-ico.green { background: #10b981; color: #fff; }
+  .b-tele-ico:hover { transform: scale(1.08); }
+
+  /* ============================================================
+     COMPACT DOCTORS STRIP (4 COLUMNS LIKE MOCKUP)
+  ============================================================ */
+  .compact-docs-sec { padding: 1.2rem 2rem 3.2rem; }
+  .compact-docs-head {
+    max-width: 1200px; margin: 0 auto 1.2rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .compact-docs-head h2 {
+    font-size: 1.3rem; font-weight: 800; color: var(--text-main); letter-spacing: -.4px;
+  }
+  .compact-docs-link {
+    font-size: .86rem; font-weight: 700; color: var(--primary-d); text-decoration: none;
+  }
+  .compact-docs-link:hover { text-decoration: underline; }
+
+  .compact-docs-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+  }
+  .cd-card {
+    background: var(--dark2); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1rem; box-shadow: var(--card-shadow);
+    display: flex; flex-direction: column; gap: .85rem;
+    transition: transform .22s var(--ease), border-color .22s var(--ease);
+  }
+  .cd-card:hover { transform: translateY(-3px); border-color: rgba(13, 148, 136, 0.35); }
+  .cd-top { display: flex; align-items: center; gap: .75rem; }
+  .cd-ava {
+    width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: var(--dark3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .95rem; color: var(--primary-d);
+  }
+  .cd-ava img { width: 100%; height: 100%; object-fit: cover; }
+  .cd-name { font-size: .9rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
+  .cd-sub { font-size: .76rem; color: var(--text-light); margin-top: .15rem; display: flex; align-items: center; gap: .3rem; }
+  .cd-sub i { color: #f59e0b; font-size: .72rem; }
+  .cd-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; }
+  .cd-pill {
+    font-size: .71rem; font-weight: 700; padding: .22rem .55rem; border-radius: 50px;
+    background: rgba(16, 185, 129, 0.12); color: #059669; white-space: nowrap;
+  }
+  body.dark-theme .cd-pill { background: rgba(20, 184, 166, 0.16); color: #34d399; }
+
+  @media (max-width: 1080px) {
+    .bento-hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .compact-docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .bento-hero { padding: 1.8rem 1.2rem 1.8rem; }
+    .bh-bento-2x2 { grid-template-columns: 1fr; }
+    .compact-docs-sec { padding: 1rem 1.2rem 2.5rem; }
+    .compact-docs-grid { grid-template-columns: 1fr; }
+    .bh-search-box { padding-left: .75rem; }
+    .bh-search-btn { padding: .62rem .9rem; font-size: .82rem; }
   }
 </style>
-<!-- ===================== HERO ===================== -->
-<section class="hero hero-sec">
-  <div class="s-inner hero-grid">
 
-    <div class="h-left">
-      <div class="h-badge"><i class="bi bi-heart-pulse"></i> Онлайн-запись к врачу</div>
-      <h1 class="h-title">Запись к врачу <span>онлайн</span> — без очередей и звонков</h1>
-      <p class="h-sub">
-        Выберите специалиста и свободное время, получите номер в электронной очереди.
-        Накануне приёма мы напомним о визите.
+<!-- ===================== BENTO HERO ===================== -->
+<section class="bento-hero">
+  <div class="bento-hero-grid">
+
+    <!-- LEFT: Headline, Search, Quick Pills, Trust -->
+    <div class="bh-left">
+      <div class="bh-pill"><i class="bi bi-lightning-charge-fill"></i> Онлайн-запись к врачу · без звонков</div>
+      <h1 class="bh-title">Выберите врача<br>за 30 секунд</h1>
+      <p class="bh-sub">
+        Запись без очередей в регистратуре. Выбирайте специалиста по расписанию,
+        получайте электронный талон и напоминания о приёме.
       </p>
 
-      <form action="{% url 'specialists' %}" method="get" class="p-search">
-        <div class="p-search-inner">
-          <span><i class="bi bi-search"></i></span>
-          <input type="text" name="q" id="hSearchInput" placeholder="ФИО врача или специальность" autocomplete="off">
-          <button type="submit" class="btn-search">Найти</button>
+      <form action="{% url 'specialists' %}" method="get" class="bh-search-form">
+        <div class="bh-search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" id="hSearchInput" placeholder="Поиск врача или специальности (например: терапевт)" autocomplete="off">
+          <button type="submit" class="bh-search-btn">Найти врача</button>
         </div>
-        <div id="hSearchResults" style="position: absolute; top: 110%; left: 0; width: 100%; background: var(--dark2); border-radius: var(--radius); z-index: 100; max-height: 300px; overflow-y: auto; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid var(--border);"></div>
+        <div id="hSearchResults" style="position: absolute; top: 108%; left: 0; width: 100%; background: var(--dark2); border-radius: 14px; z-index: 100; max-height: 300px; overflow-y: auto; display: none; box-shadow: 0 14px 36px rgba(0,0,0,0.16); border: 1px solid var(--border);"></div>
       </form>
 
-      <div class="h-actions">
-        <a href="{% url 'specialists' %}" class="btn-hero primary"><i class="bi bi-person-badge"></i> Выбрать врача</a>
-        <a href="{% url 'services' %}" class="btn-hero ghost"><i class="bi bi-grid"></i> Все направления</a>
+      <div class="bh-quick-pills">
+        {% for svc in services|slice:":6" %}
+          <a href="{% url 'specialists_by_service' svc.id %}" class="bh-qpill">{{ svc.name }}</a>
+        {% empty %}
+          <a href="{% url 'specialists' %}?q=Терапевт" class="bh-qpill">Терапевт</a>
+          <a href="{% url 'specialists' %}?q=Кардиолог" class="bh-qpill">Кардиолог</a>
+          <a href="{% url 'specialists' %}?q=Стоматолог" class="bh-qpill">Стоматолог</a>
+          <a href="{% url 'specialists' %}?q=УЗИ" class="bh-qpill">УЗИ</a>
+          <a href="{% url 'specialists' %}?q=Невролог" class="bh-qpill">Невролог</a>
+        {% endfor %}
       </div>
-      <div class="h-note"><i class="bi bi-shield-check"></i> Ваши данные видят только врач и регистратура</div>
+
+      <div class="bh-trust">
+        <i class="bi bi-star-fill star"></i>
+        <span><strong>{{ avg_rating|floatformat:1|default:"4.9" }}/5</strong> · {{ appointments_count }} {{ appointments_count|ru_plural:"запись,записи,записей" }} · {{ specialists_count }} {{ specialists_count|ru_plural:"врач,врача,врачей" }}</span>
+      </div>
     </div>
 
-    <aside class="h-panel">
-      <div class="h-panel-head">
-        <h3>Как записаться на приём</h3>
-        <p>Три шага — около одной минуты</p>
-      </div>
-      <div class="h-step">
-        <div class="h-step-ico"><i class="bi bi-search-heart"></i></div>
-        <div><b>1. Выберите врача</b><small>По специальности, ФИО или отзывам пациентов.</small></div>
-      </div>
-      <div class="h-step">
-        <div class="h-step-ico"><i class="bi bi-calendar-week"></i></div>
-        <div><b>2. Выберите дату и время</b><small>Показываются только свободные окна в расписании.</small></div>
-      </div>
-      <div class="h-step">
-        <div class="h-step-ico"><i class="bi bi-ticket-perforated"></i></div>
-        <div><b>3. Получите номер очереди</b><small>Талон сохранится в разделе «Мои записи».</small></div>
-      </div>
-      <a href="{% url 'specialists' %}" class="h-panel-cta">Записаться на приём</a>
-    </aside>
+    <!-- RIGHT: 2x2 BENTO GRID -->
+    <div class="bh-bento-2x2">
 
+      <!-- Card 1: Featured Doctor -->
+      {% with top_doc=specialists.0 %}
+      <div class="b-card">
+        <div class="b-doc-photo">
+          {% if top_doc and top_doc.photo %}
+            <img src="{{ top_doc.photo.url }}" alt="{{ top_doc.get_full_name }}">
+          {% else %}
+            <div class="b-doc-photo-placeholder"><i class="bi bi-person-badge"></i></div>
+          {% endif %}
+        </div>
+        <div class="b-doc-name">{% if top_doc %}{{ top_doc.get_full_name }}{% else %}Ведущий специалист{% endif %}</div>
+        <div class="b-doc-meta">
+          {% if top_doc %}{{ top_doc.service.name }}{% if top_doc.experience_years %} · Стаж {{ top_doc.experience_years }} лет{% endif %}{% else %}Приём по записи{% endif %}
+        </div>
+        <div class="b-green-pill">Открыта запись</div>
+        <div class="b-doc-foot">
+          <div class="b-rating">
+            <i class="bi bi-star-fill"></i>
+            {% if top_doc and top_doc.avg_rating %}{{ top_doc.avg_rating|floatformat:1 }}{% else %}{{ avg_rating|floatformat:1|default:"4.9" }}{% endif %}
+            <span>({{ reviews_count|default:"12" }})</span>
+          </div>
+          {% if top_doc %}
+            <a href="{% url 'specialist_detail' top_doc.id %}" class="b-mini-btn">Записаться</a>
+          {% else %}
+            <a href="{% url 'specialists' %}" class="b-mini-btn">Выбрать</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endwith %}
+
+      <!-- Card 2: Live Queue & Sparkline -->
+      <div class="b-card">
+        <div class="b-kpi-num">~4 мин</div>
+        <div class="b-kpi-sub">среднее время записи</div>
+        <div class="b-spark-row">
+          <div class="b-spark-txt">Электронная<br>очередь онлайн</div>
+          <svg width="78" height="36" viewBox="0 0 78 36" fill="none" aria-hidden="true">
+            <path d="M3 28C11 28 15 18 24 20C33 22 37 29 46 21C55 13 61 11 72 7" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="72" cy="7" r="3.5" fill="#10b981"/>
+          </svg>
+        </div>
+        <div class="b-live-pill"><span class="b-live-dot"></span> В сети 24/7</div>
+      </div>
+
+      <!-- Card 3: Electronic Ticket with SVG QR -->
+      <div class="b-card">
+        <div class="b-card-title">Электронный талон</div>
+        <div class="b-ticket-box">
+          <div class="b-qr-wrap" aria-hidden="true">
+            <svg viewBox="0 0 21 21" width="48" height="48" shape-rendering="crispEdges">
+              <rect width="21" height="21" fill="#fff"/>
+              <path fill="#0f172a" d="M1,1h7v7h-7z M2,2v5h5v-5z M3,3h3v3h-3z M13,1h7v7h-7z M14,2v5h5v-5z M15,3h3v3h-3z M1,13h7v7h-7z M2,14v5h5v-5z M3,15h3v3h-3z M9,2h2v2h-2z M9,6h1v3h-1z M11,4h1v4h-1z M9,10h3v2h-3z M13,9h2v2h-2z M16,9h4v1h-4z M14,12h2v3h-2z M17,11h3v2h-3z M10,14h3v2h-3z M9,17h2v3h-2z M13,17h3v3h-3z M17,15h3v5h-3z M18,16v3h1v-3z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="b-ticket-num">Талон № 412-А</div>
+            <div class="b-ticket-meta">Каб. 204 · По записи<br>Без регистратуры</div>
+            <span class="b-ticket-status">Подтверждён</span>
+          </div>
+        </div>
+        <a href="{% if user.is_authenticated %}{% url 'my_appointments' %}{% else %}{% url 'login' %}{% endif %}" class="b-ticket-btn">
+          <i class="bi bi-ticket-perforated"></i> {% if user.is_authenticated %}Мои талоны{% else %}Войти в кабинет{% endif %}
+        </a>
+      </div>
+
+      <!-- Card 4: Quick Booking Visual -->
+      <div class="b-card">
+        <div class="b-card-title">Приём без очередей</div>
+        <div class="b-card-sub">Свободные окна в реальном времени</div>
+        <div class="b-tele-visual">
+          <div class="b-tele-top">
+            <div class="b-tele-badge">Быстрая запись в 1 клик</div>
+            <div class="b-tele-mini-cam"><i class="bi bi-heart-pulse-fill"></i></div>
+          </div>
+          <div class="b-tele-acts">
+            <a href="{% url 'services' %}" class="b-tele-ico light" title="Все направления"><i class="bi bi-grid-fill"></i></a>
+            <a href="{% url 'specialists' %}" class="b-tele-ico green" title="Выбрать врача"><i class="bi bi-calendar-check-fill"></i></a>
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 </section>
 
-<!-- ===================== STATS ===================== -->
+<!-- ===================== COMPACT RECOMMENDED DOCTORS ===================== -->
+{% if specialists %}
+<section class="compact-docs-sec">
+  <div class="compact-docs-head">
+    <h2>Рекомендуемые врачи</h2>
+    <a href="{% url 'specialists' %}" class="compact-docs-link">Все специалисты →</a>
+  </div>
+  <div class="compact-docs-grid">
+    {% for spec in specialists|slice:":4" %}
+    <div class="cd-card">
+      <div class="cd-top">
+        <div class="cd-ava">
+          {% if spec.photo %}
+            <img src="{{ spec.photo.url }}" alt="{{ spec.get_full_name }}">
+          {% else %}
+            {{ spec.first_name|first|default:"Д" }}{{ spec.last_name|first|default:"Р" }}
+          {% endif %}
+        </div>
+        <div>
+          <div class="cd-name">{{ spec.get_full_name }}</div>
+          <div class="cd-sub">
+            {{ spec.service.name }}
+            {% if spec.avg_rating %}· <i class="bi bi-star-fill"></i> {{ spec.avg_rating|floatformat:1 }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="cd-foot">
+        <span class="cd-pill">{% if spec.cabinet %}Каб. {{ spec.cabinet }}{% else %}Открыта запись{% endif %}</span>
+        <a href="{% url 'specialist_detail' spec.id %}" class="b-mini-btn">Запись</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ===================== STATS BENTO ===================== -->
 <style>
   .stats-bar-sec { position: relative; z-index: 2; padding: 0 2rem; }
-  .stats-grid-wrap { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
-  .stats-bar-sec .s-item { text-align: left; padding: 1.35rem 1.5rem; border-radius: var(--radius); background: var(--dark2); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
-  .stats-bar-sec .s-num { font-family: var(--f2); font-size: 2.4rem; font-weight: 800; color: var(--primary); line-height: 1; display: block; letter-spacing: -1px; }
-  .stats-bar-sec .s-lbl { font-size: .76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-top: .5rem; font-weight: 700; }
-  @media (max-width: 992px) { .stats-bar-sec { padding: 0 1.25rem; } }
+  .stats-grid-wrap { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .stats-bar-sec .s-item { text-align: left; padding: 1.25rem 1.4rem; border-radius: var(--radius); background: var(--dark2); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+  .stats-bar-sec .s-num { font-family: var(--f2); font-size: 2.2rem; font-weight: 800; color: var(--primary); line-height: 1; display: block; letter-spacing: -1px; }
+  .stats-bar-sec .s-lbl { font-size: .74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-top: .45rem; font-weight: 700; }
+  @media (max-width: 992px) {
+    .stats-bar-sec { padding: 0 1.2rem; }
+    .stats-grid-wrap { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
 <div class="stats-bar-sec">
   <div class="stats-grid-wrap">
@@ -173,55 +493,6 @@
     {% endif %}
   </div>
 </div>
-
-<!-- ===================== DOCTORS ===================== -->
-{% if specialists %}
-<section class="section">
-  <div class="s-inner">
-    <div class="reveal s-head">
-      <div class="s-tag">Наши специалисты</div>
-      <h2 class="s-title">Врачи, принимающие по записи</h2>
-      <p class="s-desc">Стаж, кабинет и оценки пациентов — выберите врача и свободное время.</p>
-    </div>
-
-    <div class="docs-grid">
-      {% for spec in specialists %}
-      <div class="reveal doc-card">
-        <div class="doc-card-top">
-          <div class="doc-avatar">
-            {% if spec.photo %}
-              <img src="{{ spec.photo.url }}" alt="{{ spec.get_full_name }}">
-            {% else %}
-              <div class="initials">{{ spec.first_name|first|default:"D" }}{{ spec.last_name|first|default:"R" }}</div>
-            {% endif %}
-          </div>
-        </div>
-        <div class="doc-body">
-          <div class="doc-name">{{ spec.get_full_name }}</div>
-          <div class="doc-spec">{{ spec.service.name }}</div>
-          <div class="doc-stats">
-            {% if spec.experience_years %}
-            <div class="ds"><div class="ds-v">{{ spec.experience_years }}</div><div class="ds-l">лет опыта</div></div>
-            {% endif %}
-            {% if spec.avg_rating %}
-            <div class="ds"><div class="ds-v gold">★ {{ spec.avg_rating|floatformat:1 }}</div><div class="ds-l">рейтинг</div></div>
-            {% endif %}
-            {% if spec.cabinet %}
-            <div class="ds"><div class="ds-v">{{ spec.cabinet }}</div><div class="ds-l">кабинет</div></div>
-            {% endif %}
-          </div>
-          <a href="{% url 'specialist_detail' spec.id %}" class="btn-book"><i class="bi bi-calendar-plus"></i> Записаться на приём</a>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="reveal view-all-wrap" style="text-align: center; margin-top: 3.5rem;">
-      <a href="{% url 'specialists' %}" class="btn-outline-g" style="padding: .85rem 2.2rem; font-size: 1rem;">Все специалисты →</a>
-    </div>
-  </div>
-</section>
-{% endif %}
 
 <!-- ===================== SERVICES ===================== -->
 <section class="section section-alt">
@@ -262,7 +533,6 @@
         <div class="srv-name">Стоматология</div>
         <div class="srv-desc">Профессиональная помощь: от профилактики до сложного протезирования.</div>
         <div class="srv-arrow">→</div>
-        <span class="srv-new" style="position:absolute; top:1rem; right:1rem; background:linear-gradient(135deg,var(--gold),var(--blue)); color:#fff; font-size:.65rem; font-weight:800; padding:.2rem .6rem; border-radius:50px; text-transform:uppercase; letter-spacing:.5px;">NEW</span>
       </a>
       {% endfor %}
     </div>
@@ -270,7 +540,7 @@
 </section>
 
 <!-- ===================== BENEFITS ===================== -->
-<section class="section" id="how">
+<section class="section" id="how" style="padding-top: 1rem;">
   <style>
     .bn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
     .bn-card {
@@ -278,9 +548,9 @@
       padding: 1.5rem; box-shadow: var(--card-shadow);
     }
     .bn-ico {
-      width: 48px; height: 48px; border-radius: var(--radius); margin-bottom: 1rem;
-      background: var(--primary-l); color: var(--primary);
-      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+      width: 48px; height: 48px; border-radius: 14px; margin-bottom: 1rem;
+      background: var(--primary-l); color: var(--primary-d);
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
     }
     .bn-card h3 { font-size: 1.02rem; font-weight: 800; color: var(--text-main); margin-bottom: .45rem; }
     .bn-card p { font-size: .88rem; color: var(--text-muted); line-height: 1.6; margin: 0; }
@@ -318,10 +588,7 @@
   </div>
 </section>
 
-
 <script>
-
-
 // Search Autocomplete
 document.addEventListener('DOMContentLoaded', function() {
   const input = document.getElementById('hSearchInput');
@@ -369,6 +636,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 });
-
 </script>
 {% endblock %}
