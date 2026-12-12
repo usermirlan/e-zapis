@@ -6,6 +6,17 @@
 
 {% block extra_css %}
 <style>
+    .bento-card {
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+        border-radius: 18px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent) !important;
+    }
     .stat-icon-mini {
         width: 42px;
         height: 42px;
@@ -15,9 +26,33 @@
         justify-content: center;
         font-size: 1.2rem;
     }
-    .stat-card:hover {
-        border-color: var(--primary-color) !important;
-        background: white !important;
+    .icon-teal-soft { background: rgba(13, 148, 136, 0.12); color: #0d9488; }
+    .icon-blue-soft { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+    .icon-green-soft { background: rgba(22, 163, 74, 0.12); color: #16a34a; }
+    .icon-amber-soft { background: rgba(217, 119, 6, 0.12); color: #d97706; }
+
+    .pill-teal { background: rgba(13, 148, 136, 0.12); color: #0d9488; }
+    .pill-blue { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+    .pill-green { background: rgba(22, 163, 74, 0.12); color: #16a34a; }
+    .pill-amber { background: rgba(217, 119, 6, 0.12); color: #d97706; }
+
+    [data-theme="dark"] .icon-teal-soft, [data-theme="dark"] .pill-teal { background: rgba(20, 184, 166, 0.16); color: #5eead4; }
+    [data-theme="dark"] .icon-blue-soft, [data-theme="dark"] .pill-blue { background: rgba(96, 165, 250, 0.16); color: #60a5fa; }
+    [data-theme="dark"] .icon-green-soft, [data-theme="dark"] .pill-green { background: rgba(74, 222, 128, 0.16); color: #4ade80; }
+    [data-theme="dark"] .icon-amber-soft, [data-theme="dark"] .pill-amber { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+
+    .hero-bento {
+        background: linear-gradient(135deg, #0f172a 0%, #112a38 55%, #0d4a46 100%);
+        border-radius: 20px;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    .quick-bento {
+        background: linear-gradient(145deg, #0d9488 0%, #0f766e 100%);
+        border: none;
+        border-radius: 18px;
+        color: #ffffff;
     }
     .avatar-circle {
         width: 38px;
@@ -30,41 +65,35 @@
         font-size: 0.85rem;
         text-transform: uppercase;
     }
-    .xs-text { font-size: 0.75rem; }
-    .bg-primary-soft { background: rgba(37, 99, 235, 0.05); }
-    .tracking-wider { letter-spacing: 0.05em; }
-    .transition-all { transition: all 0.3s ease; }
+    .xs-text { font-size: 0.78rem; }
 </style>
 {% endblock %}
 
 {% block doctor_content %}
-    <!-- Welcome Hero -->
+    <!-- Compact Welcome Hero Bento -->
     <div class="row g-4 mb-4">
         <div class="col-12">
-            <div class="glass-card p-4 p-md-5 position-relative overflow-hidden" 
-                 style="background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); border: none;">
-                <!-- Decorative Glows -->
-                <div class="position-absolute top-0 start-0 w-100 h-100 opacity-20" 
-                     style="background: radial-gradient(circle at 20% 30%, var(--primary-color) 0%, transparent 50%); z-index: 0;"></div>
-                
-                <div class="position-relative z-1 d-md-flex align-items-center justify-content-between">
+            <div class="hero-bento p-4 position-relative">
+                <div class="position-relative z-1 d-md-flex align-items-center justify-content-between gap-3">
                     <div>
-                        <h2 class="text-white fw-bold mb-2">Добрый день, {{ user.first_name }}! 👋</h2>
-                        <p class="text-white-50 mb-0">Сегодня у вас <span class="text-primary fw-bold">{{ today_count }}</span> записей. Из них <span class="text-warning fw-bold">{{ status_data.pending|default:0 }}</span> ожидают подтверждения.</p>
-                        <div class="d-flex gap-3 mt-4">
-                            <div class="px-3 py-2 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10">
-                                <span class="text-white-50 small d-block">Текущее время</span>
-                                <span class="text-white fw-bold fs-5" id="realtime-clock">00:00:00</span>
-                            </div>
-                            <div class="px-3 py-2 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10">
-                                <span class="text-white-50 small d-block">Дата</span>
-                                <span class="text-white fw-bold fs-5">{% now "d F, Y" %}</span>
-                            </div>
-                        </div>
+                        <h2 class="text-white fw-bold mb-1 fs-4">Добрый день, {{ user.first_name }}! 👋</h2>
+                        <p class="mb-0" style="color: #cbd5e1; font-size: 0.92rem;">
+                            Сегодня у вас <strong style="color: #5eead4;">{{ today_count }}</strong> записей.
+                            Из них <strong style="color: #fbbf24;">{{ status_data.pending|default:0 }}</strong> ожидают подтверждения.
+                        </p>
                     </div>
-                    <div class="mt-4 mt-md-0 d-none d-lg-block">
-                        <div class="p-4 rounded-circle bg-primary bg-opacity-10 border border-primary border-opacity-20">
-                            <i class="bi bi-shield-check text-primary display-4"></i>
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-md-0 flex-wrap">
+                        <div class="px-3 py-2 rounded-3 border" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14) !important;">
+                            <span class="d-block" style="font-size: 0.68rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Текущее время</span>
+                            <span class="text-white fw-bold" id="realtime-clock" style="font-variant-numeric: tabular-nums;">00:00:00</span>
+                        </div>
+                        <div class="px-3 py-2 rounded-3 border" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14) !important;">
+                            <span class="d-block" style="font-size: 0.68rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Дата</span>
+                            <span class="text-white fw-bold">{% now "d F, Y" %}</span>
+                        </div>
+                        <div class="d-none d-lg-flex align-items-center justify-content-center rounded-4 border"
+                             style="width: 52px; height: 52px; background: rgba(20, 184, 166, 0.18); border-color: rgba(94, 234, 212, 0.35) !important; color: #5eead4;">
+                            <i class="bi bi-shield-check fs-4"></i>
                         </div>
                     </div>
                 </div>
@@ -72,91 +101,99 @@
         </div>
     </div>
 
-    <!-- Stats Grid -->
-    <div class="row g-4 mb-5">
+    <!-- Stats Bento Grid -->
+    <div class="row g-3 g-md-4 mb-4">
         <div class="col-6 col-md-3">
-            <div class="glass-card stat-card p-4 transition-all">
+            <div class="bento-card stat-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="stat-icon-mini bg-primary bg-opacity-10 text-primary">
+                    <div class="stat-icon-mini icon-teal-soft">
                         <i class="bi bi-people-fill"></i>
                     </div>
-                    <span class="badge bg-success bg-opacity-10 text-success border-0 px-2 py-1">+12%</span>
+                    <span class="badge pill-green border-0 px-2 py-1 rounded-pill">+12%</span>
                 </div>
                 <h3 class="fw-bold mb-1">{{ today_count }}</h3>
-                <p class="text-muted small mb-0 font-monospace">НА СЕГОДНЯ</p>
-                <div class="progress mt-3" style="height: 4px; background: rgba(0,0,0,0.05);">
-                    <div class="progress-bar bg-primary" style="width: 70%"></div>
+                <p class="text-muted small mb-0 fw-semibold" style="letter-spacing: 0.04em;">НА СЕГОДНЯ</p>
+                <div class="progress mt-3" style="height: 4px; background: rgba(148,163,184,0.15);">
+                    <div class="progress-bar" style="width: 70%; background: #0d9488;"></div>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="glass-card stat-card p-4 transition-all">
+            <div class="bento-card stat-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="stat-icon-mini bg-accent bg-opacity-10 text-accent">
+                    <div class="stat-icon-mini icon-blue-soft">
                         <i class="bi bi-calendar-event-fill"></i>
                     </div>
-                    <span class="badge bg-primary bg-opacity-10 text-primary border-0 px-2 py-1">АКТИВНО</span>
+                    <span class="badge pill-blue border-0 px-2 py-1 rounded-pill">АКТИВНО</span>
                 </div>
                 <h3 class="fw-bold mb-1">{{ week_count }}</h3>
-                <p class="text-muted small mb-0 font-monospace">ЗА НЕДЕЛЮ</p>
-                <div class="progress mt-3" style="height: 4px; background: rgba(0,0,0,0.05);">
-                    <div class="progress-bar bg-accent" style="width: 55%"></div>
+                <p class="text-muted small mb-0 fw-semibold" style="letter-spacing: 0.04em;">ЗА НЕДЕЛЮ</p>
+                <div class="progress mt-3" style="height: 4px; background: rgba(148,163,184,0.15);">
+                    <div class="progress-bar" style="width: 55%; background: #2563eb;"></div>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="glass-card stat-card p-4 transition-all">
+            <div class="bento-card stat-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="stat-icon-mini bg-success bg-opacity-10 text-success">
+                    <div class="stat-icon-mini icon-green-soft">
                         <i class="bi bi-check-circle-fill"></i>
                     </div>
-                    <span class="badge bg-success bg-opacity-10 text-success border-0 px-2 py-1">ВЫПОЛНЕНО</span>
+                    <span class="badge pill-green border-0 px-2 py-1 rounded-pill">ВЫПОЛНЕНО</span>
                 </div>
                 <h3 class="fw-bold mb-1">{{ month_count }}</h3>
-                <p class="text-muted small mb-0 font-monospace">ЗА МЕСЯЦ</p>
-                <div class="progress mt-3" style="height: 4px; background: rgba(0,0,0,0.05);">
-                    <div class="progress-bar bg-success" style="width: 85%"></div>
+                <p class="text-muted small mb-0 fw-semibold" style="letter-spacing: 0.04em;">ЗА МЕСЯЦ</p>
+                <div class="progress mt-3" style="height: 4px; background: rgba(148,163,184,0.15);">
+                    <div class="progress-bar" style="width: 85%; background: #16a34a;"></div>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="glass-card stat-card p-4 transition-all">
+            <div class="bento-card stat-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="stat-icon-mini bg-warning bg-opacity-10 text-warning">
+                    <div class="stat-icon-mini icon-amber-soft">
                         <i class="bi bi-star-fill"></i>
                     </div>
-                    <span class="badge bg-warning bg-opacity-10 text-warning border-0 px-2 py-1">LIFETIME</span>
+                    <span class="badge pill-amber border-0 px-2 py-1 rounded-pill">ЗА ВСЁ ВРЕМЯ</span>
                 </div>
                 <h3 class="fw-bold mb-1">{{ total_count }}</h3>
-                <p class="text-muted small mb-0 font-monospace">ВСЕГО ПАЦИЕНТОВ</p>
-                <div class="progress mt-3" style="height: 4px; background: rgba(0,0,0,0.05);">
-                    <div class="progress-bar bg-warning" style="width: 100%"></div>
+                <p class="text-muted small mb-0 fw-semibold" style="letter-spacing: 0.04em;">ВСЕГО ПАЦИЕНТОВ</p>
+                <div class="progress mt-3" style="height: 4px; background: rgba(148,163,184,0.15);">
+                    <div class="progress-bar" style="width: 100%; background: #d97706;"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4 mb-5">
+    <!-- Middle Bento Row -->
+    <div class="row g-4 mb-4">
         <div class="col-md-5">
-            <div class="glass-card h-100 p-4 text-center bg-primary text-white border-0 shadow-lg d-flex flex-column justify-content-center">
-                <div class="stat-icon-mini bg-white bg-opacity-20 border border-white border-opacity-10 mx-auto mb-3 text-white">
-                    <i class="bi bi-lightning-charge-fill"></i>
+            <div class="quick-bento h-100 p-4 shadow-sm d-flex flex-column justify-content-between">
+                <div>
+                    <div class="stat-icon-mini mb-3" style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25); color: #ffffff;">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2 text-white">Быстрое действие</h5>
+                    <p class="xs-text mb-4" style="color: rgba(255,255,255,0.86);">
+                        Автоматическая генерация новых слотов для записи пациентов на ближайшие 14 дней.
+                    </p>
                 </div>
-                <h5 class="fw-bold mb-2">Быстрое действие</h5>
-                <p class="xs-text mb-4 opacity-75">Автоматическая генерация новых слотов для записи пациентов на завтрашний день.</p>
-                <a href="{% url 'doctor_generate_slots' %}" class="btn btn-light rounded-pill fw-bold py-2 px-4 shadow-sm mx-auto mb-2">
-                    <i class="bi bi-robot me-1"></i> Автоматически (на 14 дней)
-                </a>
-                <a href="{% url 'doctor_add_manual_slot' %}" class="btn btn-outline-light rounded-pill fw-bold py-2 px-4 border-opacity-50 mx-auto">
-                    <i class="bi bi-calendar-plus me-1"></i> Добавить единичный слот
-                </a>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'doctor_generate_slots' %}" class="btn btn-light rounded-3 fw-bold py-2 px-3 shadow-sm" style="color: #0f766e;">
+                        <i class="bi bi-robot me-1"></i> Автоматически (на 14 дней)
+                    </a>
+                    <a href="{% url 'doctor_add_manual_slot' %}" class="btn rounded-3 fw-semibold py-2 px-3 text-white"
+                       style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);">
+                        <i class="bi bi-calendar-plus me-1"></i> Добавить единичный слот
+                    </a>
+                </div>
             </div>
         </div>
         <div class="col-md-7">
-            <div class="glass-card h-100 p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+            <div class="bento-card h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
                     <h6 class="fw-bold mb-0">Статистика статусов</h6>
-                    <span class="badge bg-primary-soft text-primary border rounded-pill small">Сегодня</span>
+                    <span class="badge pill-teal rounded-pill px-3 py-1">Сегодня</span>
                 </div>
                 <div style="height: 220px;">
                     <canvas id="statusChart"></canvas>
@@ -165,16 +202,17 @@
         </div>
     </div>
 
-    <div class="glass-card overflow-hidden">
-        <div class="card-header bg-transparent border-0 py-4 px-4 d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold mb-0">
-                <span class="p-2 bg-primary-soft rounded-3 me-2 border">
-                    <i class="bi bi-clock-history text-primary"></i>
+    <!-- Today's Appointments Bento Table -->
+    <div class="bento-card overflow-hidden">
+        <div class="card-header bg-transparent border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 d-flex align-items-center gap-2 fs-6">
+                <span class="stat-icon-mini icon-teal-soft" style="width:34px;height:34px;font-size:1rem;">
+                    <i class="bi bi-clock-history"></i>
                 </span>
                 Записи на сегодня
             </h5>
             <a href="{% url 'doctor_appointments' %}?filter=today"
-                class="btn btn-link link-primary p-0 fw-semibold text-decoration-none small">
+                class="btn btn-link p-0 fw-semibold text-decoration-none small" style="color: var(--accent);">
                 Смотреть все <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
@@ -182,7 +220,7 @@
             {% if today_appointments %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light/50">
+                    <thead>
                         <tr>
                             <th class="ps-4">№</th>
                             <th>Время</th>
@@ -196,15 +234,15 @@
                     <tbody class="border-top-0">
                         {% for appt in today_appointments %}
                         <tr>
-                            <td class="ps-4"><span class="badge bg-primary-soft text-primary border">{{ appt.queue_number }}</span></td>
-                            <td class="fw-bold text-dark">{{ appt.time_slot.time|time:"H:i" }}</td>
+                            <td class="ps-4"><span class="badge pill-teal rounded-pill">{{ appt.queue_number }}</span></td>
+                            <td class="fw-bold">{{ appt.time_slot.time|time:"H:i" }}</td>
                             <td>
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="avatar-circle bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10">
+                                    <div class="avatar-circle icon-teal-soft">
                                         {{ appt.patient.first_name|first }}{{ appt.patient.last_name|first }}
                                     </div>
                                     <div>
-                                        <div class="fw-bold text-dark">{{ appt.patient.get_full_name }}</div>
+                                        <div class="fw-bold">{{ appt.patient.get_full_name }}</div>
                                         <div class="xs-text text-muted">ID: #{{ appt.patient.id|stringformat:"04d" }}</div>
                                     </div>
                                 </div>
@@ -237,7 +275,7 @@
                                         </button>
                                     </form>
                                     {% endif %}
-                                    
+
                                     {% if appt.status == 'pending' or appt.status == 'confirmed' %}
                                     <form method="post" action="{% url 'doctor_update_status' appt.id %}" class="d-inline">
                                         {% csrf_token %}
@@ -270,7 +308,7 @@
                                         <i class="bi bi-file-earmark-medical"></i>
                                     </a>
                                     {% endif %}
-                                    
+
                                     {% if appt.status == 'pending' or appt.status == 'confirmed' or appt.status == 'arrived' or appt.status == 'in_progress' %}
                                     <form method="post" action="{% url 'doctor_update_status' appt.id %}" class="d-inline">
                                         {% csrf_token %}
@@ -284,9 +322,9 @@
                                     {% if appt.status == 'completed' %}
                                     <span class="text-success small"><i class="bi bi-check-all me-1"></i>Завершено</span>
                                     {% endif %}
-                                    
+
                                     {% if appt.status == 'no_show' %}
-                                    <span class="text-dark small"><i class="bi bi-person-x me-1"></i>Неявка</span>
+                                    <span class="text-muted small"><i class="bi bi-person-x me-1"></i>Неявка</span>
                                     {% endif %}
 
                                     {% if appt.status == 'cancelled' %}
@@ -301,22 +339,18 @@
             </div>
             {% else %}
             <div class="text-center py-5">
-                <div class="bg-light rounded-circle d-inline-flex p-4 mb-3 border">
-                    <i class="bi bi-calendar-x display-6 text-muted"></i>
+                <div class="rounded-circle d-inline-flex p-4 mb-3 border icon-teal-soft">
+                    <i class="bi bi-calendar-x display-6"></i>
                 </div>
-                <p class="text-muted fw-medium">На сегодня записей нет</p>
+                <p class="text-muted fw-medium mb-0">На сегодня записей нет</p>
             </div>
             {% endif %}
         </div>
     </div>
-</div>
-
-
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Real-time Clock
     function updateClock() {
         const now = new Date();
         const clock = document.getElementById('realtime-clock');
@@ -327,8 +361,8 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // График статусов (Doughnut Chart)
     const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     new Chart(statusCtx, {
         type: 'doughnut',
         data: {
@@ -341,26 +375,27 @@
                     {{ status_data.cancelled|default:0 }}
                 ],
                 backgroundColor: ['#F59E0B', '#2563EB', '#10B981', '#EF4444'],
-                hoverOffset: 12,
-                borderWidth: 4,
-                borderColor: '#fff'
+                hoverOffset: 10,
+                borderWidth: 3,
+                borderColor: isDark ? '#111a2e' : '#ffffff'
             }]
         },
         options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '80%',
-        plugins: {
-            legend: {
-                position: 'bottom',
-                labels: { 
-                    usePointStyle: true, 
-                    padding: 20,
-                    font: { size: 12, family: "'Inter', sans-serif" }
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '78%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: isDark ? '#cbd5e1' : '#475569',
+                        usePointStyle: true,
+                        padding: 18,
+                        font: { size: 12, family: "'Inter', sans-serif" }
+                    }
                 }
             }
         }
-    }
     });
 </script>
 {% endblock %}
