@@ -626,6 +626,29 @@
       .custom-dropdown-toggle { padding: 0 6px !important; font-size: .82rem !important; }
       .nav-acts { gap: .25rem; }
     }
+    /* Skeleton Loader (left -> right shimmer) */
+    .sk-item { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-bottom: 1px solid var(--border); }
+    .sk-item:last-child { border-bottom: none; }
+    .sk-shimmer {
+      position: relative; overflow: hidden;
+      background: #e2e8f0;
+    }
+    body.dark-theme .sk-shimmer { background: #1e293b; }
+    .sk-shimmer::after {
+      content: ''; position: absolute; inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: skShimmer 1.25s infinite;
+    }
+    body.dark-theme .sk-shimmer::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+    }
+    @keyframes skShimmer { 100% { transform: translateX(100%); } }
+    .sk-ava { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+    .sk-lines { flex: 1; display: flex; flex-direction: column; gap: .45rem; }
+    .sk-line-sm { height: 12px; width: 52%; border-radius: 6px; }
+    .sk-line-lg { height: 10px; width: 76%; border-radius: 6px; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .bg-orb { display: none; }

@@ -597,6 +597,16 @@ document.addEventListener('DOMContentLoaded', function() {
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
   if (input && results) {
+    const skeletonHtml = Array.from({length: 3}, () => `
+      <div class="sk-item" aria-hidden="true">
+        <div class="sk-shimmer sk-ava"></div>
+        <div class="sk-lines">
+          <div class="sk-shimmer sk-line-sm"></div>
+          <div class="sk-shimmer sk-line-lg"></div>
+        </div>
+      </div>
+    `).join('');
+
     input.addEventListener('input', function() {
       clearTimeout(timeout);
       const q = this.value.trim();
@@ -604,6 +614,8 @@ document.addEventListener('DOMContentLoaded', function() {
         results.style.display = 'none';
         return;
       }
+      results.innerHTML = skeletonHtml;
+      results.style.display = 'block';
       timeout = setTimeout(() => {
         fetch(`/api/specialists/?q=${encodeURIComponent(q)}`)
           .then(r => r.json())
