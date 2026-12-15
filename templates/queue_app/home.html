@@ -331,28 +331,35 @@
     </div>
 
     <!-- RIGHT: 2x2 BENTO GRID -->
+    
     <div class="bh-bento-2x2">
 
-      <!-- Card 1: Featured Doctor -->
+      <!-- Card 1: Featured Doctor (Реалдуу отзыв саны менен) -->
       {% with top_doc=specialists.0 %}
       <div class="b-card">
         <div class="b-doc-photo">
           {% if top_doc and top_doc.photo %}
             <img src="{{ top_doc.photo.url }}" alt="{{ top_doc.get_full_name }}">
           {% else %}
-            <div class="b-doc-photo-placeholder" style="flex-direction:column;gap:.25rem;"><div style="width:52px;height:52px;border-radius:50%;background:var(--dark2);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800;color:var(--primary-d);box-shadow:0 4px 12px rgba(13,148,136,.15);">{{ top_doc.first_name|first|default:"Д" }}{{ top_doc.last_name|first|default:"Р" }}</div></div>
+            <div class="b-doc-photo-placeholder" style="flex-direction:column;gap:.25rem;">
+              <div style="width:52px;height:52px;border-radius:50%;background:var(--dark2);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800;color:var(--primary-d);box-shadow:0 4px 12px rgba(13,148,136,.15);">
+                {{ top_doc.first_name|first|default:"Д" }}{{ top_doc.last_name|first|default:"Р" }}
+              </div>
+            </div>
           {% endif %}
         </div>
         <div class="b-doc-name">{% if top_doc %}{{ top_doc.get_full_name }}{% else %}Ведущий специалист{% endif %}</div>
         <div class="b-doc-meta">
           {% if top_doc %}{{ top_doc.service.name }}{% if top_doc.experience_years %} · Стаж {{ top_doc.experience_years }} лет{% endif %}{% else %}Приём по записи{% endif %}
         </div>
-        <div class="b-green-pill">Открыта запись</div>
+        <div class="b-green-pill">
+          {% if top_doc and top_doc.cabinet %}Каб. {{ top_doc.cabinet }} · Приём открыт{% else %}Открыта запись{% endif %}
+        </div>
         <div class="b-doc-foot">
           <div class="b-rating">
             <i class="bi bi-star-fill"></i>
-            {% if top_doc and top_doc.avg_rating %}{{ top_doc.avg_rating|floatformat:1 }}{% else %}{{ avg_rating|floatformat:1|default:"4.9" }}{% endif %}
-            <span>({{ reviews_count|default:"12" }})</span>
+            {% if top_doc and top_doc.avg_rating %}{{ top_doc.avg_rating|floatformat:1 }}{% else %}{{ avg_rating|floatformat:1|default:"5.0" }}{% endif %}
+            <span>({% if top_doc %}{{ top_doc.reviews.count }}{% else %}0{% endif %})</span>
           </div>
           {% if top_doc %}
             <a href="{% url 'specialist_detail' top_doc.id %}" class="b-mini-btn">Записаться</a>
@@ -363,25 +370,27 @@
       </div>
       {% endwith %}
 
-      <!-- Card 2: Live Queue & Sparkline -->
+      <!-- Card 2: Реалдуу статистика (фейк ~4 мин ордуна) -->
       <div class="b-card">
-        <div class="b-kpi-num">~4 мин</div>
-        <div class="b-kpi-sub">среднее время записи</div>
+        <div class="b-kpi-num">{{ appointments_count|default:"0" }}</div>
+        <div class="b-kpi-sub">{{ appointments_count|ru_plural:"запись,записи,записей" }} через электронную очередь</div>
         <div class="b-spark-row">
-          <div class="b-spark-txt">Электронная<br>очередь онлайн</div>
+          <div class="b-spark-txt">{{ specialists_count|default:"0" }} {{ specialists_count|ru_plural:"врач,врача,врачей" }}<br>{{ services_count|default:"0" }} {{ services_count|ru_plural:"направление,направления,направлений" }}</div>
           <svg width="78" height="36" viewBox="0 0 78 36" fill="none" aria-hidden="true">
             <path d="M3 28C11 28 15 18 24 20C33 22 37 29 46 21C55 13 61 11 72 7" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
             <circle cx="72" cy="7" r="3.5" fill="#10b981"/>
           </svg>
         </div>
-        <div class="b-live-pill"><span class="b-live-dot"></span> В сети 24/7</div>
+        <div class="b-live-pill"><span class="b-live-dot"></span> Онлайн-запись 24/7</div>
       </div>
 
-  <!-- Card 3: Electronic Ticket with Real QR -->
+      <!-- Card 3: Electronic Ticket (Реалдуу QR + колдонуучунун өз талону) -->
       <div class="b-card">
-        <div class="b-card-title">Электронный талон</div>
+        <div class="b-card-title">
+          {% if user.is_authenticated and next_appointment %}Ваш активный талон{% else %}Электронный талон{% endif %}
+        </div>
         <div class="b-ticket-box">
-          <div class="b-qr-wrap" title="Отсканируйте для перехода к талонам">
+          <div class="b-qr-wrap" title="Отсканируйте QR-код">
             <img
               src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=0f172a&bgcolor=ffffff&data={{ request.scheme }}://{{ request.get_host }}{% url 'my_appointments' %}"
               alt="QR-код электронного талона"
@@ -390,28 +399,37 @@
             >
           </div>
           <div>
-            <div class="b-ticket-num">Талон № 412-А</div>
-            <div class="b-ticket-meta">Каб. 204 · По записи<br>Без регистратуры</div>
-            <span class="b-ticket-status">Подтверждён</span>
+            {% if user.is_authenticated and next_appointment %}
+              <div class="b-ticket-num">Талон № {{ next_appointment.id }}</div>
+              <div class="b-ticket-meta">
+                {% if next_appointment.specialist.cabinet %}Каб. {{ next_appointment.specialist.cabinet }} · {% endif %}{{ next_appointment.date|date:"d.m" }}<br>
+                {{ next_appointment.specialist.get_full_name|truncatechars:22 }}
+              </div>
+              <span class="b-ticket-status">Подтверждён</span>
+            {% else %}
+              <div class="b-ticket-num">Пример талона</div>
+              <div class="b-ticket-meta">QR-код и номер<br>сразу после записи</div>
+              <span class="b-ticket-status">Без регистратуры</span>
+            {% endif %}
           </div>
         </div>
         <a href="{% if user.is_authenticated %}{% url 'my_appointments' %}{% else %}{% url 'login' %}{% endif %}" class="b-ticket-btn">
           <i class="bi bi-ticket-perforated"></i> {% if user.is_authenticated %}Мои талоны{% else %}Войти в кабинет{% endif %}
         </a>
       </div>
-      
-      <!-- Card 4: Онлайн-консультация 24/7 -->
+
+      <!-- Card 4: Быстрая запись (фейк видео-чалуунун ордуна реалдуу функция) -->
       <div class="b-card">
-        <div class="b-card-title">Онлайн-консультация 24/7</div>
-        <div class="b-card-sub">Видео, аудио или чат с врачом прямо сейчас</div>
+        <div class="b-card-title">Быстрая запись 24/7</div>
+        <div class="b-card-sub">Выберите врача и свободное время за пару кликов</div>
         <div class="b-tele-visual">
           <div class="b-tele-top">
-            <div class="b-tele-badge">Срочный приём без записи</div>
-            <div class="b-tele-mini-cam"><i class="bi bi-person-video2"></i></div>
+            <div class="b-tele-badge">Без звонков и очередей</div>
+            <div class="b-tele-mini-cam"><i class="bi bi-calendar2-check"></i></div>
           </div>
           <div class="b-tele-acts">
-            <a href="{% url 'specialists' %}" class="b-tele-ico light" title="Аудио-консультация"><i class="bi bi-mic-fill"></i></a>
-            <a href="{% url 'specialists' %}" class="b-tele-ico green" title="Видео-консультация"><i class="bi bi-camera-video-fill"></i></a>
+            <a href="{% url 'services' %}" class="b-tele-ico light" title="Все направления"><i class="bi bi-grid-fill"></i></a>
+            <a href="{% url 'specialists' %}" class="b-tele-ico green" title="Выбрать врача"><i class="bi bi-arrow-right"></i></a>
           </div>
         </div>
       </div>
