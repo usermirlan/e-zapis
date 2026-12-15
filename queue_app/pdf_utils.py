@@ -14,7 +14,7 @@ from reportlab.graphics import renderPDF
 
 
 def _register_fonts():
-    """Кириллицаны колдогон шрифттерди каттоо (Linux/Render жана Windows үчүн)."""
+    """Кириллицаны колдогон шрифттерди каттоо (Render / Docker / Windows)."""
     if 'DejaVu' in pdfmetrics.getRegisteredFontNames():
         return 'DejaVu', 'DejaVu-Bold'
 
@@ -24,6 +24,7 @@ def _register_fonts():
         ('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
          '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'),
         ('C:/Windows/Fonts/arial.ttf', 'C:/Windows/Fonts/arialbd.ttf'),
+        ('/tmp/DejaVuSans.ttf', '/tmp/DejaVuSans-Bold.ttf'),
     ]
     for reg_path, bold_path in font_pairs:
         if os.path.exists(reg_path) and os.path.exists(bold_path):
@@ -31,12 +32,25 @@ def _register_fonts():
             pdfmetrics.registerFont(TTFont('DejaVu-Bold', bold_path))
             return 'DejaVu', 'DejaVu-Bold'
 
+    # Эгер Docker контейнеринде шрифт жок болсо, /tmp папкасына жүктөп алабыз
+    try:
+        import urllib.request
+        base_url = 'https://github.com/dejavu-fonts/dejavu-fonts/raw/master/ttf/'
+        reg_tmp = '/tmp/DejaVuSans.ttf'
+        bold_tmp = '/tmp/DejaVuSans-Bold.ttf'
+        urllib.request.urlretrieve(base_url + 'DejaVuSans.ttf', reg_tmp)
+        urllib.request.urlretrieve(base_url + 'DejaVuSans-Bold.ttf', bold_tmp)
+        pdfmetrics.registerFont(TTFont('DejaVu', reg_tmp))
+        pdfmetrics.registerFont(TTFont('DejaVu-Bold', bold_tmp))
+        return 'DejaVu', 'DejaVu-Bold'
+    except Exception:
+        pass
+
     vera = os.path.join(os.path.dirname(reportlab.__file__), 'fonts', 'Vera.ttf')
     if os.path.exists(vera):
         pdfmetrics.registerFont(TTFont('DejaVu', vera))
         return 'DejaVu', 'DejaVu'
     return 'Helvetica', 'Helvetica-Bold'
-
 
 def _draw_qr_code(c, data_str, x, y, size_mm=28):
     """Вектордук QR-код тартуу."""

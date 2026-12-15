@@ -527,7 +527,6 @@ def certificate_view(request, appointment_id):
 @login_required
 def ticket_pdf_view(request, appointment_id):
     """Скачивание официального PDF-талона с QR-кодом, штрих-кодом и печатью."""
-    from .pdf_utils import generate_ticket_pdf
     from django.urls import reverse
 
     appointment = get_object_or_404(
@@ -535,13 +534,17 @@ def ticket_pdf_view(request, appointment_id):
         pk=appointment_id,
         patient=request.user
     )
-    verify_url = request.build_absolute_uri(reverse('appointment_success', args=[appointment.id]))
-    pdf_bytes = generate_ticket_pdf(appointment, verify_url)
+    try:
+        from .pdf_utils import generate_ticket_pdf
+        verify_url = request.build_absolute_uri(reverse('appointment_success', args=[appointment.id]))
+        pdf_bytes = generate_ticket_pdf(appointment, verify_url)
+    except Exception as exc:
+        messages.error(request, f'Ошибка формирования PDF: {exc}')
+        return redirect('appointment_success', appointment_id=appointment.id)
 
     response = HttpResponse(pdf_bytes, content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="talon_{appointment.queue_number}.pdf"'
     return response
-
 
 @login_required
 def certificate_pdf_view(request, appointment_id):
