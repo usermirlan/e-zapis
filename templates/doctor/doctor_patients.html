@@ -1,73 +1,596 @@
 {% extends 'doctor/base_doctor.html' %}
-{% load ru_plural %}
+{% load static %}
 
 {% block title %}Мои пациенты — Кабинет врача{% endblock %}
-{% block header_title %}Список пациентов{% endblock %}
+{% block header_title %}Мои пациенты{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Жогорку KPI карточкалары ── */
+    .pat-kpi-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1rem 1.25rem;
+        height: 100%;
+    }
+    .pat-kpi-val {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.15;
+    }
+    .pat-kpi-lbl {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748b;
+    }
+
+    html.dark-theme .pat-kpi-card,
+    body.dark-theme .pat-kpi-card,
+    body.dark-mode .pat-kpi-card,
+    [data-theme="dark"] .pat-kpi-card,
+    [data-bs-theme="dark"] .pat-kpi-card {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.11);
+    }
+    html.dark-theme .pat-kpi-val,
+    body.dark-theme .pat-kpi-val,
+    body.dark-mode .pat-kpi-val,
+    [data-theme="dark"] .pat-kpi-val,
+    [data-bs-theme="dark"] .pat-kpi-val {
+        color: #f8fafc;
+    }
+    html.dark-theme .pat-kpi-lbl,
+    body.dark-theme .pat-kpi-lbl,
+    body.dark-mode .pat-kpi-lbl,
+    [data-theme="dark"] .pat-kpi-lbl,
+    [data-bs-theme="dark"] .pat-kpi-lbl {
+        color: #94a3b8;
+    }
+
+    /* ── Издөө жана фильтр панели ── */
+    .pat-toolbar {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 0.9rem 1.15rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+    }
+    html.dark-theme .pat-toolbar,
+    body.dark-theme .pat-toolbar,
+    body.dark-mode .pat-toolbar,
+    [data-theme="dark"] .pat-toolbar,
+    [data-bs-theme="dark"] .pat-toolbar {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.11);
+    }
+
+    .pat-search-box {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+    }
+    .pat-search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+    .pat-search-field {
+        width: 100%;
+        padding: 0.6rem 1rem 0.6rem 2.55rem;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .pat-search-field::placeholder {
+        color: #94a3b8;
+        opacity: 1;
+    }
+    .pat-search-field:focus {
+        border-color: #10b981;
+    }
+
+    html.dark-theme .pat-search-field,
+    body.dark-theme .pat-search-field,
+    body.dark-mode .pat-search-field,
+    [data-theme="dark"] .pat-search-field,
+    [data-bs-theme="dark"] .pat-search-field {
+        background: #0f172a !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        color: #f8fafc !important;
+    }
+    html.dark-theme .pat-search-field::placeholder,
+    body.dark-theme .pat-search-field::placeholder,
+    body.dark-mode .pat-search-field::placeholder,
+    [data-theme="dark"] .pat-search-field::placeholder,
+    [data-bs-theme="dark"] .pat-search-field::placeholder {
+        color: #64748b !important;
+    }
+
+    .pat-filter-pill {
+        padding: 0.42rem 0.95rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
+        background: transparent;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    html.dark-theme .pat-filter-pill,
+    body.dark-theme .pat-filter-pill,
+    body.dark-mode .pat-filter-pill,
+    [data-theme="dark"] .pat-filter-pill,
+    [data-bs-theme="dark"] .pat-filter-pill {
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #cbd5e1;
+    }
+    .pat-filter-pill.active {
+        background: #10b981;
+        border-color: #10b981;
+        color: #ffffff;
+    }
+
+    /* ── Бейтаптардын торчосу ── */
+    .patients-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 1.15rem;
+    }
+
+    .patient-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+    .patient-card:hover {
+        border-color: #10b981;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(16, 185, 129, 0.09);
+    }
+    html.dark-theme .patient-card,
+    body.dark-theme .patient-card,
+    body.dark-mode .patient-card,
+    [data-theme="dark"] .patient-card,
+    [data-bs-theme="dark"] .patient-card {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.11);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .pat-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.18));
+        border: 1.5px solid rgba(16, 185, 129, 0.35);
+        color: #059669;
+        font-weight: 800;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    html.dark-theme .pat-avatar,
+    body.dark-theme .pat-avatar,
+    body.dark-mode .pat-avatar,
+    [data-theme="dark"] .pat-avatar,
+    [data-bs-theme="dark"] .pat-avatar {
+        color: #34d399;
+    }
+
+    .pat-name {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.2rem;
+    }
+    html.dark-theme .pat-name,
+    body.dark-theme .pat-name,
+    body.dark-mode .pat-name,
+    [data-theme="dark"] .pat-name,
+    [data-bs-theme="dark"] .pat-name {
+        color: #f8fafc;
+    }
+
+    .pat-contact {
+        font-size: 0.83rem;
+        color: #64748b;
+    }
+    html.dark-theme .pat-contact,
+    body.dark-theme .pat-contact,
+    body.dark-mode .pat-contact,
+    [data-theme="dark"] .pat-contact,
+    [data-bs-theme="dark"] .pat-contact {
+        color: #94a3b8;
+    }
+
+    .pat-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    html.dark-theme .pat-meta-row,
+    body.dark-theme .pat-meta-row,
+    body.dark-mode .pat-meta-row,
+    [data-theme="dark"] .pat-meta-row,
+    [data-bs-theme="dark"] .pat-meta-row {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .visit-count-badge {
+        font-size: 0.78rem;
+        font-weight: 800;
+        padding: 0.26rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(14, 165, 233, 0.14);
+        color: #0284c7;
+        border: 1px solid rgba(14, 165, 233, 0.3);
+    }
+    html.dark-theme .visit-count-badge,
+    body.dark-theme .visit-count-badge,
+    body.dark-mode .visit-count-badge,
+    [data-theme="dark"] .visit-count-badge,
+    [data-bs-theme="dark"] .visit-count-badge {
+        color: #38bdf8;
+    }
+
+    .last-visit-val {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+    html.dark-theme .last-visit-val,
+    body.dark-theme .last-visit-val,
+    body.dark-mode .last-visit-val,
+    [data-theme="dark"] .last-visit-val,
+    [data-bs-theme="dark"] .last-visit-val {
+        color: #f1f5f9;
+    }
+
+    /* Аракет баскычтары */
+    .pat-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pat-btn-history {
+        flex: 1;
+        padding: 0.5rem 0.85rem;
+        border-radius: 12px;
+        border: 1.5px solid rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.12);
+        color: #059669;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        transition: all 0.15s;
+    }
+    .pat-btn-history:hover {
+        background: #10b981;
+        color: #ffffff;
+    }
+    html.dark-theme .pat-btn-history,
+    body.dark-theme .pat-btn-history,
+    body.dark-mode .pat-btn-history,
+    [data-theme="dark"] .pat-btn-history,
+    [data-bs-theme="dark"] .pat-btn-history {
+        color: #34d399;
+    }
+    html.dark-theme .pat-btn-history:hover,
+    body.dark-theme .pat-btn-history:hover,
+    body.dark-mode .pat-btn-history:hover,
+    [data-theme="dark"] .pat-btn-history:hover,
+    [data-bs-theme="dark"] .pat-btn-history:hover {
+        color: #ffffff;
+    }
+
+    .pat-icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: transparent;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.15s;
+    }
+    .pat-icon-btn:hover {
+        border-color: #10b981;
+        color: #10b981;
+    }
+    html.dark-theme .pat-icon-btn,
+    body.dark-theme .pat-icon-btn,
+    body.dark-mode .pat-icon-btn,
+    [data-theme="dark"] .pat-icon-btn,
+    [data-bs-theme="dark"] .pat-icon-btn {
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #cbd5e1;
+    }
+
+    /* ── Визиттер тарыхы модалы ── */
+    .history-modal-content {
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 22px;
+        border: 1px solid #e2e8f0;
+    }
+    html.dark-theme .history-modal-content,
+    body.dark-theme .history-modal-content,
+    body.dark-mode .history-modal-content,
+    [data-theme="dark"] .history-modal-content,
+    [data-bs-theme="dark"] .history-modal-content {
+        background: #1e293b;
+        color: #f8fafc;
+        border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .history-visit-item {
+        padding: 0.9rem 1rem;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        margin-bottom: 0.75rem;
+    }
+    html.dark-theme .history-visit-item,
+    body.dark-theme .history-visit-item,
+    body.dark-mode .history-visit-item,
+    [data-theme="dark"] .history-visit-item,
+    [data-bs-theme="dark"] .history-visit-item {
+        background: #0f172a;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+</style>
+{% endblock %}
 
 {% block doctor_content %}
 <div class="container-fluid px-0">
-    <!-- Поиск -->
-    <form method="get" class="mb-5">
-        <div class="glass-card p-2 d-inline-flex align-items-center bg-white shadow-sm"
-            style="max-width: 500px; width: 100%;">
-            <div class="ps-3 pe-2 text-muted">
-                <i class="bi bi-search"></i>
-            </div>
-            <input type="text" name="q" class="form-control border-0 bg-transparent shadow-none py-2"
-                placeholder="Поиск по имени или телефону..." value="{{ search_query }}">
-            <button class="btn btn-primary rounded-pill px-4 ms-2" type="submit">Найти</button>
+    <!-- Баш аты -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Список пациентов</h4>
+            <p class="text-muted small mb-0">База ваших пациентов, контакты и история всех обращений.</p>
         </div>
-    </form>
+        <a href="{% url 'doctor_appointments' %}" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-bold">
+            <i class="bi bi-calendar2-check me-1"></i> Все записи
+        </a>
+    </div>
 
-    <!-- Список пациентов -->
+    <!-- 3 KPI сводка -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="pat-kpi-card">
+                <div class="pat-kpi-lbl mb-1"><i class="bi bi-people me-1 text-primary"></i>Всего пациентов</div>
+                <div class="pat-kpi-val">{{ total_patients }}</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="pat-kpi-card">
+                <div class="pat-kpi-lbl mb-1"><i class="bi bi-arrow-repeat me-1 text-success"></i>Повторные (2+)</div>
+                <div class="pat-kpi-val text-success">{{ repeat_patients }}</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="pat-kpi-card">
+                <div class="pat-kpi-lbl mb-1"><i class="bi bi-clipboard2-pulse me-1 text-info"></i>Всего визитов</div>
+                <div class="pat-kpi-val text-info">{{ total_visits }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Издөө жана чыпкалар -->
+    <div class="pat-toolbar mb-4">
+        <form method="get" class="pat-search-box m-0">
+            <i class="bi bi-search"></i>
+            <input
+                type="text"
+                name="q"
+                id="patientLiveSearch"
+                value="{{ search_query }}"
+                class="pat-search-field"
+                placeholder="Поиск по имени, фамилии или телефону..."
+                autocomplete="off"
+            >
+        </form>
+
+        <div class="d-flex flex-wrap gap-2" id="patientFilterGroup">
+            <button type="button" class="pat-filter-pill active" data-pfilter="all">Все ({{ total_patients }})</button>
+            <button type="button" class="pat-filter-pill" data-pfilter="repeat">Повторные ({{ repeat_patients }})</button>
+            <button type="button" class="pat-filter-pill" data-pfilter="phone">С телефоном</button>
+        </div>
+    </div>
+
     {% if patient_data %}
-    <div class="row g-4">
+    <div class="patients-grid" id="patientsGrid">
         {% for item in patient_data %}
-        <div class="col-md-6 col-lg-4">
-            <div class="glass-card p-4 h-100">
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary-color);">
-                        <i class="bi bi-person"></i>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold mb-1 text-dark">{{ item.patient.get_full_name }}</h6>
-                        <a href="tel:{{ item.patient.phone }}" class="text-muted small text-decoration-none">
-                            <i class="bi bi-telephone me-1"></i>{{ item.patient.phone|default:"—" }}
-                        </a>
-                    </div>
+        <div class="patient-card"
+             data-search="{{ item.patient.get_full_name|lower }} {{ item.patient.phone|default:'' }} {{ item.patient.email|default:''|lower }}"
+             data-repeat="{% if item.visit_count > 1 %}1{% else %}0{% endif %}"
+             data-has-phone="{% if item.patient.phone %}1{% else %}0{% endif %}">
+
+            <!-- Үстүңкү бөлүгү: Аватар + Аты + Телефон -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="pat-avatar">
+                    {{ item.patient.first_name|first|upper|default:"П" }}{{ item.patient.last_name|first|upper }}
                 </div>
-                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light">
-                    <div>
-                        <span
-                            class="badge rounded-pill bg-primary-soft text-primary border border-primary-subtle px-3 py-2">
-                            <i class="bi bi-calendar-check me-1"></i>{{ item.visit_count }} {{ item.visit_count|ru_plural:"визит,визита,визитов" }}
-                        </span>
+                <div style="min-width: 0; flex: 1;">
+                    <div class="pat-name text-truncate">{{ item.patient.get_full_name|default:item.patient.username }}</div>
+                    <div class="pat-contact text-truncate">
+                        {% if item.patient.phone %}
+                            <i class="bi bi-telephone me-1 text-success"></i>{{ item.patient.phone }}
+                        {% elif item.patient.email %}
+                            <i class="bi bi-envelope me-1"></i>{{ item.patient.email }}
+                        {% else %}
+                            <i class="bi bi-dash-circle me-1"></i>Контакт не указан
+                        {% endif %}
                     </div>
-                    {% if item.last_visit %}
-                    <div class="text-end">
-                        <div class="text-uppercase tracking-wider text-muted small" style="font-size: 0.65rem;">
-                            Последний визит</div>
-                        <div class="fw-bold text-dark small">{{ item.last_visit.time_slot.date|date:"d M Y" }}</div>
+                    {% if item.patient.date_of_birth %}
+                    <div class="pat-contact mt-1" style="font-size: 0.76rem;">
+                        <i class="bi bi-cake2 me-1"></i>Д.р.: {{ item.patient.date_of_birth|date:"d.m.Y" }}
                     </div>
                     {% endif %}
+                </div>
+            </div>
+
+            <!-- Ортоңку бөлүгү: Визит саны жана акыркы дата -->
+            <div class="pat-meta-row">
+                <span class="visit-count-badge">
+                    <i class="bi bi-calendar-check me-1"></i>{{ item.visit_count }} визит{% if item.visit_count >= 2 and item.visit_count <= 4 %}а{% elif item.visit_count >= 5 or item.visit_count == 0 %}ов{% endif %}
+                </span>
+                <div class="text-end">
+                    <div class="pat-kpi-lbl" style="font-size: 0.68rem; text-transform: uppercase;">Последний визит</div>
+                    <div class="last-visit-val">{{ item.last_visit.time_slot.date|date:"d M Y" }}</div>
+                </div>
+            </div>
+
+            <!-- Астыңкы баскычтар -->
+            <div class="pat-actions">
+                <button type="button" class="pat-btn-history" data-bs-toggle="modal" data-bs-target="#patHistoryModal-{{ item.patient.id }}">
+                    <i class="bi bi-journal-medical"></i> История приёмов
+                </button>
+
+                {% if item.patient.phone %}
+                <a href="tel:{{ item.patient.phone }}" class="pat-icon-btn" title="Позвонить">
+                    <i class="bi bi-telephone-fill"></i>
+                </a>
+                {% endif %}
+
+                {% if item.wa_phone %}
+                <a href="https://wa.me/{{ item.wa_phone }}" target="_blank" class="pat-icon-btn" title="Написать в WhatsApp">
+                    <i class="bi bi-whatsapp text-success"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Бейтаптын визиттер тарыхы модалы -->
+        <div class="modal fade" id="patHistoryModal-{{ item.patient.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content history-modal-content">
+                    <div class="modal-header border-0 pb-2 pt-4 px-4">
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0">{{ item.patient.get_full_name|default:item.patient.username }}</h5>
+                            <div class="pat-contact small">
+                                {% if item.patient.phone %}{{ item.patient.phone }} · {% endif %}Всего визитов: {{ item.visit_count }}
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body px-4 pb-4">
+                        {% for appt in item.history %}
+                        <div class="history-visit-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold">
+                                    <i class="bi bi-calendar3 text-success me-1"></i>
+                                    {{ appt.time_slot.date|date:"d.m.Y" }} в {{ appt.time_slot.time|time:"H:i" }}
+                                </span>
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill">
+                                    {{ appt.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="small pat-contact mb-1">
+                                Услуга: <strong>{{ appt.service.name }}</strong> · Талон #{{ appt.queue_number }}
+                            </div>
+                            {% if appt.complaint %}
+                            <div class="small mt-2">
+                                <span class="pat-contact">Жалоба:</span> {{ appt.complaint }}
+                            </div>
+                            {% endif %}
+                            {% if appt.medical_record %}
+                            <div class="mt-2 p-2 rounded-3" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3);">
+                                <div class="small fw-bold text-success"><i class="bi bi-file-earmark-medical me-1"></i>Диагноз: {{ appt.medical_record.diagnosis }}</div>
+                                {% if appt.medical_record.recommendations %}
+                                <div class="small mt-1">{{ appt.medical_record.recommendations }}</div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
     {% else %}
-    <div class="text-center py-5">
-        <div class="bg-light rounded-circle d-inline-flex p-4 mb-3 border">
-            <i class="bi bi-person-x display-6 text-muted"></i>
+    <div class="glass-card text-center py-5">
+        <div class="opacity-50 mb-3">
+            <i class="bi bi-people display-4"></i>
         </div>
-        <p class="text-muted fw-medium">Пациенты не найдены</p>
+        <h6 class="fw-bold text-muted">Пациенты пока не найдены</h6>
+        <p class="text-muted small mb-0">Здесь автоматически появятся все пациенты, которые записывались к вам на приём.</p>
     </div>
     {% endif %}
 
-    <div class="mt-5">
-        <a href="{% url 'doctor_dashboard' %}" class="btn btn-link link-secondary text-decoration-none small p-0">
+    <div class="mt-4">
+        <a href="{% url 'doctor_dashboard' %}" class="text-decoration-none fw-semibold small text-muted">
             <i class="bi bi-arrow-left me-1"></i> Вернуться в кабинет
         </a>
     </div>
 </div>
+
+<script>
+    const liveSearch = document.getElementById('patientLiveSearch');
+    const filterPills = document.querySelectorAll('#patientFilterGroup .pat-filter-pill');
+    const patientCards = document.querySelectorAll('#patientsGrid .patient-card');
+    let activePatFilter = 'all';
+
+    function filterPatientCards() {
+        const q = (liveSearch ? liveSearch.value : '').trim().toLowerCase();
+        patientCards.forEach(card => {
+            const matchesText = (!q || card.dataset.search.includes(q));
+            let matchesFilter = true;
+            if (activePatFilter === 'repeat') {
+                matchesFilter = (card.dataset.repeat === '1');
+            } else if (activePatFilter === 'phone') {
+                matchesFilter = (card.dataset.hasPhone === '1');
+            }
+            card.style.display = (matchesText && matchesFilter) ? 'flex' : 'none';
+        });
+    }
+
+    if (liveSearch) {
+        liveSearch.addEventListener('input', filterPatientCards);
+    }
+
+    filterPills.forEach(pill => {
+        pill.addEventListener('click', function() {
+            filterPills.forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+            activePatFilter = this.dataset.pfilter;
+            filterPatientCards();
+        });
+    });
+</script>
 {% endblock %}

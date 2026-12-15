@@ -927,7 +927,6 @@ def doctor_add_medical_record_view(request, appointment_id):
 
 
 # ─── Кабинет врача: Список пациентов ─────────────────────────────────────────
-
 @doctor_required
 def doctor_patients_view(request):
     specialist = request.user.specialist_profile
@@ -937,32 +936,57 @@ def doctor_patients_view(request):
         specialist=specialist
     ).values_list('patient_id', flat=True).distinct()
 
-    from accounts.models import CustomUser
     patients = CustomUser.objects.filter(id__in=patient_ids)
 
     if search_query:
         patients = patients.filter(
             Q(first_name__icontains=search_query) |
             Q(last_name__icontains=search_query) |
-            Q(phone__icontains=search_query)
+            Q(phone__icontains=search_query) |
+            Q(email__icontains=search_query)
         )
 
     patient_data = []
+    repeat_count = 0
+    total_visits = 0
+
     for patient in patients:
-        appts = Appointment.objects.filter(
-            specialist=specialist, patient=patient
-        ).order_by('-time_slot__date')
+        appts = list(
+            Appointment.objects.filter(specialist=specialist, patient=patient)
+            .select_related('service', 'time_slot', 'medical_record')
+            .order_by('-time_slot__date', '-time_slot__time')
+        )
+        v_count = len(appts)
+        if v_count == 0:
+            continue
+        if v_count > 1:
+            repeat_count += 1
+        total_visits += v_count
+
+        # WhatsApp шилтемеси үчүн номерди форматтоо
+        raw_phone = patient.phone or ''
+        digits = ''.join(ch for ch in raw_phone if ch.isdigit())
+        if digits.startswith('0') and len(digits) == 10:
+            digits = '996' + digits[1:]
+
         patient_data.append({
             'patient': patient,
-            'visit_count': appts.count(),
-            'last_visit': appts.first(),
+            'visit_count': v_count,
+            'last_visit': appts[0],
+            'history': appts,
+            'wa_phone': digits,
         })
+
+    # Эң акыркы келген бейтаптарды жогору жагына чыгарабыз
+    patient_data.sort(key=lambda x: x['last_visit'].time_slot.date, reverse=True)
 
     return render(request, 'doctor/doctor_patients.html', {
         'patient_data': patient_data,
         'search_query': search_query,
+        'total_patients': len(patient_data),
+        'repeat_patients': repeat_count,
+        'total_visits': total_visits,
     })
-
 
 # ─── Кабинет врача: Уведомления ──────────────────────────────────────────────
 
