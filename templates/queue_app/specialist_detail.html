@@ -145,15 +145,19 @@
               
               <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.8rem;">
                 {% for slot in day_data.slots %}
-                  {% if slot.is_available %}
-                    <a href="{% if user.is_authenticated %}{% url 'booking' slot.id %}{% else %}{% url 'login' %}?next={% url 'booking' slot.id %}{% endif %}" class="slot-btn-free">
-                      {{ slot.time|time:"H:i" }}
-                    </a>
-                  {% else %}
-                    <span class="slot-btn-booked" title="Это время уже занято">
-                      {{ slot.time|time:"H:i" }}
-                    </span>
-                  {% endif %}
+                {% if slot.can_book %}
+                   <a href="{% if user.is_authenticated %}{% url 'booking' slot.id %}{% else %}{% url 'login' %}?next={% url 'booking' slot.id %}{% endif %}" class="slot-btn-free">
+               {{ slot.time|time:"H:i" }}
+                  </a>
+                  {% elif slot.is_past %}
+      <span class="slot-btn-booked" title="Время уже прошло">
+        {{ slot.time|time:"H:i" }}
+      </span>
+    {% else %}
+      <span class="slot-btn-booked" title="Это время уже занято">
+        {{ slot.time|time:"H:i" }}
+      </span>
+    {% endif %}
                 {% endfor %}
               </div>
             </div>

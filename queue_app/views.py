@@ -135,7 +135,6 @@ def specialists_view(request, service_id=None):
         'order_by': order_by,
     })
 
-
 def specialist_detail_view(request, specialist_id):
     if request.user.is_authenticated and request.user.is_doctor:
         return redirect('doctor_dashboard')
@@ -146,7 +145,9 @@ def specialist_detail_view(request, specialist_id):
         is_active=True
     )
 
-    today = timezone.now().date()
+    now_local = timezone.localtime()
+    today = now_local.date()
+    current_time = now_local.time()
 
     # ── Отсутствия (отпуск, больничный) специалиста ──
     absences = SpecialistAbsence.objects.filter(
@@ -160,9 +161,8 @@ def specialist_detail_view(request, specialist_id):
         while current <= absence.end_date:
             if current >= today:
                 absent_dates.add(current)
-            current += datetime.timedelta(days=1)
+            current += timedelta(days=1)
 
-    # Бардык слотторду (бошун да, ээленгенин да) алабыз
     all_slots = TimeSlot.objects.filter(
         specialist=specialist,
         date__gte=today
@@ -175,8 +175,13 @@ def specialist_detail_view(request, specialist_id):
         date_key = slot.date
         if date_key not in slots_by_date:
             slots_by_date[date_key] = {'slots': [], 'free_count': 0}
+
+        # Бүгүнкү өтүп кеткен убакытты текшерүү
+        slot.is_past = (slot.date == today and slot.time <= current_time)
+        slot.can_book = (slot.is_available and not slot.is_past)
+
         slots_by_date[date_key]['slots'].append(slot)
-        if slot.is_available:
+        if slot.can_book:
             slots_by_date[date_key]['free_count'] += 1
 
     is_favorite = False
@@ -192,18 +197,17 @@ def specialist_detail_view(request, specialist_id):
     })
 
 
-
 # ─── Запись на приём ──────────────────────────────────────────────────────────
 
 @login_required
 def booking_view(request, slot_id):
     slot = get_object_or_404(TimeSlot, pk=slot_id, is_available=True)
     specialist = slot.specialist
+    now_local = timezone.localtime()
 
-    if slot.date < timezone.now().date():
-        messages.error(request, 'Этот слот уже недоступен.')
+    if slot.date < now_local.date() or (slot.date == now_local.date() and slot.time <= now_local.time()):
+        messages.error(request, 'Время этого слота уже прошло, выберите другое время.')
         return redirect('specialist_detail', specialist_id=specialist.pk)
-
     if get_active_block(request.user):
         messages.error(
             request,
