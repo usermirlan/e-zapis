@@ -154,30 +154,30 @@ def specialist_detail_view(request, specialist_id):
         end_date__gte=today
     )
 
-    # Собираем даты, когда специалист отсутствует
     absent_dates = set()
     for absence in absences:
         current = absence.start_date
         while current <= absence.end_date:
             if current >= today:
                 absent_dates.add(current)
-            import datetime
             current += datetime.timedelta(days=1)
 
-    available_slots = TimeSlot.objects.filter(
+    # Бардык слотторду (бошун да, ээленгенин да) алабыз
+    all_slots = TimeSlot.objects.filter(
         specialist=specialist,
-        is_available=True,
         date__gte=today
     ).exclude(
-        date__in=absent_dates  # Исключаем слоты в период отсутствия
+        date__in=absent_dates
     ).order_by('date', 'time')
 
     slots_by_date = {}
-    for slot in available_slots:
+    for slot in all_slots:
         date_key = slot.date
         if date_key not in slots_by_date:
-            slots_by_date[date_key] = []
-        slots_by_date[date_key].append(slot)
+            slots_by_date[date_key] = {'slots': [], 'free_count': 0}
+        slots_by_date[date_key]['slots'].append(slot)
+        if slot.is_available:
+            slots_by_date[date_key]['free_count'] += 1
 
     is_favorite = False
     if request.user.is_authenticated and not request.user.is_doctor:
