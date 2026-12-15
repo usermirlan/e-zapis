@@ -10,7 +10,7 @@
         scroll-behavior: smooth;
     }
 
-    /* Жогорку KPI карточкалары */
+    /* ── Жогорку KPI карточкалары (Жарык жана Караңгы тема) ── */
     .kpi-mini-card {
         background: #ffffff;
         border: 1.5px solid #e2e8f0;
@@ -22,7 +22,7 @@
     }
     .kpi-mini-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
         border-color: #94a3b8;
     }
     .kpi-mini-card.active-kpi {
@@ -32,18 +32,60 @@
     .kpi-num {
         font-size: 1.65rem;
         font-weight: 800;
-        line-height: 1.1;
+        line-height: 1.15;
+    }
+    .kpi-num-main { color: #0f172a; }
+    .kpi-sub-text { font-size: 0.75rem; color: #64748b; }
+
+    html.dark-theme .kpi-mini-card,
+    body.dark-theme .kpi-mini-card,
+    body.dark-mode .kpi-mini-card,
+    [data-theme="dark"] .kpi-mini-card,
+    [data-bs-theme="dark"] .kpi-mini-card {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+    html.dark-theme .kpi-mini-card.active-kpi,
+    body.dark-theme .kpi-mini-card.active-kpi,
+    body.dark-mode .kpi-mini-card.active-kpi,
+    [data-theme="dark"] .kpi-mini-card.active-kpi,
+    [data-bs-theme="dark"] .kpi-mini-card.active-kpi {
+        background: #0f172a;
+        border-color: #10b981;
+    }
+    html.dark-theme .kpi-num-main,
+    body.dark-theme .kpi-num-main,
+    body.dark-mode .kpi-num-main,
+    [data-theme="dark"] .kpi-num-main,
+    [data-bs-theme="dark"] .kpi-num-main {
+        color: #f8fafc;
+    }
+    html.dark-theme .kpi-sub-text,
+    body.dark-theme .kpi-sub-text,
+    body.dark-mode .kpi-sub-text,
+    [data-theme="dark"] .kpi-sub-text,
+    [data-bs-theme="dark"] .kpi-sub-text {
+        color: #94a3b8;
     }
 
-    /* Күн карточкалары */
+    /* ── Күндөрдүн карточкалары ── */
     .day-schedule-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 22px;
         padding: 1.4rem;
         margin-bottom: 1.5rem;
-        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
         scroll-margin-top: 95px;
+    }
+    html.dark-theme .day-schedule-card,
+    body.dark-theme .day-schedule-card,
+    body.dark-mode .day-schedule-card,
+    [data-theme="dark"] .day-schedule-card,
+    [data-bs-theme="dark"] .day-schedule-card {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
     }
 
     .day-card-header {
@@ -56,6 +98,36 @@
         margin-bottom: 1.2rem;
         border-bottom: 1px solid #f1f5f9;
     }
+    html.dark-theme .day-card-header,
+    body.dark-theme .day-card-header,
+    body.dark-mode .day-card-header,
+    [data-theme="dark"] .day-card-header,
+    [data-bs-theme="dark"] .day-card-header {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .day-title {
+        color: #0f172a;
+        font-weight: 800;
+    }
+    html.dark-theme .day-title,
+    body.dark-theme .day-title,
+    body.dark-mode .day-title,
+    [data-theme="dark"] .day-title,
+    [data-bs-theme="dark"] .day-title {
+        color: #f8fafc;
+    }
+
+    .day-select-label {
+        color: #475569;
+    }
+    html.dark-theme .day-select-label,
+    body.dark-theme .day-select-label,
+    body.dark-mode .day-select-label,
+    [data-theme="dark"] .day-select-label,
+    [data-bs-theme="dark"] .day-select-label {
+        color: #cbd5e1;
+    }
 
     .day-date-badge {
         background: #ecfdf5;
@@ -66,21 +138,44 @@
         text-align: center;
         min-width: 66px;
     }
+    html.dark-theme .day-date-badge,
+    body.dark-theme .day-date-badge,
+    body.dark-mode .day-date-badge,
+    [data-theme="dark"] .day-date-badge,
+    [data-bs-theme="dark"] .day-date-badge {
+        background: rgba(16, 185, 129, 0.18);
+        color: #34d399;
+        border-color: rgba(16, 185, 129, 0.35);
+    }
 
     .day-stat-chip {
         font-size: 0.76rem;
         font-weight: 700;
-        padding: 0.22rem 0.65rem;
+        padding: 0.24rem 0.68rem;
         border-radius: 999px;
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
     }
+    .chip-total {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+    }
+    html.dark-theme .chip-total,
+    body.dark-theme .chip-total,
+    body.dark-mode .chip-total,
+    [data-theme="dark"] .chip-total,
+    [data-bs-theme="dark"] .chip-total {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.16);
+    }
 
-    /* Убакыт слотторунун торчосу */
+    /* ── Убакыт слотторунун торчосу ── */
     .slots-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
         gap: 0.85rem;
     }
 
@@ -88,34 +183,54 @@
         border: 1.5px solid #e2e8f0;
         border-radius: 15px;
         padding: 0.85rem 0.95rem;
-        background: #ffffff;
+        background: #f8fafc;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         gap: 0.65rem;
         transition: all 0.2s ease;
     }
-
     .slot-tile:hover {
         border-color: #10b981;
-        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.08);
         transform: translateY(-1px);
+    }
+    html.dark-theme .slot-tile,
+    body.dark-theme .slot-tile,
+    body.dark-mode .slot-tile,
+    [data-theme="dark"] .slot-tile,
+    [data-bs-theme="dark"] .slot-tile {
+        background: #0f172a;
+        border-color: rgba(255, 255, 255, 0.12);
     }
 
     .slot-tile.is-closed {
         background: #fffbeb;
         border-color: #fde68a;
     }
+    html.dark-theme .slot-tile.is-closed,
+    body.dark-theme .slot-tile.is-closed,
+    body.dark-mode .slot-tile.is-closed,
+    [data-theme="dark"] .slot-tile.is-closed,
+    [data-bs-theme="dark"] .slot-tile.is-closed {
+        background: rgba(245, 158, 11, 0.14);
+        border-color: rgba(251, 191, 36, 0.35);
+    }
 
     .slot-tile.is-booked {
         background: #f0f9ff;
-        border-color: #bae6fd;
+        border-color: #7dd3fc;
+    }
+    html.dark-theme .slot-tile.is-booked,
+    body.dark-theme .slot-tile.is-booked,
+    body.dark-mode .slot-tile.is-booked,
+    [data-theme="dark"] .slot-tile.is-booked,
+    [data-bs-theme="dark"] .slot-tile.is-booked {
+        background: rgba(14, 165, 233, 0.16);
+        border-color: rgba(56, 189, 248, 0.4);
     }
 
     .slot-tile.is-past {
-        background: #f8fafc;
-        border-color: #e2e8f0;
-        opacity: 0.68;
+        opacity: 0.65;
     }
 
     .slot-time-text {
@@ -124,19 +239,75 @@
         color: #0f172a;
         letter-spacing: -0.02em;
     }
+    html.dark-theme .slot-time-text,
+    body.dark-theme .slot-time-text,
+    body.dark-mode .slot-time-text,
+    [data-theme="dark"] .slot-time-text,
+    [data-bs-theme="dark"] .slot-time-text {
+        color: #f8fafc;
+    }
 
     .slot-tile.is-closed .slot-time-text {
-        color: #92400e;
+        color: #b45309;
         text-decoration: line-through;
+    }
+    html.dark-theme .slot-tile.is-closed .slot-time-text,
+    body.dark-theme .slot-tile.is-closed .slot-time-text,
+    body.dark-mode .slot-tile.is-closed .slot-time-text,
+    [data-theme="dark"] .slot-tile.is-closed .slot-time-text,
+    [data-bs-theme="dark"] .slot-tile.is-closed .slot-time-text {
+        color: #fbbf24;
     }
 
     .slot-tile.is-booked .slot-time-text {
-        color: #0369a1;
+        color: #0284c7;
+    }
+    html.dark-theme .slot-tile.is-booked .slot-time-text,
+    body.dark-theme .slot-tile.is-booked .slot-time-text,
+    body.dark-mode .slot-tile.is-booked .slot-time-text,
+    [data-theme="dark"] .slot-tile.is-booked .slot-time-text,
+    [data-bs-theme="dark"] .slot-tile.is-booked .slot-time-text {
+        color: #38bdf8;
     }
 
     .slot-tile.is-past .slot-time-text {
         color: #64748b;
         text-decoration: line-through;
+    }
+    html.dark-theme .slot-tile.is-past .slot-time-text,
+    body.dark-theme .slot-tile.is-past .slot-time-text,
+    body.dark-mode .slot-tile.is-past .slot-time-text,
+    [data-theme="dark"] .slot-tile.is-past .slot-time-text,
+    [data-bs-theme="dark"] .slot-tile.is-past .slot-time-text {
+        color: #94a3b8;
+    }
+
+    .booked-patient-name {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    html.dark-theme .booked-patient-name,
+    body.dark-theme .booked-patient-name,
+    body.dark-mode .booked-patient-name,
+    [data-theme="dark"] .booked-patient-name,
+    [data-bs-theme="dark"] .booked-patient-name {
+        color: #e0f2fe;
+    }
+
+    .slot-tile-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    html.dark-theme .slot-tile-footer,
+    body.dark-theme .slot-tile-footer,
+    body.dark-mode .slot-tile-footer,
+    [data-theme="dark"] .slot-tile-footer,
+    [data-bs-theme="dark"] .slot-tile-footer {
+        border-top-color: rgba(255, 255, 255, 0.1);
     }
 
     /* Статус белгилери */
@@ -175,6 +346,15 @@
         gap: 0.45rem;
         transition: all 0.15s ease;
     }
+    html.dark-theme .date-jump-pill,
+    body.dark-theme .date-jump-pill,
+    body.dark-mode .date-jump-pill,
+    [data-theme="dark"] .date-jump-pill,
+    [data-bs-theme="dark"] .date-jump-pill {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.15);
+        color: #f1f5f9;
+    }
     .date-jump-pill:hover {
         background: #065f46;
         color: #ffffff;
@@ -183,7 +363,7 @@
     .date-jump-pill .pill-sub {
         font-size: 0.74rem;
         font-weight: 700;
-        padding: 0.12rem 0.45rem;
+        padding: 0.12rem 0.48rem;
         border-radius: 999px;
         background: #dcfce7;
         color: #166534;
@@ -191,10 +371,6 @@
     .date-jump-pill.no-free .pill-sub {
         background: #fee2e2;
         color: #991b1b;
-    }
-    .date-jump-pill:hover .pill-sub {
-        background: rgba(255, 255, 255, 0.22);
-        color: #ffffff;
     }
 
     /* Фильтр баскычтары */
@@ -209,10 +385,19 @@
         cursor: pointer;
         transition: all 0.15s ease;
     }
+    html.dark-theme .filter-chip,
+    body.dark-theme .filter-chip,
+    body.dark-mode .filter-chip,
+    [data-theme="dark"] .filter-chip,
+    [data-bs-theme="dark"] .filter-chip {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.15);
+        color: #cbd5e1;
+    }
     .filter-chip.active {
-        background: #0f172a;
+        background: #10b981;
         color: #ffffff;
-        border-color: #0f172a;
+        border-color: #10b981;
     }
 
     /* Bulk Actions Bar */
@@ -221,14 +406,14 @@
         bottom: 28px;
         left: 50%;
         transform: translateX(-50%) translateY(100px);
-        background: rgba(15, 23, 42, 0.95);
+        background: rgba(15, 23, 42, 0.96);
         backdrop-filter: blur(15px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.15);
         padding: 0.9rem 1.6rem;
         border-radius: 100px;
         z-index: 1060;
         transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
         gap: 0.85rem;
@@ -270,30 +455,30 @@
     <!-- 4 Сводка (KPI) карточкалары -->
     <div class="col-6 col-xl-3">
         <div class="kpi-mini-card active-kpi" onclick="applyStatusFilter('all', this)">
-            <div class="text-muted small fw-semibold mb-1"><i class="bi bi-grid me-1"></i>Всего слотов</div>
-            <div class="kpi-num text-dark">{{ total_slots }}</div>
-            <div class="text-muted" style="font-size: 0.75rem;">на ближайшие дни</div>
+            <div class="kpi-sub-text fw-semibold mb-1"><i class="bi bi-grid me-1"></i>Всего слотов</div>
+            <div class="kpi-num kpi-num-main">{{ total_slots }}</div>
+            <div class="kpi-sub-text mt-1">на ближайшие дни</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
         <div class="kpi-mini-card" onclick="applyStatusFilter('free', this)">
             <div class="text-success small fw-semibold mb-1"><i class="bi bi-check-circle me-1"></i>Свободно</div>
             <div class="kpi-num text-success">{{ free_slots }}</div>
-            <div class="text-muted" style="font-size: 0.75rem;">открыто для пациентов</div>
+            <div class="kpi-sub-text mt-1">открыто для пациентов</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
         <div class="kpi-mini-card" onclick="applyStatusFilter('booked', this)">
-            <div class="text-primary small fw-semibold mb-1"><i class="bi bi-person-check me-1"></i>Записаны</div>
-            <div class="kpi-num text-primary">{{ booked_slots }}</div>
-            <div class="text-muted" style="font-size: 0.75rem;">пациентов в графике</div>
+            <div class="text-info small fw-semibold mb-1"><i class="bi bi-person-check me-1"></i>Записаны</div>
+            <div class="kpi-num text-info">{{ booked_slots }}</div>
+            <div class="kpi-sub-text mt-1">пациентов в графике</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
         <div class="kpi-mini-card" onclick="applyStatusFilter('closed', this)">
             <div class="text-warning small fw-semibold mb-1"><i class="bi bi-cup-hot me-1"></i>Закрыто</div>
             <div class="kpi-num text-warning">{{ closed_slots }}</div>
-            <div class="text-muted" style="font-size: 0.75rem;">обед и перерывы</div>
+            <div class="kpi-sub-text mt-1">обед и перерывы</div>
         </div>
     </div>
 
@@ -342,7 +527,7 @@
                         </div>
                         <div>
                             <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                                <h5 class="fw-bold text-dark mb-0">{{ day.date|date:"l, d E Y" }}</h5>
+                                <h5 class="day-title mb-0">{{ day.date|date:"l, d E Y" }}</h5>
                                 {% if day.date == today %}
                                 <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Сегодня</span>
                                 {% endif %}
@@ -352,16 +537,16 @@
                                     <i class="bi bi-check-circle-fill"></i> Свободно: {{ day.free }}
                                 </span>
                                 {% if day.booked > 0 %}
-                                <span class="day-stat-chip bg-info-subtle text-primary">
+                                <span class="day-stat-chip bg-info-subtle text-info">
                                     <i class="bi bi-person-fill"></i> Записано: {{ day.booked }}
                                 </span>
                                 {% endif %}
                                 {% if day.closed > 0 %}
-                                <span class="day-stat-chip bg-warning-subtle text-warning-emphasis">
+                                <span class="day-stat-chip bg-warning-subtle text-warning">
                                     <i class="bi bi-lock-fill"></i> Закрыто: {{ day.closed }}
                                 </span>
                                 {% endif %}
-                                <span class="day-stat-chip bg-light text-secondary border">
+                                <span class="day-stat-chip chip-total">
                                     Всего: {{ day.total }}
                                 </span>
                             </div>
@@ -377,7 +562,7 @@
 
                         <div class="form-check mb-0">
                             <input class="form-check-input select-day-cb" type="checkbox" id="dayCb-{{ forloop.counter }}">
-                            <label class="form-check-label small fw-semibold text-secondary cursor-pointer" for="dayCb-{{ forloop.counter }}">
+                            <label class="form-check-label small fw-semibold day-select-label cursor-pointer" for="dayCb-{{ forloop.counter }}">
                                 Выбрать весь день
                             </label>
                         </div>
@@ -414,34 +599,39 @@
 
                         <!-- Бейтап жазылган болсо аты чыгат -->
                         {% if slot.has_active_patient %}
-                        <div class="small fw-semibold text-dark text-truncate" title="{{ slot.appointment.patient.get_full_name }}">
-                            <i class="bi bi-person-fill text-primary me-1"></i>{{ slot.appointment.patient.get_full_name }}
+                        <div class="booked-patient-name text-truncate" title="{{ slot.appointment.patient.get_full_name }}">
+                            <i class="bi bi-person-fill text-info me-1"></i>{{ slot.appointment.patient.get_full_name }}
                         </div>
                         {% endif %}
 
                         <!-- Астыңкы баскычтар -->
-                        <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-                            {% if slot.is_available and not slot.has_active_patient %}
+                        <div class="slot-tile-footer">
+                            {% if slot.has_active_patient %}
+                                <a href="{% url 'doctor_appointments' %}" class="small fw-semibold text-info text-decoration-none">
+                                    К приёму <i class="bi bi-arrow-right"></i>
+                                </a>
+                            {% elif not slot.is_available %}
+                                <button type="button" onclick="submitSlotIds(['{{ slot.id }}'], 'open')" class="btn btn-sm btn-success rounded-pill px-3 py-0" style="font-size: 0.78rem;">
+                                    <i class="bi bi-unlock me-1"></i>Открыть
+                                </button>
+                                <span class="kpi-sub-text">Перерыв</span>
+                            {% elif slot.is_past %}
+                                <span class="kpi-sub-text"><i class="bi bi-clock-history me-1"></i>Время истекло</span>
+                                <a href="javascript:void(0)" onclick="confirmDelete('{% url 'doctor_delete_slot' slot.id %}')" class="text-danger" title="Удалить">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            {% else %}
                                 <button type="button" onclick="submitSlotIds(['{{ slot.id }}'], 'close')" class="btn btn-sm btn-outline-warning rounded-pill px-2 py-0" style="font-size: 0.78rem;">
                                     <i class="bi bi-lock me-1"></i>Закрыть
                                 </button>
                                 <div class="d-flex gap-2">
-                                    <a href="{% url 'doctor_edit_slot' slot.id %}" class="text-muted" title="Изменить время">
+                                    <a href="{% url 'doctor_edit_slot' slot.id %}" class="kpi-sub-text" title="Изменить время">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <a href="javascript:void(0)" onclick="confirmDelete('{% url 'doctor_delete_slot' slot.id %}')" class="text-danger" title="Удалить">
                                         <i class="bi bi-trash3"></i>
                                     </a>
                                 </div>
-                            {% elif not slot.has_active_patient %}
-                                <button type="button" onclick="submitSlotIds(['{{ slot.id }}'], 'open')" class="btn btn-sm btn-success rounded-pill px-3 py-0" style="font-size: 0.78rem;">
-                                    <i class="bi bi-unlock me-1"></i>Открыть
-                                </button>
-                                <span class="small text-muted">Перерыв</span>
-                            {% else %}
-                                <a href="{% url 'doctor_appointments' %}" class="small fw-semibold text-primary text-decoration-none">
-                                    К приёму <i class="bi bi-arrow-right"></i>
-                                </a>
                             {% endif %}
                         </div>
                     </div>
@@ -527,7 +717,6 @@
         }
     }
 
-    // Бир күндүн баарын белгилөө ("Выбрать весь день")
     document.querySelectorAll('.select-day-cb').forEach(dayCb => {
         dayCb.addEventListener('change', function() {
             const card = this.closest('.day-schedule-card');
@@ -544,7 +733,6 @@
         cb.addEventListener('change', updateBulkBar);
     });
 
-    // Статус боюнча чыпкалоо (KPI карточкалары жана фильтр баскычтары үчүн)
     function applyStatusFilter(filter, kpiEl) {
         document.querySelectorAll('#statusFilterGroup .filter-chip').forEach(b => {
             b.classList.toggle('active', b.dataset.filter === filter);
@@ -568,7 +756,6 @@
         });
     }
 
-    // Бир же бир нече слотту тез жабуу/ачуу
     function submitSlotIds(ids, action) {
         const form = document.createElement('form');
         form.method = 'POST';
@@ -598,7 +785,6 @@
         form.submit();
     }
 
-    // Ошол күндүн 12:00-13:00 обед сааттарын 1 басуу менен жабуу
     function closeLunchForDay(btn) {
         const card = btn.closest('.day-schedule-card');
         const lunchTiles = card.querySelectorAll('.slot-tile[data-lunch="1"]');
