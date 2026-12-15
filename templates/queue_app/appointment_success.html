@@ -223,15 +223,67 @@
     border-color: var(--gold);
   }
 
-  @media print {
-    nav, footer, .no-print { display: none !important; }
-    .success-glass-card { background: white !important; color: black !important; box-shadow: none; border: 1px solid #ccc; }
+ .ticket-qr-box {
+    background: #fff;
+    padding: 8px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-top: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  .ticket-qr-box img {
+    width: 110px;
+    height: 110px;
+    display: block;
   }
 
-  @media (max-width: 576px) {
-    .success-wrap { padding: 5rem .75rem 2rem; }
-    .success-glass-card { padding: 1.5rem 1.25rem; }
-    .btn-sub-group { flex-direction: column; gap: .75rem; }
+  .ticket-qr-box {
+    background: #fff;
+    padding: 8px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-top: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  .ticket-qr-box img {
+    width: 110px;
+    height: 110px;
+    display: block;
+  }
+
+  @media print {
+    nav, footer, .no-print, .success-pulse-icon, .live-status-card {
+      display: none !important;
+    }
+    body, .main-content, .success-wrap {
+      background: #fff !important;
+      padding: 0 !important;
+      min-height: auto !important;
+    }
+    .success-glass-card {
+      background: #fff !important;
+      color: #000 !important;
+      box-shadow: none !important;
+      border: 2px dashed #000 !important;
+      max-width: 100% !important;
+      padding: 1.5rem !important;
+    }
+    .queue-ticket-neon {
+      background: #fff !important;
+      color: #000 !important;
+      border: 2px solid #000 !important;
+      box-shadow: none !important;
+      margin: 1rem auto !important;
+    }
+    .queue-ticket-neon::after { display: none !important; }
+    .detail-neon-item {
+      background: #fff !important;
+      border: 1px solid #ccc !important;
+      color: #000 !important;
+    }
+    .detail-neon-item .lbl, .detail-neon-item .val, h1, h3, p {
+      color: #000 !important;
+    }
   }
 </style>
 {% endblock %}
@@ -252,6 +304,11 @@
       <div class="ticket-lbl">Номер талона</div>
       <div class="ticket-num">#{{ appointment.queue_number }}</div>
       <div class="ticket-dt"><i class="bi bi-calendar3 me-1"></i>{{ appointment.time_slot.date|date:"d E Y" }}</div>
+      <div class="ticket-qr-box">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=0f172a&bgcolor=ffffff&data={{ request.scheme }}://{{ request.get_host }}{% url 'appointment_success' appointment.id %}"
+          alt="QR-код талона №{{ appointment.queue_number }}">
+      </div>
     </div>
 
     <!-- Live Status Tracking -->
@@ -279,6 +336,10 @@
       <div class="detail-neon-item">
         <span class="lbl"><i class="bi bi-person-badge me-1"></i> Врач</span>
         <span class="val">{{ appointment.specialist.get_full_name }}</span>
+      </div>
+      <div class="detail-neon-item">
+        <span class="lbl"><i class="bi bi-person-fill me-1"></i> Пациент</span>
+        <span class="val">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</span>
       </div>
       <div class="detail-neon-item">
         <span class="lbl"><i class="bi bi-grid-fill me-1"></i> Услуга</span>
