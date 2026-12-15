@@ -1,57 +1,669 @@
-{% extends 'base.html' %}
+{% extends 'base_premium.html' %}
+{% load static %}
 
 {% block title %}Оставить отзыв — МедЗапись{% endblock %}
 
+{% block extra_css %}
+<style>
+  .main-content {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  .review-page-wrap {
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 6.5rem 1rem 4rem;
+    box-sizing: border-box;
+  }
+
+  .review-card {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 22px;
+    padding: 2rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+  }
+
+  .review-card-title {
+    font-family: var(--f2);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 1.25rem;
+  }
+
+  /* Врачтын карточкасы (сүрөтү чектелген өлчөмдө) */
+  .doctor-summary-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .doctor-avatar-fixed {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #10b981;
+    background: #dcfce7;
+    display: block;
+  }
+
+  .doctor-avatar-placeholder {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #065f46, #10b981);
+    color: #ffffff;
+    font-family: var(--f2);
+    font-weight: 800;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .doctor-summary-name {
+    font-family: var(--f2);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #064e3b;
+    margin-bottom: .15rem;
+  }
+
+  .doctor-summary-spec {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  .doctor-summary-date {
+    font-size: .8rem;
+    color: #475569;
+    margin-top: .2rem;
+  }
+
+  /* Рейтинг жылдызчалары */
+  .form-section-lbl {
+    display: block;
+    font-family: var(--f2);
+    font-size: .9rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: .5rem;
+  }
+
+  .star-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: .55rem .9rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .star-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 1.85rem;
+    line-height: 1;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: transform .15s ease, color .15s ease;
+  }
+
+  .star-btn:hover {
+    transform: scale(1.15);
+  }
+
+  .star-btn.active {
+    color: #f59e0b;
+  }
+
+  .star-rating-text {
+    font-size: .85rem;
+    font-weight: 700;
+    color: #475569;
+    margin-left: .5rem;
+  }
+
+  /* Комментарий талаасы */
+  .comment-field-wrap textarea {
+    width: 100%;
+    min-height: 120px;
+    border-radius: 14px;
+    border: 1.5px solid #cbd5e1;
+    padding: .9rem 1rem;
+    font-size: .95rem;
+    color: #0f172a;
+    background: #f8fafc;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color .2s ease, background .2s ease;
+  }
+
+  .comment-field-wrap textarea:focus {
+    outline: none;
+    border-color: #10b981;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+
+  .btn-submit-review {
+    width: 100%;
+    background: linear-gradient(135deg, #065f46, #10b981);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: .9rem 1.5rem;
+    font-family: var(--f2);
+    font-size: .98rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.35rem;
+    transition: transform .15s ease, box-shadow .2s ease;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-submit-review:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(16, 185, 129, 0.35);
+  }
+
+  .btn-back-list {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: .75rem;
+    padding: .75rem 1rem;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    font-family: var(--f2);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: all .2s ease;
+  }
+
+  .btn-back-list:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  @media (max-width: 576px) {
+    .review-page-wrap { padding: 5rem .75rem 2.5rem; }
+    .review-card { padding: 1.4rem; }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <h2 class="h4 fw-bold mb-4">Ваш отзыв о приеме</h2>
+<div class="review-page-wrap">
+  <div class="review-card">
+    <h1 class="review-card-title">Ваш отзыв о приеме</h1>
 
-                    <div class="d-flex align-items-center gap-3 mb-4 p-3 bg-light rounded">
-                        <div class="specialist-avatar" style="width: 50px; height: 50px; font-size: 1.5rem;">
-                            {% if appointment.specialist.photo %}
-                            <img src="{{ appointment.specialist.photo.url }}" alt="" class="avatar-img">
-                            {% else %}
-                            <i class="bi bi-person-fill"></i>
-                            {% endif %}
-                        </div>
-                        <div>
-                            <div class="fw-bold">{{ appointment.specialist.get_full_name }}</div>
-                            <div class="text-muted small">{{ appointment.service.name }}</div>
-                            <div class="text-muted extra-small">{{ appointment.time_slot.date|date:"d.m.Y" }} в {{ appointment.time_slot.time|time:"H:i" }}</div>
-                        </div>
-                    </div>
-
-                    <form method="post">
-                        {% csrf_token %}
-                        {% for field in form %}
-                        <div class="mb-3">
-                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.help_text %}
-                            <div class="form-text">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% if field.errors %}
-                            <div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary fw-bold py-2">
-                                Опубликовать отзыв
-                            </button>
-                            <a href="{% url 'my_appointments' %}" class="btn btn-outline-secondary">
-                                Назад к списку
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <!-- Врач жөнүндө маалымат -->
+    <div class="doctor-summary-box">
+      {% if appointment.specialist.photo %}
+        <img
+          src="{{ appointment.specialist.photo.url }}"
+          alt="{{ appointment.specialist.get_full_name }}"
+          class="doctor-avatar-fixed"
+        >
+      {% else %}
+        <div class="doctor-avatar-placeholder">
+          {{ appointment.specialist.first_name|slice:":1" }}{{ appointment.specialist.last_name|slice:":1" }}
         </div>
+      {% endif %}
+
+      <div>
+        <div class="doctor-summary-name">{{ appointment.specialist.get_full_name }}</div>
+        <div class="doctor-summary-spec">{{ appointment.service.name }}</div>
+        <div class="doctor-summary-date">
+          <i class="bi bi-calendar-check me-1"></i>
+          {{ appointment.time_slot.date|date:"d.m.Y" }} в {{ appointment.time_slot.time|time:"H:i" }}
+        </div>
+      </div>
     </div>
+
+    <!-- Форма -->
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="alert alert-danger rounded-3 small mb-3">
+          Пожалуйста, проверьте правильность заполнения полей.
+        </div>
+      {% endif %}
+
+      <!-- Рейтинг -->
+      <label class="form-section-lbl">Рейтинг</label>
+      <div class="star-picker" id="starPicker">
+        <button type="button" class="star-btn active" data-value="1">★</button>
+        <button type="button" class="star-btn active" data-value="2">★</button>
+        <button type="button" class="star-btn active" data-value="3">★</button>
+        <button type="button" class="star-btn active" data-value="4">★</button>
+        <button type="button" class="star-btn active" data-value="5">★</button>
+        <span class="star-rating-text" id="ratingLabel">5 из 5</span>
+      </div>
+      <div class="d-none" id="hiddenRatingInput">
+        {{ form.rating }}
+      </div>
+
+      <!-- Комментарий -->
+      <label class="form-section-lbl" for="{{ form.comment.id_for_label }}">Комментарий</label>
+      <div class="comment-field-wrap">
+        {{ form.comment }}
+      </div>
+
+      <button type="submit" class="btn-submit-review">
+        Опубликовать отзыв
+      </button>
+      <a href="{% url 'my_appointments' %}" class="btn-back-list">
+        Назад к списку
+      </a>
+    </form>
+  </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const stars = document.querySelectorAll('#starPicker .star-btn');
+    const label = document.getElementById('ratingLabel');
+    const container = document.getElementById('hiddenRatingInput');
+    const ratingSelect = container.querySelector('select, input[type="number"], input[type="hidden"]');
+    const ratingRadios = container.querySelectorAll('input[type="radio"]');
+
+    const labels = {
+      1: '1 — Плохо',
+      2: '2 — Ниже среднего',
+      3: '3 — Нормально',
+      4: '4 — Хорошо',
+      5: '5 — Отлично'
+    };
+
+    function setRating(val) {
+      stars.forEach(s => {
+        s.classList.toggle('active', parseInt(s.dataset.value) <= val);
+      });
+      label.textContent = labels[val] || `${val} из 5`;
+
+      if (ratingSelect) {
+        ratingSelect.value = val;
+      }
+      if (ratingRadios.length) {
+        ratingRadios.forEach(r => {
+          r.checked = (parseInt(r.value) === val);
+        });
+      }
+    }
+
+    // Баштапкы маанини коюу (демейки 5)
+    let initialVal = 5;
+    if (ratingSelect && ratingSelect.value) {
+      initialVal = parseInt(ratingSelect.value) || 5;
+    }
+    setRating(initialVal);
+
+    stars.forEach(btn => {
+      btn.addEventListener('click', function () {
+        setRating(parseInt(this.dataset.value));
+      });
+    });
+  });
+</script>
+{% endblock %}{% extends 'base_premium.html' %}
+{% load static %}
+
+{% block title %}Оставить отзыв — МедЗапись{% endblock %}
+
+{% block extra_css %}
+<style>
+  .main-content {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  .review-page-wrap {
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 6.5rem 1rem 4rem;
+    box-sizing: border-box;
+  }
+
+  .review-card {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 22px;
+    padding: 2rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+  }
+
+  .review-card-title {
+    font-family: var(--f2);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 1.25rem;
+  }
+
+  /* Врачтын карточкасы (сүрөтү чектелген өлчөмдө) */
+  .doctor-summary-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .doctor-avatar-fixed {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #10b981;
+    background: #dcfce7;
+    display: block;
+  }
+
+  .doctor-avatar-placeholder {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #065f46, #10b981);
+    color: #ffffff;
+    font-family: var(--f2);
+    font-weight: 800;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .doctor-summary-name {
+    font-family: var(--f2);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #064e3b;
+    margin-bottom: .15rem;
+  }
+
+  .doctor-summary-spec {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  .doctor-summary-date {
+    font-size: .8rem;
+    color: #475569;
+    margin-top: .2rem;
+  }
+
+  /* Рейтинг жылдызчалары */
+  .form-section-lbl {
+    display: block;
+    font-family: var(--f2);
+    font-size: .9rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: .5rem;
+  }
+
+  .star-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: .55rem .9rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .star-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 1.85rem;
+    line-height: 1;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: transform .15s ease, color .15s ease;
+  }
+
+  .star-btn:hover {
+    transform: scale(1.15);
+  }
+
+  .star-btn.active {
+    color: #f59e0b;
+  }
+
+  .star-rating-text {
+    font-size: .85rem;
+    font-weight: 700;
+    color: #475569;
+    margin-left: .5rem;
+  }
+
+  /* Комментарий талаасы */
+  .comment-field-wrap textarea {
+    width: 100%;
+    min-height: 120px;
+    border-radius: 14px;
+    border: 1.5px solid #cbd5e1;
+    padding: .9rem 1rem;
+    font-size: .95rem;
+    color: #0f172a;
+    background: #f8fafc;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color .2s ease, background .2s ease;
+  }
+
+  .comment-field-wrap textarea:focus {
+    outline: none;
+    border-color: #10b981;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+
+  .btn-submit-review {
+    width: 100%;
+    background: linear-gradient(135deg, #065f46, #10b981);
+    color: #ffffff;
+    border: none;
+    border-radius: 14px;
+    padding: .9rem 1.5rem;
+    font-family: var(--f2);
+    font-size: .98rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.35rem;
+    transition: transform .15s ease, box-shadow .2s ease;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-submit-review:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(16, 185, 129, 0.35);
+  }
+
+  .btn-back-list {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: .75rem;
+    padding: .75rem 1rem;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    font-family: var(--f2);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: all .2s ease;
+  }
+
+  .btn-back-list:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  @media (max-width: 576px) {
+    .review-page-wrap { padding: 5rem .75rem 2.5rem; }
+    .review-card { padding: 1.4rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-page-wrap">
+  <div class="review-card">
+    <h1 class="review-card-title">Ваш отзыв о приеме</h1>
+
+    <!-- Врач жөнүндө маалымат -->
+    <div class="doctor-summary-box">
+      {% if appointment.specialist.photo %}
+        <img
+          src="{{ appointment.specialist.photo.url }}"
+          alt="{{ appointment.specialist.get_full_name }}"
+          class="doctor-avatar-fixed"
+        >
+      {% else %}
+        <div class="doctor-avatar-placeholder">
+          {{ appointment.specialist.first_name|slice:":1" }}{{ appointment.specialist.last_name|slice:":1" }}
+        </div>
+      {% endif %}
+
+      <div>
+        <div class="doctor-summary-name">{{ appointment.specialist.get_full_name }}</div>
+        <div class="doctor-summary-spec">{{ appointment.service.name }}</div>
+        <div class="doctor-summary-date">
+          <i class="bi bi-calendar-check me-1"></i>
+          {{ appointment.time_slot.date|date:"d.m.Y" }} в {{ appointment.time_slot.time|time:"H:i" }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Форма -->
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="alert alert-danger rounded-3 small mb-3">
+          Пожалуйста, проверьте правильность заполнения полей.
+        </div>
+      {% endif %}
+
+      <!-- Рейтинг -->
+      <label class="form-section-lbl">Рейтинг</label>
+      <div class="star-picker" id="starPicker">
+        <button type="button" class="star-btn active" data-value="1">★</button>
+        <button type="button" class="star-btn active" data-value="2">★</button>
+        <button type="button" class="star-btn active" data-value="3">★</button>
+        <button type="button" class="star-btn active" data-value="4">★</button>
+        <button type="button" class="star-btn active" data-value="5">★</button>
+        <span class="star-rating-text" id="ratingLabel">5 из 5</span>
+      </div>
+      <div class="d-none" id="hiddenRatingInput">
+        {{ form.rating }}
+      </div>
+
+      <!-- Комментарий -->
+      <label class="form-section-lbl" for="{{ form.comment.id_for_label }}">Комментарий</label>
+      <div class="comment-field-wrap">
+        {{ form.comment }}
+      </div>
+
+      <button type="submit" class="btn-submit-review">
+        Опубликовать отзыв
+      </button>
+      <a href="{% url 'my_appointments' %}" class="btn-back-list">
+        Назад к списку
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const stars = document.querySelectorAll('#starPicker .star-btn');
+    const label = document.getElementById('ratingLabel');
+    const container = document.getElementById('hiddenRatingInput');
+    const ratingSelect = container.querySelector('select, input[type="number"], input[type="hidden"]');
+    const ratingRadios = container.querySelectorAll('input[type="radio"]');
+
+    const labels = {
+      1: '1 — Плохо',
+      2: '2 — Ниже среднего',
+      3: '3 — Нормально',
+      4: '4 — Хорошо',
+      5: '5 — Отлично'
+    };
+
+    function setRating(val) {
+      stars.forEach(s => {
+        s.classList.toggle('active', parseInt(s.dataset.value) <= val);
+      });
+      label.textContent = labels[val] || `${val} из 5`;
+
+      if (ratingSelect) {
+        ratingSelect.value = val;
+      }
+      if (ratingRadios.length) {
+        ratingRadios.forEach(r => {
+          r.checked = (parseInt(r.value) === val);
+        });
+      }
+    }
+
+    // Баштапкы маанини коюу (демейки 5)
+    let initialVal = 5;
+    if (ratingSelect && ratingSelect.value) {
+      initialVal = parseInt(ratingSelect.value) || 5;
+    }
+    setRating(initialVal);
+
+    stars.forEach(btn => {
+      btn.addEventListener('click', function () {
+        setRating(parseInt(this.dataset.value));
+      });
+    });
+  });
+</script>
 {% endblock %}
