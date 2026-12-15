@@ -232,59 +232,149 @@
   .b-tele-ico:hover { transform: scale(1.08); }
 
   /* ============================================================
-     COMPACT DOCTORS STRIP (4 COLUMNS LIKE MOCKUP)
+     PREMIUM RECOMMENDED DOCTORS SECTION
   ============================================================ */
-  .compact-docs-sec { padding: 1.2rem 2rem 3.2rem; }
-  .compact-docs-head {
-    max-width: 1200px; margin: 0 auto 1.2rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  .rec-docs-sec { padding: 1.4rem 2rem 3.2rem; }
+  .rec-docs-head {
+    max-width: 1200px; margin: 0 auto 1.5rem;
+    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
   }
-  .compact-docs-head h2 {
-    font-size: 1.3rem; font-weight: 800; color: var(--text-main); letter-spacing: -.4px;
+  .rec-docs-tag {
+    font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--primary-d); margin-bottom: .3rem;
   }
-  .compact-docs-link {
-    font-size: .86rem; font-weight: 700; color: var(--primary-d); text-decoration: none;
+  .rec-docs-title {
+    font-family: var(--f2); font-size: 1.65rem; font-weight: 800;
+    color: var(--text-main); letter-spacing: -.5px; margin: 0;
   }
-  .compact-docs-link:hover { text-decoration: underline; }
+  .rec-all-link {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .52rem 1.05rem; border-radius: 999px;
+    background: var(--dark2); border: 1px solid var(--border);
+    color: var(--primary-d); font-size: .86rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: all .2s var(--ease);
+  }
+  .rec-all-link:hover {
+    background: #0d9488; border-color: #0d9488; color: #ffffff; transform: translateX(2px);
+  }
+  body.dark-theme .rec-all-link:hover {
+    background: #14b8a6; border-color: #14b8a6; color: #042f2e;
+  }
 
-  .compact-docs-grid {
+  .rec-docs-grid {
     max-width: 1200px; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem;
   }
-  .cd-card {
-    background: var(--dark2); border: 1px solid var(--border); border-radius: 16px;
-    padding: 1rem; box-shadow: var(--card-shadow);
-    display: flex; flex-direction: column; gap: .85rem;
-    transition: transform .22s var(--ease), border-color .22s var(--ease);
+  .rec-doc-card {
+    background: var(--dark2); border: 1.5px solid var(--border); border-radius: 22px;
+    padding: 1.35rem; box-shadow: var(--card-shadow);
+    display: flex; flex-direction: column; gap: .95rem;
+    transition: transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
   }
-  .cd-card:hover { transform: translateY(-3px); border-color: rgba(13, 148, 136, 0.35); }
-  .cd-top { display: flex; align-items: center; gap: .75rem; }
-  .cd-ava {
-    width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-    background: var(--dark3); border: 1px solid var(--border);
+  .rec-doc-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 16px 34px rgba(13, 148, 136, 0.12);
+  }
+
+  .rec-doc-top {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  }
+  .rec-status-pill {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .26rem .68rem; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12); color: #059669;
+    font-size: .74rem; font-weight: 700;
+  }
+  body.dark-theme .rec-status-pill { background: rgba(20, 184, 166, 0.16); color: #34d399; }
+  .rec-status-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+
+  .rec-rating-pill {
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: .26rem .65rem; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14); color: #d97706;
+    font-size: .78rem; font-weight: 800;
+  }
+  body.dark-theme .rec-rating-pill { color: #fbbf24; }
+  .rec-rating-pill i { color: #f59e0b; font-size: .76rem; }
+  .rec-rev-cnt { font-weight: 600; opacity: .82; }
+  .rec-rating-pill.is-spec {
+    background: var(--dark3); color: var(--text-muted); font-weight: 700;
+  }
+  .rec-rating-pill.is-spec i { color: var(--primary); }
+
+  .rec-doc-main {
+    display: flex; align-items: center; gap: .95rem;
+  }
+  .rec-doc-avatar {
+    width: 68px; height: 68px; min-width: 68px; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.16), rgba(14, 165, 233, 0.14));
+    border: 1.5px solid rgba(13, 148, 136, 0.28);
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: .95rem; color: var(--primary-d);
+    text-decoration: none; color: var(--primary-d);
+    font-family: var(--f2); font-size: 1.25rem; font-weight: 800;
   }
-  .cd-ava img { width: 100%; height: 100%; object-fit: cover; }
-  .cd-name { font-size: .9rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
-  .cd-sub { font-size: .76rem; color: var(--text-light); margin-top: .15rem; display: flex; align-items: center; gap: .3rem; }
-  .cd-sub i { color: #f59e0b; font-size: .72rem; }
-  .cd-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; }
-  .cd-pill {
-    font-size: .71rem; font-weight: 700; padding: .22rem .55rem; border-radius: 50px;
-    background: rgba(16, 185, 129, 0.12); color: #059669; white-space: nowrap;
+  .rec-doc-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+
+  .rec-doc-info { min-width: 0; flex: 1; }
+  .rec-doc-name {
+    display: block; font-family: var(--f2); font-size: 1.08rem; font-weight: 800;
+    color: var(--text-main); text-decoration: none; line-height: 1.25; margin-bottom: .35rem;
+    transition: color .2s;
   }
-  body.dark-theme .cd-pill { background: rgba(20, 184, 166, 0.16); color: #34d399; }
+  .rec-doc-name:hover { color: var(--primary-d); }
+  .rec-doc-spec {
+    display: inline-block; padding: .22rem .65rem; border-radius: 8px;
+    background: var(--primary-l); color: var(--primary-d);
+    font-size: .78rem; font-weight: 700;
+  }
+
+  .rec-doc-meta {
+    display: flex; flex-wrap: wrap; gap: .65rem;
+    padding: .68rem .85rem; border-radius: 14px;
+    background: var(--dark3); border: 1px solid var(--border);
+  }
+  .rec-meta-item {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-size: .79rem; color: var(--text-muted);
+  }
+  .rec-meta-item i { color: var(--primary-d); font-size: .84rem; }
+  .rec-meta-item strong { color: var(--text-main); font-weight: 700; }
+
+  .rec-doc-bio {
+    font-size: .84rem; line-height: 1.5; color: var(--text-muted); margin: 0;
+  }
+
+  .rec-doc-footer { margin-top: auto; padding-top: .2rem; }
+  .rec-book-btn {
+    width: 100%; padding: .75rem 1.1rem; border-radius: 14px;
+    background: var(--dark3); border: 1.5px solid var(--border);
+    color: var(--text-main); font-family: var(--f2); font-size: .9rem; font-weight: 700;
+    text-decoration: none; display: flex; align-items: center; justify-content: center; gap: .45rem;
+    transition: all .2s var(--ease); box-sizing: border-box;
+  }
+  .rec-doc-card:hover .rec-book-btn,
+  .rec-book-btn:hover {
+    background: #0d9488; border-color: #0d9488; color: #ffffff;
+    box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25);
+  }
+  body.dark-theme .rec-doc-card:hover .rec-book-btn,
+  body.dark-theme .rec-book-btn:hover {
+    background: #14b8a6; border-color: #14b8a6; color: #042f2e;
+  }
 
   @media (max-width: 1080px) {
     .bento-hero-grid { grid-template-columns: 1fr; gap: 2rem; }
-    .compact-docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {
     .bento-hero { padding: 1.8rem 1.2rem 1.8rem; }
     .bh-bento-2x2 { grid-template-columns: 1fr; }
-    .compact-docs-sec { padding: 1rem 1.2rem 2.5rem; }
-    .compact-docs-grid { grid-template-columns: 1fr; }
+    .rec-docs-sec { padding: 1rem 1.2rem 2.5rem; }
+    .rec-docs-grid { grid-template-columns: 1fr; }
     .bh-search-box { padding-left: .75rem; }
     .bh-search-btn { padding: .62rem .9rem; font-size: .82rem; }
   }
@@ -331,10 +421,9 @@
     </div>
 
     <!-- RIGHT: 2x2 BENTO GRID -->
-    
     <div class="bh-bento-2x2">
 
-      <!-- Card 1: Featured Doctor (Реалдуу отзыв саны менен) -->
+      <!-- Card 1: Featured Doctor -->
       {% with top_doc=specialists.0 %}
       <div class="b-card">
         <div class="b-doc-photo">
@@ -370,7 +459,7 @@
       </div>
       {% endwith %}
 
-      <!-- Card 2: Реалдуу статистика (фейк ~4 мин ордуна) -->
+      <!-- Card 2: Live Queue & Stats -->
       <div class="b-card">
         <div class="b-kpi-num">{{ appointments_count|default:"0" }}</div>
         <div class="b-kpi-sub">{{ appointments_count|ru_plural:"запись,записи,записей" }} через электронную очередь</div>
@@ -384,7 +473,7 @@
         <div class="b-live-pill"><span class="b-live-dot"></span> Онлайн-запись 24/7</div>
       </div>
 
-      <!-- Card 3: Electronic Ticket (Реалдуу QR + колдонуучунун өз талону) -->
+      <!-- Card 3: Electronic Ticket -->
       <div class="b-card">
         <div class="b-card-title">
           {% if user.is_authenticated and next_appointment %}Ваш активный талон{% else %}Электронный талон{% endif %}
@@ -418,7 +507,7 @@
         </a>
       </div>
 
-      <!-- Card 4: Быстрая запись (фейк видео-чалуунун ордуна реалдуу функция) -->
+      <!-- Card 4: Quick Booking -->
       <div class="b-card">
         <div class="b-card-title">Быстрая запись 24/7</div>
         <div class="b-card-sub">Выберите врача и свободное время за пару кликов</div>
@@ -438,37 +527,92 @@
   </div>
 </section>
 
-<!-- ===================== COMPACT RECOMMENDED DOCTORS ===================== -->
+<!-- ===================== RECOMMENDED DOCTORS ===================== -->
 {% if specialists %}
-<section class="compact-docs-sec">
-  <div class="compact-docs-head">
-    <h2>Рекомендуемые врачи</h2>
-    <a href="{% url 'specialists' %}" class="compact-docs-link">Все специалисты →</a>
+<section class="rec-docs-sec">
+  <div class="rec-docs-head">
+    <div>
+      <div class="rec-docs-tag">Команда клиники</div>
+      <h2 class="rec-docs-title">Рекомендуемые врачи</h2>
+    </div>
+    <a href="{% url 'specialists' %}" class="rec-all-link">
+      Все специалисты <i class="bi bi-arrow-right"></i>
+    </a>
   </div>
-  <div class="compact-docs-grid">
-    {% for spec in specialists|slice:":4" %}
-    <div class="cd-card">
-      <div class="cd-top">
-        <div class="cd-ava">
+
+  <div class="rec-docs-grid">
+    {% for spec in specialists|slice:":6" %}
+    <article class="rec-doc-card">
+      <!-- Жогорку статус жана рейтинг тилкеси -->
+      <div class="rec-doc-top">
+        <span class="rec-status-pill">
+          <span class="rec-status-dot"></span> Открыта запись
+        </span>
+
+        {% if spec.avg_rating %}
+        <span class="rec-rating-pill" title="Средняя оценка пациентов">
+          <i class="bi bi-star-fill"></i> {{ spec.avg_rating|floatformat:1 }}
+          <span class="rec-rev-cnt">({{ spec.reviews.count }})</span>
+        </span>
+        {% else %}
+        <span class="rec-rating-pill is-spec">
+          <i class="bi bi-patch-check-fill"></i> Специалист
+        </span>
+        {% endif %}
+      </div>
+
+      <!-- Врачтын сүрөтү, аты жана багыты -->
+      <div class="rec-doc-main">
+        <a href="{% url 'specialist_detail' spec.id %}" class="rec-doc-avatar">
           {% if spec.photo %}
             <img src="{{ spec.photo.url }}" alt="{{ spec.get_full_name }}">
           {% else %}
-            {{ spec.first_name|first|default:"Д" }}{{ spec.last_name|first|default:"Р" }}
+            <span>{{ spec.first_name|first|upper|default:"Д" }}{{ spec.last_name|first|upper|default:"Р" }}</span>
           {% endif %}
-        </div>
-        <div>
-          <div class="cd-name">{{ spec.get_full_name }}</div>
-          <div class="cd-sub">
-            {{ spec.service.name }}
-            {% if spec.avg_rating %}· <i class="bi bi-star-fill"></i> {{ spec.avg_rating|floatformat:1 }}{% endif %}
-          </div>
+        </a>
+
+        <div class="rec-doc-info">
+          <a href="{% url 'specialist_detail' spec.id %}" class="rec-doc-name">
+            {{ spec.get_full_name }}
+          </a>
+          <div class="rec-doc-spec">{{ spec.service.name }}</div>
         </div>
       </div>
-      <div class="cd-foot">
-        <span class="cd-pill">{% if spec.cabinet %}Каб. {{ spec.cabinet }}{% else %}Открыта запись{% endif %}</span>
-        <a href="{% url 'specialist_detail' spec.id %}" class="b-mini-btn">Запись</a>
+
+      <!-- Кабинет, стаж жана иш убактысы -->
+      <div class="rec-doc-meta">
+        {% if spec.cabinet %}
+        <div class="rec-meta-item">
+          <i class="bi bi-door-open"></i>
+          <span>Каб. <strong>{{ spec.cabinet }}</strong></span>
+        </div>
+        {% endif %}
+
+        {% if spec.experience_years %}
+        <div class="rec-meta-item">
+          <i class="bi bi-award"></i>
+          <span>Стаж <strong>{{ spec.experience_years }} л.</strong></span>
+        </div>
+        {% endif %}
+
+        <div class="rec-meta-item">
+          <i class="bi bi-clock"></i>
+          <span>{{ spec.work_start|time:"H:i" }}–{{ spec.work_end|time:"H:i" }}</span>
+        </div>
       </div>
-    </div>
+
+      {% if spec.bio %}
+      <p class="rec-doc-bio">{{ spec.bio|truncatechars:85 }}</p>
+      {% endif %}
+
+      <!-- Аракет баскычы -->
+      <div class="rec-doc-footer">
+        <a href="{% url 'specialist_detail' spec.id %}" class="rec-book-btn">
+          <span>Записаться на приём</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </article>
     {% endfor %}
   </div>
 </section>
