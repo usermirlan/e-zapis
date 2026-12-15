@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}Управление временем — Кабинет врача{% endblock %}
-{% block header_title %}Моё свободное время{% endblock %}
+{% block header_title %}Моё расписание и слоты{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -12,8 +12,11 @@
     .slot-row:hover {
         background-color: rgba(37, 99, 235, 0.05);
     }
+    .slot-row.slot-closed {
+        background-color: rgba(148, 163, 184, 0.08);
+    }
     .btn-delete-slot, .btn-edit-slot {
-        opacity: 0.6;
+        opacity: 0.7;
         transition: all 0.2s ease;
     }
     .btn-delete-slot:hover {
@@ -26,23 +29,23 @@
         color: var(--primary-color) !important;
         transform: scale(1.1);
     }
-    /* Bulk Actions Bar */
     .bulk-actions-bar {
         position: fixed;
         bottom: 100px;
         left: 50%;
         transform: translateX(-50%) translateY(100px);
-        background: rgba(15, 23, 42, 0.9);
+        background: rgba(15, 23, 42, 0.92);
         backdrop-filter: blur(15px);
         border: 1px solid rgba(255, 255, 255, 0.1);
-        padding: 1rem 2rem;
+        padding: 1rem 1.75rem;
         border-radius: 100px;
         z-index: 1060;
         transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         display: flex;
         align-items: center;
-        gap: 1.5rem;
+        gap: 1rem;
+        flex-wrap: wrap;
         opacity: 0;
         visibility: hidden;
     }
@@ -64,8 +67,8 @@
     <div class="col-12">
         <div class="glass-card p-4 d-md-flex align-items-center justify-content-between">
             <div>
-                <h4 class="fw-bold mb-1">Свободные окна</h4>
-                <p class="text-muted small mb-0">Здесь вы можете видеть и удалять время, на которое пациенты могут записаться.</p>
+                <h4 class="fw-bold mb-1">Управление слотами</h4>
+                <p class="text-muted small mb-0">Закрывайте отдельные часы на обед или перерыв в один клик — они сразу отобразятся у пациентов как недоступные.</p>
             </div>
             <div class="d-flex gap-2 mt-3 mt-md-0">
                 <a href="{% url 'doctor_generate_slots' %}" class="btn btn-outline-primary rounded-pill px-4">
@@ -101,23 +104,52 @@
                         </thead>
                         <tbody>
                             {% for slot in slots %}
-                            <tr class="slot-row" data-id="{{ slot.id }}">
+                            <tr class="slot-row {% if not slot.is_available and not slot.has_active_patient %}slot-closed{% endif %}" data-id="{{ slot.id }}">
                                 <td class="ps-4">
+                                    {% if not slot.has_active_patient %}
                                     <input class="form-check-input slot-checkbox" type="checkbox" name="slot_ids" value="{{ slot.id }}">
+                                    {% endif %}
                                 </td>
                                 <td class="fw-medium text-dark">{{ slot.date|date:"d E, Y" }}</td>
-                                <td><span class="badge bg-primary-soft text-primary border px-3 py-2 fs-6">{{ slot.time|time:"H:i" }}</span></td>
                                 <td>
-                                    <span class="badge bg-success bg-opacity-10 text-success border-0 px-2 py-1 small">СВОБОДНО</span>
+                                    <span class="badge {% if slot.is_available %}bg-primary-soft text-primary{% else %}bg-secondary bg-opacity-10 text-secondary text-decoration-line-through{% endif %} border px-3 py-2 fs-6">
+                                        {{ slot.time|time:"H:i" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if slot.is_available %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border-0 px-2 py-1 small">СВОБОДНО</span>
+                                    {% elif slot.has_active_patient %}
+                                        <span class="badge bg-info bg-opacity-10 text-info border-0 px-2 py-1 small">
+                                            ЗАПИСАН: {{ slot.appointment.patient.get_full_name }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning bg-opacity-15 text-warning border-0 px-2 py-1 small">
+                                            <i class="bi bi-cup-hot me-1"></i>ЗАКРЫТО (ПЕРЕРЫВ)
+                                        </span>
+                                    {% endif %}
                                 </td>
                                 <td class="pe-4 text-end">
-                                    <div class="d-flex justify-content-end gap-2">
-                                        <a href="{% url 'doctor_edit_slot' slot.id %}" class="btn btn-link btn-edit-slot p-0 text-muted">
-                                            <i class="bi bi-pencil fs-5"></i>
-                                        </a>
-                                        <a href="javascript:void(0)" onclick="confirmDelete('{% url 'doctor_delete_slot' slot.id %}')" class="btn btn-link btn-delete-slot p-0 text-muted">
-                                            <i class="bi bi-trash3 fs-5"></i>
-                                        </a>
+                                    <div class="d-flex justify-content-end align-items-center gap-2">
+                                        {% if slot.is_available %}
+                                            <button type="button" onclick="toggleSingleSlot('{{ slot.id }}', 'close')" class="btn btn-sm btn-outline-warning rounded-pill px-3" title="Закрыть на обед / перерыв">
+                                                <i class="bi bi-lock me-1"></i> Закрыть
+                                            </button>
+                                            <a href="{% url 'doctor_edit_slot' slot.id %}" class="btn btn-link btn-edit-slot p-1 text-muted" title="Изменить время">
+                                                <i class="bi bi-pencil fs-5"></i>
+                                            </a>
+                                            <a href="javascript:void(0)" onclick="confirmDelete('{% url 'doctor_delete_slot' slot.id %}')" class="btn btn-link btn-delete-slot p-1 text-muted" title="Удалить">
+                                                <i class="bi bi-trash3 fs-5"></i>
+                                            </a>
+                                        {% elif not slot.has_active_patient %}
+                                            <button type="button" onclick="toggleSingleSlot('{{ slot.id }}', 'open')" class="btn btn-sm btn-outline-success rounded-pill px-3" title="Снова открыть для записи">
+                                                <i class="bi bi-unlock me-1"></i> Открыть
+                                            </button>
+                                        {% else %}
+                                            <a href="{% url 'doctor_appointments' %}" class="btn btn-sm btn-light rounded-pill px-3 text-muted">
+                                                К записи →
+                                            </a>
+                                        {% endif %}
                                     </div>
                                 </td>
                             </tr>
@@ -127,8 +159,8 @@
                                     <div class="opacity-50 mb-3">
                                         <i class="bi bi-calendar-x display-4"></i>
                                     </div>
-                                    <h6 class="text-muted fw-bold">Свободных окон не найдено</h6>
-                                    <p class="text-muted small mb-0">Используйте кнопки сверху, чтобы добавить время для приема.</p>
+                                    <h6 class="text-muted fw-bold">Слотов не найдено</h6>
+                                    <p class="text-muted small mb-0">Используйте кнопки сверху, чтобы создать расписание.</p>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -147,11 +179,17 @@
         Выбрано: <span id="selectedCount">0</span>
     </div>
     <div class="vr bg-white opacity-25" style="height: 20px;"></div>
-    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-pill px-3" onclick="submitBulkAction('delete')">
-        <i class="bi bi-trash3 me-1"></i> Удалить
+    <button type="button" class="btn btn-sm btn-warning rounded-pill px-3 fw-semibold" onclick="submitBulkAction('close')">
+        <i class="bi bi-lock me-1"></i> Закрыть (обед)
+    </button>
+    <button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold" onclick="submitBulkAction('open')">
+        <i class="bi bi-unlock me-1"></i> Открыть
     </button>
     <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#moveSlotsModal">
-        <i class="bi bi-calendar-range me-1"></i> Перенести на дату
+        <i class="bi bi-calendar-range me-1"></i> Перенести
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-pill px-3" onclick="submitBulkAction('delete')">
+        <i class="bi bi-trash3 me-1"></i> Удалить
     </button>
 </div>
 
@@ -199,22 +237,50 @@
         }
     }
 
-    selectAll.addEventListener('change', function() {
-        slotCheckboxes.forEach(cb => {
-            cb.checked = selectAll.checked;
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            slotCheckboxes.forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            updateBulkBar();
         });
-        updateBulkBar();
-    });
+    }
 
     slotCheckboxes.forEach(cb => {
         cb.addEventListener('change', function() {
             updateBulkBar();
-            // Update Select All checkbox state
             const allChecked = Array.from(slotCheckboxes).every(c => c.checked);
             selectAll.checked = allChecked;
             selectAll.indeterminate = !allChecked && Array.from(slotCheckboxes).some(c => c.checked);
         });
     });
+
+    function toggleSingleSlot(slotId, action) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{% url 'doctor_bulk_actions' %}";
+
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = 'csrfmiddlewaretoken';
+        csrf.value = '{{ csrf_token }}';
+
+        const actInput = document.createElement('input');
+        actInput.type = 'hidden';
+        actInput.name = 'action';
+        actInput.value = action;
+
+        const idInput = document.createElement('input');
+        idInput.type = 'hidden';
+        idInput.name = 'slot_ids';
+        idInput.value = slotId;
+
+        form.appendChild(csrf);
+        form.appendChild(actInput);
+        form.appendChild(idInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
 
     function submitBulkAction(action) {
         if (action === 'delete') {

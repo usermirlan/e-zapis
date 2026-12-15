@@ -17,8 +17,7 @@
                     <div class="p-3 rounded-4 bg-primary-soft border border-primary-subtle mb-4">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <i class="bi bi-info-circle-fill text-primary"></i>
-                            <span class="fw-bold text-primary small text-uppercase tracking-wider">Ваши
-                                настройки</span>
+                            <span class="fw-bold text-primary small text-uppercase tracking-wider">Ваши настройки</span>
                         </div>
                         <ul class="list-unstyled mb-0 small text-primary">
                             <li class="mb-2"><i class="bi bi-check2 me-2"></i>Рабочее время: <strong>{{ specialist.work_start }} – {{ specialist.work_end }}</strong></li>
@@ -47,7 +46,7 @@
                             </div>
                         </div>
 
-                        <div class="mb-5">
+                        <div class="mb-4">
                             <label for="{{ form.days.id_for_label }}"
                                 class="form-label small text-uppercase tracking-wider fw-bold text-muted mb-2">
                                 {{ form.days.label }}
@@ -58,6 +57,31 @@
                             {% if form.days.help_text %}
                             <div class="form-text mt-2 small opacity-75">{{ form.days.help_text }}</div>
                             {% endif %}
+                        </div>
+
+                        <!-- Обеденный перерыв -->
+                        <div class="p-3 rounded-4 bg-light border mb-5">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="hasLunchSwitch" name="has_lunch" checked>
+                                <label class="form-check-label fw-bold text-dark" for="hasLunchSwitch">
+                                    <i class="bi bi-cup-hot me-1 text-warning"></i> Учитывать обеденный перерыв
+                                </label>
+                            </div>
+                            <div class="row g-3" id="lunchTimeInputs">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted fw-semibold mb-1">Начало обеда</label>
+                                    <input type="time" name="lunch_start" class="form-control rounded-3" value="12:00">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted fw-semibold mb-1">Конец обеда</label>
+                                    <input type="time" name="lunch_end" class="form-control rounded-3" value="13:00">
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-text small text-muted mb-0">
+                                        Слоты в указанный промежуток создаваться не будут.
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="d-flex gap-3 pt-4 border-top">
@@ -77,8 +101,7 @@
         <div class="col-lg-5">
             <div class="glass-card h-100">
                 <div class="card-body p-4">
-                    <h6 class="fw-bold mb-4 text-dark"><i class="bi bi-question-circle me-2 text-primary"></i>Как это
-                        работает?</h6>
+                    <h6 class="fw-bold mb-4 text-dark"><i class="bi bi-question-circle me-2 text-primary"></i>Как это работает?</h6>
 
                     <div class="space-y-4 mb-5">
                         <div class="d-flex gap-3 mb-4">
@@ -86,8 +109,15 @@
                                 <i class="bi bi-search"></i>
                             </div>
                             <p class="small text-muted mb-0">
-                                Система проверяет каждый день. Если на какое-то время слот уже существует, он будет
-                                пропущен.
+                                Система проверяет каждый день. Если на какое-то время слот уже существует, он будет пропущен.
+                            </p>
+                        </div>
+                        <div class="d-flex gap-3 mb-4">
+                            <div class="stat-icon-sm rounded-circle bg-light text-warning">
+                                <i class="bi bi-cup-hot"></i>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Часы обеденного перерыва автоматически исключаются из расписания.
                             </p>
                         </div>
                         <div class="d-flex gap-3 mb-4">
@@ -121,4 +151,15 @@
         </div>
     </div>
 </div>
+
+<script>
+    const lunchSwitch = document.getElementById('hasLunchSwitch');
+    const lunchInputs = document.getElementById('lunchTimeInputs');
+    if (lunchSwitch && lunchInputs) {
+        lunchSwitch.addEventListener('change', function() {
+            lunchInputs.style.opacity = this.checked ? '1' : '0.45';
+            lunchInputs.querySelectorAll('input').forEach(inp => inp.disabled = !this.checked);
+        });
+    }
+</script>
 {% endblock %}

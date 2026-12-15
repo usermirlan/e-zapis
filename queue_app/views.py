@@ -135,6 +135,7 @@ def specialists_view(request, service_id=None):
         'order_by': order_by,
     })
 
+
 def specialist_detail_view(request, specialist_id):
     if request.user.is_authenticated and request.user.is_doctor:
         return redirect('doctor_dashboard')
@@ -394,8 +395,6 @@ def staff_panel_view(request):
     return redirect('admin_dashboard')
 
 
-
-
 @login_required
 @user_passes_test(is_staff_user, login_url='home')
 def staff_add_doctor_view(request):
@@ -414,7 +413,6 @@ def staff_add_doctor_view(request):
     return render(request, 'admin_panel/specialist_add.html', {'form': form})
 
 
-
 @login_required
 @user_passes_test(is_staff_user, login_url='home')
 @require_POST
@@ -427,7 +425,6 @@ def update_appointment_status_view(request, appointment_id):
     if new_status not in valid_statuses:
         messages.error(request, 'Неверный статус.')
         return redirect('admin_dashboard')
-
 
     old_status = appointment.status
     if new_status == 'cancelled':
@@ -447,7 +444,6 @@ def update_appointment_status_view(request, appointment_id):
         f'Статус записи #{appointment.queue_number} изменён на «{status_labels.get(new_status, new_status)}».'
     )
     return _safe_redirect(request, request.POST.get('next'), 'admin_dashboard')
-
 
 
 # ─── Email-уведомления ────────────────────────────────────────────────────────
@@ -629,7 +625,6 @@ def doctor_dashboard_view(request):
     status_stats = list(all_appointments.values('status').annotate(count=Count('status')))
     
     # Подготовка данных для Chart.js
-    # Формат: {'pending': 5, 'confirmed': 10, ...}
     status_data = {item['status']: item['count'] for item in status_stats}
     
     # Динамика посещений (последние 7 дней)
@@ -703,10 +698,8 @@ def doctor_update_status_view(request, appointment_id):
     if new_status in dict(Appointment.STATUS_CHOICES):
         old_status = appointment.get_status_display()
         if new_status == 'cancelled':
-            # Отмена + освобождение слота атомарно
             cancel_appointment(appointment, by_user=request.user)
         elif new_status == 'no_show':
-            # Неявка: счётчик в чёрном списке, автоблокировка после 3 неявок
             penalty = register_no_show(appointment, by_user=request.user,
                                        ip=request.META.get('REMOTE_ADDR'))
             if penalty and penalty.is_blocked:
@@ -753,7 +746,6 @@ def doctor_update_status_view(request, appointment_id):
                     }
                 )
         except ImportError:
-            # Skip real-time update if channels is not available
             pass
     else:
         messages.error(request, 'Неверный статус.')
@@ -767,12 +759,10 @@ def doctor_add_medical_record_view(request, appointment_id):
     specialist = request.user.specialist_profile
     appointment = get_object_or_404(Appointment, pk=appointment_id, specialist=specialist)
 
-    # Запись можно создать только если прием завершен или переводится в завершенные
     if appointment.status == 'cancelled':
         messages.error(request, "Нельзя добавить мед. запись к отмененному приему.")
         return redirect('doctor_appointments')
 
-    # Проверяем, существует ли уже запись
     if hasattr(appointment, 'medical_record'):
         messages.info(request, "У этой записи уже есть медицинский протокол.")
         return redirect('doctor_appointments')
@@ -784,7 +774,6 @@ def doctor_add_medical_record_view(request, appointment_id):
             record.appointment = appointment
             record.save()
             
-            # Автоматически помечаем прием как завершенный
             if appointment.status != 'completed':
                 appointment.status = 'completed'
                 appointment.save()
@@ -807,7 +796,6 @@ def doctor_patients_view(request):
     specialist = request.user.specialist_profile
     search_query = request.GET.get('q', '').strip()
 
-    # Все уникальные пациенты этого врача
     patient_ids = Appointment.objects.filter(
         specialist=specialist
     ).values_list('patient_id', flat=True).distinct()
@@ -822,7 +810,6 @@ def doctor_patients_view(request):
             Q(phone__icontains=search_query)
         )
 
-    # Для каждого пациента — кол-во визитов и последний визит
     patient_data = []
     for patient in patients:
         appts = Appointment.objects.filter(
@@ -879,14 +866,12 @@ def doctor_profile_view(request):
     user = request.user
 
     if request.method == 'POST':
-        # Данные пользователя
         user.first_name = request.POST.get('first_name', user.first_name)
         user.last_name = request.POST.get('last_name', user.last_name)
         user.email = request.POST.get('email', user.email)
         user.phone = request.POST.get('phone', user.phone)
         user.save()
 
-        # Данные специалиста
         specialist.first_name = user.first_name
         specialist.last_name = user.last_name
         specialist.middle_name = request.POST.get('middle_name', specialist.middle_name)
@@ -920,7 +905,7 @@ def doctor_profile_view(request):
 
 @doctor_required
 def doctor_generate_slots_view(request):
-    """Страница автоматической генерации слотов врачом."""
+    """Страница автоматической генерации слотов врачом с учётом обеденного перерыва."""
     specialist = request.user.specialist_profile
     
     if request.method == 'POST':
@@ -931,11 +916,22 @@ def doctor_generate_slots_view(request):
             duration = specialist.service.duration_minutes
             work_start = specialist.work_start
             work_end = specialist.work_end
+
+            # Обед убактысын окуйбуз
+            has_lunch = request.POST.get('has_lunch') == 'on'
+            lunch_start_str = request.POST.get('lunch_start', '').strip()
+            lunch_end_str = request.POST.get('lunch_end', '').strip()
+            lunch_start = None
+            lunch_end = None
+            if has_lunch and lunch_start_str and lunch_end_str:
+                try:
+                    lunch_start = datetime.strptime(lunch_start_str, '%H:%M').time()
+                    lunch_end = datetime.strptime(lunch_end_str, '%H:%M').time()
+                except ValueError:
+                    pass
             
             today = timezone.now().date()
             created_count = 0
-            
-            from datetime import datetime, timedelta
             
             for day_offset in range(days):
                 current_date = today + timedelta(days=day_offset)
@@ -949,6 +945,11 @@ def doctor_generate_slots_view(request):
                 
                 while current_time_dt < end_time_dt:
                     slot_time = current_time_dt.time()
+
+                    # Обед убактысына туура келсе, слот түзбөй өткөрөбүз
+                    if lunch_start and lunch_end and (lunch_start <= slot_time < lunch_end):
+                        current_time_dt += timedelta(minutes=duration)
+                        continue
                     
                     _, created = TimeSlot.objects.get_or_create(
                         specialist=specialist,
@@ -962,7 +963,7 @@ def doctor_generate_slots_view(request):
                     current_time_dt += timedelta(minutes=duration)
             
             messages.success(request, f'Успешно создано {created_count} новых временных слотов на ближайшие {days} дн.')
-            return redirect('doctor_appointments')
+            return redirect('doctor_manage_slots')
     else:
         form = SlotGenerationForm()
         
@@ -970,21 +971,26 @@ def doctor_generate_slots_view(request):
         'form': form,
     })
 
+
 @doctor_required
 def doctor_manage_slots_view(request):
-    """Страница управления всеми доступными слотами врача (просмотр и удаление)."""
+    """Страница управления слотами врача (просмотр, закрытие на обед, перенос и удаление)."""
     specialist = request.user.specialist_profile
-    # Показываем только свободные слоты на сегодня и будущее
     today = timezone.now().date()
     slots = TimeSlot.objects.filter(
         specialist=specialist,
-        date__gte=today,
-        is_available=True
-    ).order_by('date', 'time')
+        date__gte=today
+    ).select_related('appointment', 'appointment__patient').order_by('date', 'time')
+
+    for s in slots:
+        appt = getattr(s, 'appointment', None)
+        s.has_active_patient = bool(appt and appt.status in ACTIVE_STATUSES)
     
     return render(request, 'doctor/doctor_manage_slots.html', {
         'slots': slots,
+        'today': today,
     })
+
 
 @doctor_required
 @require_POST
@@ -993,15 +999,14 @@ def doctor_delete_slot_view(request, slot_id):
     specialist = request.user.specialist_profile
     slot = get_object_or_404(TimeSlot, pk=slot_id, specialist=specialist, is_available=True)
     
-    # Можно удалять только те слоты, на которые никто не записан
-    # (Хотя is_available=True уже это гарантирует в нашей логике)
     slot.delete()
     messages.success(request, 'Временной слот успешно удален.')
     return redirect('doctor_manage_slots')
 
+
 @doctor_required
 def doctor_bulk_actions_view(request):
-    """Групповые действия над слотами (удаление, изменение даты)."""
+    """Групповые и одиночные действия над слотами (закрытие, открытие, удаление, перенос)."""
     if request.method == 'POST':
         action = request.POST.get('action')
         slot_ids = request.POST.getlist('slot_ids')
@@ -1011,11 +1016,32 @@ def doctor_bulk_actions_view(request):
             messages.warning(request, 'Ни один слот не выбран.')
             return redirect('doctor_manage_slots')
             
-        slots = TimeSlot.objects.filter(pk__in=slot_ids, specialist=specialist, is_available=True)
-        count = slots.count()
+        slots = TimeSlot.objects.filter(pk__in=slot_ids, specialist=specialist)
+
+        if action == 'close':
+            closed_count = 0
+            for s in slots.filter(is_available=True):
+                appt = getattr(s, 'appointment', None)
+                if not (appt and appt.status in ACTIVE_STATUSES):
+                    s.is_available = False
+                    s.save(update_fields=['is_available'])
+                    closed_count += 1
+            messages.success(request, f'Закрыто слотов (обед / перерыв): {closed_count}.')
+
+        elif action == 'open':
+            opened_count = 0
+            for s in slots.filter(is_available=False):
+                appt = getattr(s, 'appointment', None)
+                if not (appt and appt.status in ACTIVE_STATUSES):
+                    s.is_available = True
+                    s.save(update_fields=['is_available'])
+                    opened_count += 1
+            messages.success(request, f'Открыто для записи слотов: {opened_count}.')
         
-        if action == 'delete':
-            slots.delete()
+        elif action == 'delete':
+            free_slots = slots.filter(is_available=True)
+            count = free_slots.count()
+            free_slots.delete()
             messages.success(request, f'Успешно удалено {count} слотов.')
             
         elif action == 'change_date':
@@ -1026,8 +1052,7 @@ def doctor_bulk_actions_view(request):
             
             updated_count = 0
             skipped_count = 0
-            for slot in slots:
-                # Проверяем на конфликт перед перемещением
+            for slot in slots.filter(is_available=True):
                 if TimeSlot.objects.filter(specialist=specialist, date=new_date, time=slot.time).exclude(pk=slot.id).exists():
                     skipped_count += 1
                 else:
@@ -1041,6 +1066,7 @@ def doctor_bulk_actions_view(request):
             messages.success(request, msg)
             
     return redirect('doctor_manage_slots')
+
 
 @doctor_required
 def doctor_edit_slot_view(request, slot_id):
@@ -1068,6 +1094,7 @@ def doctor_edit_slot_view(request, slot_id):
         
     return render(request, 'doctor/doctor_edit_slot.html', {'form': form, 'slot': slot})
 
+
 @doctor_required
 def doctor_add_manual_slot_view(request):
     """Страница для ручного добавления единичного свободного слота врачом."""
@@ -1093,7 +1120,6 @@ def doctor_add_manual_slot_view(request):
                 
             return redirect('doctor_dashboard')
     else:
-        # Default to today
         import datetime
         form = ManualSlotForm(initial={'date': datetime.date.today(), 'time': '12:00'})
         
@@ -1282,6 +1308,7 @@ def admin_appointments_view(request):
         'status_choices': Appointment.STATUS_CHOICES,
     })
 
+
 @admin_required
 @require_POST
 def admin_delete_appointment_view(request, appointment_id):
@@ -1321,6 +1348,7 @@ def admin_toggle_specialist_view(request, specialist_id):
     messages.success(request, f'Врач {specialist.get_full_name()} {state}.')
     return redirect('admin_specialists')
 
+
 @admin_required
 def admin_edit_specialist_view(request, specialist_id):
     """Редактирование профиля врача."""
@@ -1340,6 +1368,7 @@ def admin_edit_specialist_view(request, specialist_id):
         form = SpecialistForm(instance=specialist)
     
     return render(request, 'admin_panel/specialist_edit.html', {'form': form, 'specialist': specialist})
+
 
 @admin_required
 @require_POST
@@ -1362,6 +1391,7 @@ def admin_services_view(request):
     services = Service.objects.prefetch_related('specialists', 'appointments').order_by('name')
     return render(request, 'admin_panel/services.html', {'services': services})
 
+
 @admin_required
 def admin_add_service_view(request):
     """Добавление новой услуги."""
@@ -1375,6 +1405,7 @@ def admin_add_service_view(request):
         form = ServiceForm(initial={'icon': 'bi-asterisk', 'duration_minutes': 30})
     
     return render(request, 'admin_panel/service_add.html', {'form': form, 'edit_mode': False})
+
 
 @admin_required
 def admin_edit_service_view(request, service_id):
@@ -1390,6 +1421,7 @@ def admin_edit_service_view(request, service_id):
         form = ServiceForm(instance=service)
     
     return render(request, 'admin_panel/service_add.html', {'form': form, 'edit_mode': True})
+
 
 @admin_required
 @require_POST
@@ -1518,7 +1550,6 @@ def admin_specialist_absence_view(request, specialist_id):
         reason = request.POST.get('reason', '')
         
         if start_date and end_date:
-            # Создаем запись об отсутствии
             absence = SpecialistAbsence.objects.create(
                 specialist=specialist,
                 start_date=start_date,
@@ -1527,7 +1558,6 @@ def admin_specialist_absence_view(request, specialist_id):
             )
             
             # БЛОКИРОВКА СЛОТОВ И ОТМЕНА ЗАПИСЕЙ
-            # Находим затронутые слоты
             slots = TimeSlot.objects.filter(
                 specialist=specialist,
                 date__range=[start_date, end_date]
@@ -1536,7 +1566,6 @@ def admin_specialist_absence_view(request, specialist_id):
             affected_appointments = 0
             for slot in slots:
                 if not slot.is_available:
-                   # Если есть запись на этот слот - отменяем её
                    if hasattr(slot, 'appointment'):
                        app = slot.appointment
                        app.status = 'cancelled'
@@ -1568,15 +1597,12 @@ def admin_delete_absence_view(request, absence_id):
     absence = get_object_or_404(SpecialistAbsence, pk=absence_id)
     specialist = absence.specialist
     
-    # Восстанавливаем слоты (только те, на которых нет отмененных записей, 
-    # чтобы не запутаться, либо просто все делаем доступными)
     slots = TimeSlot.objects.filter(
         specialist=specialist,
         date__range=[absence.start_date, absence.end_date]
     )
     
     for slot in slots:
-        # Если на слоте есть запись (даже отмененная), не делаем его доступным автоматически
         if not hasattr(slot, 'appointment'):
             slot.is_available = True
             slot.save()
