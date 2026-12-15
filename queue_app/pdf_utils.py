@@ -1,5 +1,6 @@
 import io
 import os
+import logging
 import reportlab
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -11,67 +12,42 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics.barcode import qr, code128
 from reportlab.graphics.shapes import Drawing
 from reportlab.graphics import renderPDF
+logger = logging.getLogger(__name__)
 
 
 def _register_fonts():
-    """Кириллицаны колдогон шрифттерди каттоо (Render / Docker / Windows)."""
+    """Кириллицаны колдогон шрифттерди каттоо."""
     if 'DejaVu' in pdfmetrics.getRegisteredFontNames() and 'DejaVu-Bold' in pdfmetrics.getRegisteredFontNames():
         return 'DejaVu', 'DejaVu-Bold'
 
-    # 1. Долбоордун ичинен же системадан издөө
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    candidates_reg = [
+    reg_candidates = [
         os.path.join(base_dir, 'static', 'fonts', 'DejaVuSans.ttf'),
         '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-        '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
-        'C:/Windows/Fonts/arial.ttf',
         '/tmp/DejaVuSans.ttf',
     ]
-    candidates_bold = [
+    bold_candidates = [
         os.path.join(base_dir, 'static', 'fonts', 'DejaVuSans-Bold.ttf'),
         '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
-        'C:/Windows/Fonts/arialbd.ttf',
         '/tmp/DejaVuSans-Bold.ttf',
     ]
 
-    reg_path = next((p for p in candidates_reg if os.path.exists(p)), None)
-    bold_path = next((p for p in candidates_bold if os.path.exists(p)), None)
+    reg_path = next((p for p in reg_candidates if os.path.exists(p)), None)
+    bold_path = next((p for p in bold_candidates if os.path.exists(p)), None)
 
-    # 2. Эгер бири же экөө тең жок болсо, /tmp папкасына жүктөп алабыз
-    if not reg_path or not bold_path:
-        try:
-            import urllib.request
-            urls = {
-                '/tmp/DejaVuSans.ttf': 'https://github.com/dejavu-fonts/dejavu-fonts/raw/master/ttf/DejaVuSans.ttf',
-                '/tmp/DejaVuSans-Bold.ttf': 'https://github.com/dejavu-fonts/dejavu-fonts/raw/master/ttf/DejaVuSans-Bold.ttf',
-            }
-            for dst, url in urls.items():
-                if not os.path.exists(dst) or os.path.getsize(dst) < 50000:
-                    urllib.request.urlretrieve(url, dst)
-            if os.path.exists('/tmp/DejaVuSans.ttf'):
-                reg_path = '/tmp/DejaVuSans.ttf'
-            if os.path.exists('/tmp/DejaVuSans-Bold.ttf'):
-                bold_path = '/tmp/DejaVuSans-Bold.ttf'
-        except Exception:
-            pass
-
-    # 3. Каттоо (bold жок болсо да, кулабай reg шрифтин колдонобуз)
     if reg_path:
         try:
             pdfmetrics.registerFont(TTFont('DejaVu', reg_path))
             if bold_path:
                 pdfmetrics.registerFont(TTFont('DejaVu-Bold', bold_path))
+                logger.warning("PDF fonts registered: reg=%s, bold=%s", reg_path, bold_path)
                 return 'DejaVu', 'DejaVu-Bold'
+            logger.warning("PDF fonts registered: reg=%s, bold-fallback_to_reg", reg_path)
             return 'DejaVu', 'DejaVu'
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("PDF font register failed: %s", exc)
 
-    vera = os.path.join(os.path.dirname(reportlab.__file__), 'fonts', 'Vera.ttf')
-    if os.path.exists(vera):
-        pdfmetrics.registerFont(TTFont('VeraFont', vera))
-        return 'VeraFont', 'VeraFont'
-
+    logger.warning("PDF fonts fallback to Helvetica")
     return 'Helvetica', 'Helvetica-Bold'
 
 def _draw_qr_code(c, data_str, x, y, size_mm=28):
