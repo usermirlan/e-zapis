@@ -45,7 +45,6 @@ def _safe_redirect(request, url, default):
 
 
 # ─── Главная ──────────────────────────────────────────────────────────────────
-
 def home_view(request):
     if request.user.is_authenticated and request.user.is_doctor:
         return redirect('doctor_dashboard')
@@ -57,6 +56,18 @@ def home_view(request):
     # Средняя оценка показывается только если есть реальные отзывы
     rating = Review.objects.aggregate(avg=Avg('rating'), n=Count('id'))
 
+    # Кирген бейтаптын эң жакынкы активдүү талону
+    next_appointment = None
+    if request.user.is_authenticated:
+        today = timezone.now().date()
+        next_appointment = Appointment.objects.filter(
+            patient=request.user,
+            status__in=ACTIVE_STATUSES,
+            time_slot__date__gte=today,
+        ).select_related('specialist', 'time_slot').order_by(
+            'time_slot__date', 'time_slot__time'
+        ).first()
+
     return render(request, 'queue_app/home.html', {
         'services': services,
         'specialists': Specialist.objects.filter(is_active=True).select_related('service').annotate(avg_rating=Avg('reviews__rating'))[:6],
@@ -65,8 +76,8 @@ def home_view(request):
         'services_count': services.count(),
         'avg_rating': rating['avg'],
         'reviews_count': rating['n'],
+        'next_appointment': next_appointment,
     })
-
 
 
 # ─── Услуги ───────────────────────────────────────────────────────────────────

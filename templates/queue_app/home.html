@@ -400,12 +400,12 @@
           </div>
           <div>
             {% if user.is_authenticated and next_appointment %}
-              <div class="b-ticket-num">Талон № {{ next_appointment.id }}</div>
+              <div class="b-ticket-num">Талон № {{ next_appointment.queue_number }}</div>
               <div class="b-ticket-meta">
-                {% if next_appointment.specialist.cabinet %}Каб. {{ next_appointment.specialist.cabinet }} · {% endif %}{{ next_appointment.date|date:"d.m" }}<br>
+                {% if next_appointment.specialist.cabinet %}Каб. {{ next_appointment.specialist.cabinet }} · {% endif %}{{ next_appointment.time_slot.date|date:"d.m" }} {{ next_appointment.time_slot.time|time:"H:i" }}<br>
                 {{ next_appointment.specialist.get_full_name|truncatechars:22 }}
               </div>
-              <span class="b-ticket-status">Подтверждён</span>
+              <span class="b-ticket-status">{{ next_appointment.get_status_display }}</span>
             {% else %}
               <div class="b-ticket-num">Пример талона</div>
               <div class="b-ticket-meta">QR-код и номер<br>сразу после записи</div>
