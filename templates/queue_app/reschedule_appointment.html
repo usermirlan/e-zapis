@@ -1,0 +1,146 @@
+{% extends 'base_premium.html' %}
+{% load ru_plural %}
+
+{% block title %}Перенос записи №{{ appointment.queue_number }} — МедЗапись{% endblock %}
+
+{% block extra_css %}
+<style>
+  .resched-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 6.5rem 1rem 3rem;
+  }
+
+  .current-ticket-banner {
+    background: var(--dark2);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .day-pick-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .slot-radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 0.7rem;
+  }
+
+  .slot-radio-item input[type="radio"] {
+    display: none;
+  }
+
+  .slot-radio-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 0.5rem;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--dark3);
+    color: var(--text-main);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .slot-radio-label:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+
+  .slot-radio-item input[type="radio"]:checked + .slot-radio-label {
+    background: var(--gold);
+    color: #ffffff;
+    border-color: var(--gold);
+    box-shadow: 0 6px 16px var(--gold-glow);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="resched-wrap">
+  <div class="mb-3">
+    <a href="{% url 'my_appointments' %}" class="text-decoration-none fw-semibold small" style="color: var(--gold);">
+      <i class="bi bi-arrow-left me-1"></i> Назад к моим записям
+    </a>
+  </div>
+
+  <h1 class="h3 fw-extrabold text-main mb-1" style="font-family: var(--f2);">Перенос времени приёма</h1>
+  <p class="text-muted small mb-4">Выберите новое удобное время — номер вашего талона сохранится.</p>
+
+  <!-- Учурдагы жазылуу -->
+  <div class="current-ticket-banner">
+    <div>
+      <div class="small text-uppercase fw-bold text-muted mb-1">Текущая запись · Талон #{{ appointment.queue_number }}</div>
+      <div class="fw-bold text-main fs-5">{{ specialist.get_full_name }}</div>
+      <div class="text-muted small">{{ appointment.service.name }}{% if specialist.cabinet %} · Каб. {{ specialist.cabinet }}{% endif %}</div>
+    </div>
+    <div class="px-3 py-2 rounded-3" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3);">
+      <div class="small text-muted">Сейчас назначено на:</div>
+      <div class="fw-bold text-main">
+        <i class="bi bi-calendar3 me-1"></i>{{ appointment.time_slot.date|date:"d E Y" }},
+        <i class="bi bi-clock ms-1 me-1"></i>{{ appointment.time_slot.time|time:"H:i" }}
+      </div>
+    </div>
+  </div>
+
+  {% if slots_by_date %}
+  <form method="post">
+    {% csrf_token %}
+
+    {% for date, slots in slots_by_date.items %}
+    <div class="day-pick-card">
+      <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border) !important;">
+        <div class="fw-bold text-main">
+          {{ date|date:"l, d E Y" }}
+          {% if date == today %}<span class="badge bg-info-subtle text-info ms-2">Сегодня</span>{% endif %}
+        </div>
+        <span class="small text-muted">{{ slots|length }} {{ slots|length|ru_plural:"свободный слот,свободных слота,свободных слотов" }}</span>
+      </div>
+
+      <div class="slot-radio-grid">
+        {% for slot in slots %}
+        <div class="slot-radio-item">
+          <input type="radio" name="new_slot_id" id="slot-{{ slot.id }}" value="{{ slot.id }}" required>
+          <label for="slot-{{ slot.id }}" class="slot-radio-label">
+            {{ slot.time|time:"H:i" }}
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-flex flex-wrap gap-3 mt-4">
+      <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill fw-bold" style="background: var(--gold); border: none;">
+        <i class="bi bi-arrow-repeat me-1"></i> Подтвердить перенос
+      </button>
+      <a href="{% url 'my_appointments' %}" class="btn btn-outline-secondary px-4 py-2 rounded-pill fw-semibold">
+        Отмена
+      </a>
+    </div>
+  </form>
+  {% else %}
+  <div class="day-pick-card text-center py-5">
+    <i class="bi bi-calendar-x display-5 text-muted mb-3 d-block"></i>
+    <h5 class="fw-bold text-main">Другого свободного времени пока нет</h5>
+    <p class="text-muted small mb-3">У этого врача на ближайшие дни все остальные окна заняты.</p>
+    <a href="{% url 'my_appointments' %}" class="btn btn-outline-primary rounded-pill px-4">Вернуться назад</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

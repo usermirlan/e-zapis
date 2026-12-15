@@ -148,4 +148,5 @@ urlpatterns = [
     path('dashboard/attachments/upload/', views.admin_upload_attachment_view, name='admin_upload_attachment'),
     path('dashboard/attachments/<int:attachment_id>/delete/', views.admin_delete_attachment_view, name='admin_delete_attachment'),
     path('dashboard/attachments/<int:attachment_id>/file/', views.admin_attachment_file_view, name='admin_attachment_file'),
+    path('appointment/<int:appointment_id>/reschedule/', views.reschedule_appointment_view, name='reschedule_appointment'),
 ]
