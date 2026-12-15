@@ -1,122 +1,209 @@
 {% extends 'base_premium.html' %}
 {% load static %}
 
-{% block title %}Запись подтверждена №{{ appointment.queue_number }} — МедЗапись{% endblock %}
+{% block title %}Электронный талон №{{ appointment.queue_number }} — МедЗапись{% endblock %}
 
 {% block extra_css %}
 <style>
-  /* Center main-content container */
   .main-content {
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: center !important;
     width: 100% !important;
   }
 
-  .success-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  .ticket-page-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
     padding: 6.5rem 1rem 4rem;
-    min-height: calc(100vh - 80px);
-    width: 100%;
-    margin: 0 auto;
     box-sizing: border-box;
   }
 
-  .success-glass-card {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-radius: 24px;
-    padding: 2.5rem;
-    width: 100%;
-    max-width: 580px;
-    margin: 0 auto;
-    box-shadow:
-      0 0 0 1px rgba(14,165,233,0.08),
-      0 20px 60px rgba(0,0,0,0.35),
-      inset 0 1px 0 rgba(255,255,255,0.1);
-    text-align: center;
-    box-sizing: border-box;
+  /* Жогорку башкаруу баскычтары (справкадагыдай) */
+  .ticket-top-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .65rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
   }
 
-  body:not(.dark-theme) .success-glass-card {
-    background: rgba(255,255,255,0.85);
-    border-color: rgba(14,165,233,0.15);
-    box-shadow:
-      0 0 0 1px rgba(14,165,233,0.08),
-      0 20px 60px rgba(0,0,0,0.08),
-      inset 0 1px 0 rgba(255,255,255,0.9);
-  }
-
-  .success-pulse-icon {
-    width: 80px; height: 80px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(14,165,233,0.2));
-    border: 2px solid rgba(16,185,129,0.4);
+  .btn-doc-print {
+    background: #15803d;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .6rem 1.2rem;
+    font-family: var(--f2);
+    font-weight: 700;
+    font-size: .88rem;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    font-size: 2.2rem;
-    color: #10b981;
-    margin-bottom: 1.25rem;
-    box-shadow: 0 0 30px rgba(16,185,129,0.3);
-    position: relative;
+    gap: .45rem;
+    cursor: pointer;
+    transition: background .2s ease;
+    text-decoration: none;
   }
-  .success-pulse-icon::before {
-    content: ''; position: absolute;
-    inset: -6px;
-    border-radius: 28px;
-    border: 2px solid rgba(16,185,129,0.5);
-    animation: pingPulse 1.2s ease-in-out infinite;
-  }
-  @keyframes pingPulse {
-    0% { transform: scale(0.95); opacity: 0.8; }
-    50% { transform: scale(1.08); opacity: 0.3; }
-    100% { transform: scale(0.95); opacity: 0.8; }
-  }
-
-  .queue-ticket-neon {
-    background: linear-gradient(135deg, #0ea5e9, #6366f1);
-    border-radius: 20px;
-    padding: 1.75rem 2rem;
+  .btn-doc-print:hover {
+    background: #166534;
     color: #fff;
-    max-width: 320px;
-    margin: 1.5rem auto 2rem;
-    box-shadow: 0 15px 35px rgba(14,165,233,0.35);
-    position: relative;
+  }
+
+  .btn-doc-secondary {
+    background: var(--card-bg, #fff);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .6rem 1.1rem;
+    font-family: var(--f2);
+    font-weight: 600;
+    font-size: .88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    text-decoration: none;
+    transition: all .2s ease;
+  }
+  .btn-doc-secondary:hover {
+    border-color: #15803d;
+    color: #15803d;
+  }
+
+  /* Негизги документ карточкасы */
+  .official-ticket-card {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 20px;
     overflow: hidden;
-  }
-  .queue-ticket-neon::after {
-    content: '';
-    position: absolute;
-    bottom: -20px; right: -20px;
-    width: 100px; height: 100px;
-    background: rgba(255,255,255,0.12);
-    border-radius: 50%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+    border: 1px solid #e2e8f0;
   }
 
-  .ticket-lbl { font-size: .78rem; opacity: .85; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
-  .ticket-num { font-size: 3.5rem; font-weight: 900; line-height: 1; margin: .4rem 0; font-family: var(--f2); }
-  .ticket-dt { font-size: .95rem; opacity: .9; font-weight: 600; }
-
-  .live-status-card {
-    border: 1px solid rgba(14,165,233,0.3);
-    border-radius: 18px;
-    background: rgba(14,165,233,0.06);
-    padding: 1.25rem;
-    margin-bottom: 1.75rem;
-    position: relative;
-    transition: all .5s ease;
+  /* Кочкул жашыл башкы бөлүк (справкадагыдай) */
+  .official-ticket-header {
+    background: linear-gradient(135deg, #065f46, #047857);
+    color: #ffffff;
+    padding: 1.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+  }
+
+  .brand-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--f2);
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0;
+    color: #fff;
+  }
+
+  .brand-subtitle {
+    font-size: .82rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: .2rem;
+  }
+
+  .doc-type-badge {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 12px;
+    padding: .6rem 1.15rem;
+    text-align: center;
+  }
+
+  .doc-type-title {
+    font-family: var(--f2);
+    font-size: .88rem;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .doc-type-num {
+    font-size: .8rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  /* Талондун ички бөлүгү */
+  .official-ticket-body {
+    padding: 1.75rem 2rem;
+  }
+
+  /* Талон номери жана QR-код блогу */
+  .ticket-hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ticket-number-lbl {
+    font-size: .75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: #047857;
+  }
+
+  .ticket-number-big {
+    font-family: var(--f2);
+    font-size: 3rem;
+    font-weight: 900;
+    color: #064e3b;
+    line-height: 1.05;
+    margin: .2rem 0 .45rem;
+  }
+
+  .ticket-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .82rem;
+    font-weight: 700;
+    padding: .35rem .85rem;
+    border-radius: 50px;
+  }
+
   .live-dot-pulse {
-    width: 10px; height: 10px;
+    width: 8px;
+    height: 8px;
     background: #10b981;
     border-radius: 50%;
     display: inline-block;
@@ -124,252 +211,207 @@
   }
   @keyframes blinkDot {
     0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; }
+    50% { opacity: 0.25; }
   }
 
-  .status-badge-neon {
-    font-size: 1.1rem;
-    font-weight: 800;
-    padding: .6rem 2rem;
-    border-radius: 50px;
-    display: inline-block;
-    transition: all .5s ease;
-  }
-
-  .detail-neon-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: .85rem 1.15rem;
-    background: rgba(255,255,255,0.04);
+  .ticket-qr-frame {
+    background: #ffffff;
+    border: 1px solid #d1fae5;
     border-radius: 14px;
-    margin-bottom: .65rem;
-    border: 1px solid var(--border);
+    padding: 8px;
+    text-align: center;
+    flex-shrink: 0;
   }
-  body:not(.dark-theme) .detail-neon-item {
-    background: rgba(255,255,255,0.7);
+
+  .ticket-qr-frame img {
+    width: 108px;
+    height: 108px;
+    display: block;
   }
-  .detail-neon-item .lbl {
-    font-size: .825rem;
-    color: var(--text-muted);
+
+  .ticket-qr-caption {
+    font-size: .65rem;
+    color: #64748b;
     font-weight: 600;
+    margin-top: 4px;
   }
-  .detail-neon-item .val {
-    font-size: .95rem;
-    color: var(--text-main);
+
+  /* 2x2 маалымат торчосу (справкадагыдай) */
+  .info-grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .info-cell-box {
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    border-radius: 12px;
+    padding: .9rem 1.1rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .info-cell-lbl {
+    font-size: .72rem;
     font-weight: 800;
-    font-family: var(--f2);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #059669;
+    margin-bottom: .3rem;
   }
 
-  .btn-actions-container {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-top: 1.75rem;
-  }
-
-  .btn-neon-main {
-    background: linear-gradient(135deg, #0ea5e9, #6366f1);
-    color: #fff;
-    border: none;
-    border-radius: 14px;
-    padding: .9rem 1.5rem;
+  .info-cell-val {
     font-family: var(--f2);
+    font-size: .98rem;
     font-weight: 700;
-    font-size: .95rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .5rem;
-    box-shadow: 0 8px 24px rgba(14,165,233,0.35);
-    transition: all .2s ease;
-    text-decoration: none;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .btn-neon-main:hover {
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(14,165,233,0.5);
+    color: #0f172a;
   }
 
-  .btn-sub-group {
+  .ticket-instruction-box {
+    background: #f8fafc;
+    border-left: 3px solid #047857;
+    border-radius: 8px;
+    padding: .85rem 1rem;
+    font-size: .84rem;
+    color: #334155;
+    line-height: 1.45;
+  }
+
+  /* Ылдыйкы колонтитул (справкадагыдай) */
+  .official-ticket-footer {
+    border-top: 1px solid #e2e8f0;
+    padding: .95rem 2rem;
     display: flex;
-    gap: 1rem;
-    width: 100%;
-  }
-
-  .btn-neon-sub {
-    background: transparent;
-    color: var(--text-main);
-    border: 1.5px solid rgba(14,165,233,0.4);
-    border-radius: 14px;
-    padding: .85rem 1.2rem;
-    font-family: var(--f2);
-    font-weight: 700;
-    font-size: .88rem;
-    display: inline-flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    gap: .4rem;
-    transition: all .2s ease;
-    text-decoration: none;
-    flex: 1;
-    box-sizing: border-box;
-  }
-  .btn-neon-sub:hover {
-    background: rgba(14,165,233,0.1);
-    color: var(--gold);
-    border-color: var(--gold);
-  }
-
- .ticket-qr-box {
-    background: #fff;
-    padding: 8px;
-    border-radius: 12px;
-    display: inline-block;
-    margin-top: 1rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-  .ticket-qr-box img {
-    width: 110px;
-    height: 110px;
-    display: block;
-  }
-
-  .ticket-qr-box {
-    background: #fff;
-    padding: 8px;
-    border-radius: 12px;
-    display: inline-block;
-    margin-top: 1rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-  .ticket-qr-box img {
-    width: 110px;
-    height: 110px;
-    display: block;
+    font-size: .8rem;
+    color: #64748b;
+    background: #f8fafc;
   }
 
   @media print {
-    nav, footer, .no-print, .success-pulse-icon, .live-status-card {
+    nav, footer, .no-print, .live-dot-pulse {
       display: none !important;
     }
-    body, .main-content, .success-wrap {
+    body, .main-content {
       background: #fff !important;
       padding: 0 !important;
-      min-height: auto !important;
     }
-    .success-glass-card {
-      background: #fff !important;
-      color: #000 !important;
-      box-shadow: none !important;
-      border: 2px dashed #000 !important;
+    .ticket-page-wrap {
+      padding: 0 !important;
       max-width: 100% !important;
-      padding: 1.5rem !important;
     }
-    .queue-ticket-neon {
-      background: #fff !important;
-      color: #000 !important;
-      border: 2px solid #000 !important;
+    .official-ticket-card {
       box-shadow: none !important;
-      margin: 1rem auto !important;
+      border: 1px solid #cbd5e1 !important;
     }
-    .queue-ticket-neon::after { display: none !important; }
-    .detail-neon-item {
-      background: #fff !important;
-      border: 1px solid #ccc !important;
-      color: #000 !important;
-    }
-    .detail-neon-item .lbl, .detail-neon-item .val, h1, h3, p {
-      color: #000 !important;
-    }
+  }
+
+  @media (max-width: 576px) {
+    .ticket-page-wrap { padding: 5rem .75rem 2.5rem; }
+    .official-ticket-header, .official-ticket-body, .official-ticket-footer { padding: 1.25rem; }
+    .info-grid-2x2 { grid-template-columns: 1fr; }
+    .ticket-hero-row { flex-direction: column; text-align: center; }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="success-wrap">
-  <div class="success-glass-card fade-in">
+<div class="ticket-page-wrap">
 
-    <!-- Pulse Icon -->
-    <div class="success-pulse-icon">
-      <i class="bi bi-check-lg"></i>
-    </div>
-    <h1 class="h3 fw-extrabold text-main mb-1" style="font-family:var(--f2);">Запись подтверждена!</h1>
-    <p class="text-muted small mb-3">Ваш электронный талон успешно сформирован</p>
+  <!-- Жогорку баскычтар -->
+  <div class="ticket-top-actions no-print">
+    <button onclick="window.print();" class="btn-doc-print">
+      <i class="bi bi-printer-fill"></i> Распечатать / PDF
+    </button>
+    <a href="{% url 'my_appointments' %}" class="btn-doc-secondary">
+      <i class="bi bi-ticket-perforated"></i> Мои записи
+    </a>
+    <a href="{% url 'home' %}" class="btn-doc-secondary">
+      На главную
+    </a>
+  </div>
 
-    <!-- Ticket -->
-    <div class="queue-ticket-neon">
-      <div class="ticket-lbl">Номер талона</div>
-      <div class="ticket-num">#{{ appointment.queue_number }}</div>
-      <div class="ticket-dt"><i class="bi bi-calendar3 me-1"></i>{{ appointment.time_slot.date|date:"d E Y" }}</div>
-      <div class="ticket-qr-box">
-        <img
-          src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=0f172a&bgcolor=ffffff&data={{ request.scheme }}://{{ request.get_host }}{% url 'appointment_success' appointment.id %}"
-          alt="QR-код талона №{{ appointment.queue_number }}">
+  <!-- Расмий талон карточкасы -->
+  <div class="official-ticket-card">
+
+    <!-- Башкы жашыл блок -->
+    <div class="official-ticket-header">
+      <div class="brand-left">
+        <div class="brand-icon-badge">
+          <i class="bi bi-hospital"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">МедЗапись</h1>
+          <div class="brand-subtitle">Медицинская информационная система</div>
+        </div>
       </div>
-    </div>
-
-    <!-- Live Status Tracking -->
-    <div class="live-status-card" id="liveStatusCard">
-      <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
-        <span class="live-dot-pulse" id="liveDot"></span>
-        <span class="small fw-bold text-success" id="liveLabel">Онлайн-трекинг активен</span>
-      </div>
-      <p class="text-muted small mb-2">Текущий статус вашей записи</p>
-      <span class="status-badge-neon bg-warning-subtle text-warning border border-warning-subtle" id="liveStatus">
-        {{ appointment.get_status_display }}
-      </span>
-      <div class="text-muted small mt-2" style="font-size: 0.78rem;">
-        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
-        Статус обновляется автоматически в режиме реального времени
+      <div class="doc-type-badge">
+        <div class="doc-type-title">ЭЛЕКТРОННЫЙ ТАЛОН</div>
+        <div class="doc-type-num">№ {{ appointment.queue_number }} / {{ appointment.time_slot.date|date:"Y" }}</div>
       </div>
     </div>
 
-    <!-- Details -->
-    <div class="text-start mb-3">
-      <h3 class="h6 fw-bold text-main mb-3" style="font-family:var(--f2);">
-        <i class="bi bi-info-circle-fill text-gold me-2"></i>Детали приёма
-      </h3>
+    <!-- Талондун мазмуну -->
+    <div class="official-ticket-body">
 
-      <div class="detail-neon-item">
-        <span class="lbl"><i class="bi bi-person-badge me-1"></i> Врач</span>
-        <span class="val">{{ appointment.specialist.get_full_name }}</span>
+      <!-- Номер + Статус + QR-код -->
+      <div class="ticket-hero-row">
+        <div>
+          <div class="ticket-number-lbl">Ваш номер в очереди</div>
+          <div class="ticket-number-big">#{{ appointment.queue_number }}</div>
+          <span class="ticket-status-pill bg-warning-subtle text-warning border border-warning-subtle" id="liveStatus">
+            <span class="live-dot-pulse"></span> {{ appointment.get_status_display }}
+          </span>
+        </div>
+
+        <div class="ticket-qr-frame">
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=064e3b&bgcolor=ffffff&data={{ request.scheme }}://{{ request.get_host }}{% url 'appointment_success' appointment.id %}"
+            alt="QR-код талона №{{ appointment.queue_number }}"
+          >
+          <div class="ticket-qr-caption">Предъявите при входе</div>
+        </div>
       </div>
-      <div class="detail-neon-item">
-        <span class="lbl"><i class="bi bi-person-fill me-1"></i> Пациент</span>
-        <span class="val">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</span>
+
+      <!-- 2x2 маалымат торчосу -->
+      <div class="info-grid-2x2">
+        <div class="info-cell-box">
+          <div class="info-cell-lbl">Пациент</div>
+          <div class="info-cell-val">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</div>
+        </div>
+
+        <div class="info-cell-box">
+          <div class="info-cell-lbl">Дата и время приёма</div>
+          <div class="info-cell-val">{{ appointment.time_slot.date|date:"d.m.Y" }}, {{ appointment.time_slot.time|time:"H:i" }}</div>
+        </div>
+
+        <div class="info-cell-box">
+          <div class="info-cell-lbl">Врач</div>
+          <div class="info-cell-val">{{ appointment.specialist.get_full_name }}</div>
+        </div>
+
+        <div class="info-cell-box">
+          <div class="info-cell-lbl">Специальность и кабинет</div>
+          <div class="info-cell-val">
+            {{ appointment.service.name }}{% if appointment.specialist.cabinet %} · Каб. {{ appointment.specialist.cabinet }}{% endif %}
+          </div>
+        </div>
       </div>
-      <div class="detail-neon-item">
-        <span class="lbl"><i class="bi bi-grid-fill me-1"></i> Услуга</span>
-        <span class="val">{{ appointment.service.name }}</span>
+
+      <!-- Эскертме -->
+      <div class="ticket-instruction-box">
+        <strong>Памятка пациенту:</strong> Пожалуйста, приходите за 10 минут до назначенного времени. Вы можете сохранить талон в PDF или распечатать его.
       </div>
-      <div class="detail-neon-item">
-        <span class="lbl"><i class="bi bi-clock-fill me-1"></i> Время</span>
-        <span class="val">{{ appointment.time_slot.time|time:"H:i" }}</span>
-      </div>
-      {% if appointment.specialist.cabinet %}
-      <div class="detail-neon-item">
-        <span class="lbl"><i class="bi bi-geo-alt-fill me-1"></i> Кабинет</span>
-        <span class="val">Каб. {{ appointment.specialist.cabinet }}</span>
-      </div>
-      {% endif %}
+
     </div>
 
-    <!-- Action Buttons with ample spacing -->
-    <div class="btn-actions-container no-print">
-      <a href="{% url 'profile' %}" class="btn-neon-main">
-        <i class="bi bi-person-circle"></i> Перейти в Личный кабинет
-      </a>
-      <div class="btn-sub-group">
-        <button onclick="window.print();" class="btn-neon-sub">
-          <i class="bi bi-printer-fill me-1"></i> Печать
-        </button>
-        <a href="{% url 'home' %}" class="btn-neon-sub">
-          <i class="bi bi-house-fill me-1"></i> На главную
-        </a>
-      </div>
+    <!-- Ылдыйкы колонтитул -->
+    <div class="official-ticket-footer">
+      <span>Документ сформирован системой МедЗапись</span>
+      <span>{{ appointment.time_slot.date|date:"d.m.Y" }}</span>
     </div>
 
   </div>
@@ -395,8 +437,8 @@
           const statusEl = document.getElementById('liveStatus');
           const info = statusMap[data.status] || { text: data.status_display, class: 'bg-light text-dark' };
           if (statusEl.innerText.trim() !== info.text) {
-            statusEl.innerText = info.text;
-            statusEl.className = 'status-badge-neon ' + info.class;
+            statusEl.innerHTML = `<span class="live-dot-pulse"></span> ${info.text}`;
+            statusEl.className = 'ticket-status-pill ' + info.class;
           }
         }
       })
