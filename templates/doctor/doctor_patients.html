@@ -159,12 +159,11 @@
         flex-direction: column;
         justify-content: space-between;
         gap: 1rem;
-        transition: all 0.2s ease;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
     }
     .patient-card:hover {
         border-color: #10b981;
-        transform: translateY(-2px);
         box-shadow: 0 10px 24px rgba(16, 185, 129, 0.09);
     }
     html.dark-theme .patient-card,
@@ -340,11 +339,15 @@
     }
 
     /* ── Визиттер тарыхы модалы ── */
+    .patient-history-modal {
+        z-index: 1065 !important;
+    }
     .history-modal-content {
         background: #ffffff;
         color: #0f172a;
         border-radius: 22px;
         border: 1px solid #e2e8f0;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
     html.dark-theme .history-modal-content,
     body.dark-theme .history-modal-content,
@@ -353,7 +356,14 @@
     [data-bs-theme="dark"] .history-modal-content {
         background: #1e293b;
         color: #f8fafc;
-        border-color: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.16);
+    }
+    html.dark-theme .history-modal-content .btn-close,
+    body.dark-theme .history-modal-content .btn-close,
+    body.dark-mode .history-modal-content .btn-close,
+    [data-theme="dark"] .history-modal-content .btn-close,
+    [data-bs-theme="dark"] .history-modal-content .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
     }
 
     .history-visit-item {
@@ -493,56 +503,62 @@
                 {% endif %}
             </div>
         </div>
+        {% endfor %}
+    </div>
 
-        <!-- Бейтаптын визиттер тарыхы модалы -->
-        <div class="modal fade" id="patHistoryModal-{{ item.patient.id }}" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content history-modal-content">
-                    <div class="modal-header border-0 pb-2 pt-4 px-4">
-                        <div>
-                            <h5 class="modal-title fw-bold mb-0">{{ item.patient.get_full_name|default:item.patient.username }}</h5>
-                            <div class="pat-contact small">
-                                {% if item.patient.phone %}{{ item.patient.phone }} · {% endif %}Всего визитов: {{ item.visit_count }}
-                            </div>
+    <!-- Модалдык терезелер карточкалардын сыртында -->
+    {% for item in patient_data %}
+    <div class="modal fade patient-history-modal" id="patHistoryModal-{{ item.patient.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content history-modal-content">
+                <div class="modal-header border-0 pb-2 pt-4 px-4">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">{{ item.patient.get_full_name|default:item.patient.username }}</h5>
+                        <div class="pat-contact small">
+                            {% if item.patient.phone %}{{ item.patient.phone }} · {% endif %}Всего визитов: {{ item.visit_count }}
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-                    <div class="modal-body px-4 pb-4">
-                        {% for appt in item.history %}
-                        <div class="history-visit-item">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fw-bold">
-                                    <i class="bi bi-calendar3 text-success me-1"></i>
-                                    {{ appt.time_slot.date|date:"d.m.Y" }} в {{ appt.time_slot.time|time:"H:i" }}
-                                </span>
-                                <span class="badge bg-secondary-subtle text-secondary rounded-pill">
-                                    {{ appt.get_status_display }}
-                                </span>
-                            </div>
-                            <div class="small pat-contact mb-1">
-                                Услуга: <strong>{{ appt.service.name }}</strong> · Талон #{{ appt.queue_number }}
-                            </div>
-                            {% if appt.complaint %}
-                            <div class="small mt-2">
-                                <span class="pat-contact">Жалоба:</span> {{ appt.complaint }}
-                            </div>
-                            {% endif %}
-                            {% if appt.medical_record %}
-                            <div class="mt-2 p-2 rounded-3" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3);">
-                                <div class="small fw-bold text-success"><i class="bi bi-file-earmark-medical me-1"></i>Диагноз: {{ appt.medical_record.diagnosis }}</div>
-                                {% if appt.medical_record.recommendations %}
-                                <div class="small mt-1">{{ appt.medical_record.recommendations }}</div>
-                                {% endif %}
-                            </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body px-4 pb-4">
+                    {% for appt in item.history %}
+                    <div class="history-visit-item">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold">
+                                <i class="bi bi-calendar3 text-success me-1"></i>
+                                {{ appt.time_slot.date|date:"d.m.Y" }} в {{ appt.time_slot.time|time:"H:i" }}
+                            </span>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill">
+                                {{ appt.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="small pat-contact mb-1">
+                            Услуга: <strong>{{ appt.service.name }}</strong> · Талон #{{ appt.queue_number }}
+                        </div>
+                        {% if appt.complaint %}
+                        <div class="small mt-2">
+                            <span class="pat-contact">Жалоба:</span> {{ appt.complaint }}
+                        </div>
+                        {% endif %}
+                        {% if appt.medical_record %}
+                        <div class="mt-2 p-2 rounded-3" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);">
+                            <div class="small fw-bold text-success"><i class="bi bi-file-earmark-medical me-1"></i>Диагноз: {{ appt.medical_record.diagnosis }}</div>
+                            {% if appt.medical_record.recommendations %}
+                            <div class="small mt-1">{{ appt.medical_record.recommendations }}</div>
                             {% endif %}
                         </div>
-                        {% endfor %}
+                        {% endif %}
                     </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4 btn-sm fw-bold" data-bs-dismiss="modal">Закрыть</button>
                 </div>
             </div>
         </div>
-        {% endfor %}
     </div>
+    {% endfor %}
+
     {% else %}
     <div class="glass-card text-center py-5">
         <div class="opacity-50 mb-3">
@@ -561,6 +577,13 @@
 </div>
 
 <script>
+    // Модалды түз body'ге чыгарабыз — ошондо караңгы фон (backdrop) терезенин үстүнө чыкпайт
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.patient-history-modal').forEach(function(modalEl) {
+            document.body.appendChild(modalEl);
+        });
+    });
+
     const liveSearch = document.getElementById('patientLiveSearch');
     const filterPills = document.querySelectorAll('#patientFilterGroup .pat-filter-pill');
     const patientCards = document.querySelectorAll('#patientsGrid .patient-card');
