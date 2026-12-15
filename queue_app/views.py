@@ -974,23 +974,73 @@ def doctor_generate_slots_view(request):
 
 @doctor_required
 def doctor_manage_slots_view(request):
-    """Страница управления слотами врача (просмотр, закрытие на обед, перенос и удаление)."""
+    """Страница управления слотами врача (сводка, группировка по дням, быстрый обед)."""
     specialist = request.user.specialist_profile
-    today = timezone.now().date()
+    now_local = timezone.localtime()
+    today = now_local.date()
+    current_time = now_local.time()
+
     slots = TimeSlot.objects.filter(
         specialist=specialist,
         date__gte=today
     ).select_related('appointment', 'appointment__patient').order_by('date', 'time')
 
+    total_slots = 0
+    free_slots = 0
+    booked_slots = 0
+    closed_slots = 0
+
+    days_map = {}
     for s in slots:
         appt = getattr(s, 'appointment', None)
         s.has_active_patient = bool(appt and appt.status in ACTIVE_STATUSES)
-    
-    return render(request, 'doctor/doctor_manage_slots.html', {
-        'slots': slots,
-        'today': today,
-    })
+        s.is_past = (s.date == today and s.time <= current_time)
+        s.is_lunch_window = (
+            s.is_available
+            and not s.has_active_patient
+            and not s.is_past
+            and (s.time.hour == 12)
+        )
 
+        if s.date not in days_map:
+            days_map[s.date] = {
+                'date': s.date,
+                'slots': [],
+                'total': 0,
+                'free': 0,
+                'booked': 0,
+                'closed': 0,
+                'lunch_free_count': 0,
+            }
+
+        day_entry = days_map[s.date]
+        day_entry['slots'].append(s)
+        day_entry['total'] += 1
+        total_slots += 1
+
+        if s.has_active_patient:
+            day_entry['booked'] += 1
+            booked_slots += 1
+        elif not s.is_available:
+            day_entry['closed'] += 1
+            closed_slots += 1
+        elif not s.is_past:
+            day_entry['free'] += 1
+            free_slots += 1
+
+        if s.is_lunch_window:
+            day_entry['lunch_free_count'] += 1
+
+    days_list = list(days_map.values())
+
+    return render(request, 'doctor/doctor_manage_slots.html', {
+        'days_list': days_list,
+        'today': today,
+        'total_slots': total_slots,
+        'free_slots': free_slots,
+        'booked_slots': booked_slots,
+        'closed_slots': closed_slots,
+    })
 
 @doctor_required
 @require_POST

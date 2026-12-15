@@ -6,14 +6,44 @@
 
 {% block extra_css %}
 <style>
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Жогорку KPI карточкалары */
+    .kpi-mini-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1rem 1.2rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    .kpi-mini-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        border-color: #94a3b8;
+    }
+    .kpi-mini-card.active-kpi {
+        border-color: #0f172a;
+        background: #f8fafc;
+    }
+    .kpi-num {
+        font-size: 1.65rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
     /* Күн карточкалары */
     .day-schedule-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 20px;
-        padding: 1.35rem;
+        border-radius: 22px;
+        padding: 1.4rem;
         margin-bottom: 1.5rem;
         box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+        scroll-margin-top: 95px;
     }
 
     .day-card-header {
@@ -23,7 +53,7 @@
         flex-wrap: wrap;
         gap: 1rem;
         padding-bottom: 1rem;
-        margin-bottom: 1.15rem;
+        margin-bottom: 1.2rem;
         border-bottom: 1px solid #f1f5f9;
     }
 
@@ -34,19 +64,29 @@
         border-radius: 14px;
         padding: 0.45rem 0.9rem;
         text-align: center;
-        min-width: 64px;
+        min-width: 66px;
+    }
+
+    .day-stat-chip {
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
     }
 
     /* Убакыт слотторунун торчосу */
     .slots-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
         gap: 0.85rem;
     }
 
     .slot-tile {
         border: 1.5px solid #e2e8f0;
-        border-radius: 14px;
+        border-radius: 15px;
         padding: 0.85rem 0.95rem;
         background: #ffffff;
         display: flex;
@@ -72,6 +112,12 @@
         border-color: #bae6fd;
     }
 
+    .slot-tile.is-past {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        opacity: 0.68;
+    }
+
     .slot-time-text {
         font-size: 1.15rem;
         font-weight: 800;
@@ -88,11 +134,16 @@
         color: #0369a1;
     }
 
-    /* Статус белгилери (тексти даана көрүнө турган) */
+    .slot-tile.is-past .slot-time-text {
+        color: #64748b;
+        text-decoration: line-through;
+    }
+
+    /* Статус белгилери */
     .st-pill {
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         font-weight: 700;
-        padding: 0.2rem 0.55rem;
+        padding: 0.22rem 0.55rem;
         border-radius: 999px;
         text-transform: uppercase;
         letter-spacing: 0.03em;
@@ -100,30 +151,50 @@
     .st-free { background: #dcfce7; color: #166534; }
     .st-closed { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .st-booked { background: #e0f2fe; color: #075985; }
+    .st-past { background: #e2e8f0; color: #475569; }
 
     /* Тез датага өтүү тилкеси */
     .date-pills-bar {
         display: flex;
-        gap: 0.5rem;
+        gap: 0.55rem;
         overflow-x: auto;
-        padding-bottom: 0.35rem;
+        padding-bottom: 0.4rem;
     }
     .date-jump-pill {
         white-space: nowrap;
-        padding: 0.4rem 0.9rem;
-        border-radius: 999px;
+        padding: 0.45rem 0.85rem;
+        border-radius: 14px;
         background: #ffffff;
         border: 1px solid #cbd5e1;
-        color: #334155;
-        font-size: 0.85rem;
-        font-weight: 600;
+        color: #1e293b;
+        font-size: 0.84rem;
+        font-weight: 700;
         text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
         transition: all 0.15s ease;
     }
     .date-jump-pill:hover {
         background: #065f46;
         color: #ffffff;
         border-color: #065f46;
+    }
+    .date-jump-pill .pill-sub {
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+    }
+    .date-jump-pill.no-free .pill-sub {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    .date-jump-pill:hover .pill-sub {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
     }
 
     /* Фильтр баскычтары */
@@ -132,9 +203,9 @@
         background: #ffffff;
         color: #475569;
         border-radius: 999px;
-        padding: 0.35rem 0.9rem;
+        padding: 0.38rem 0.95rem;
         font-size: 0.82rem;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
         transition: all 0.15s ease;
     }
@@ -147,7 +218,7 @@
     /* Bulk Actions Bar */
     .bulk-actions-bar {
         position: fixed;
-        bottom: 30px;
+        bottom: 28px;
         left: 50%;
         transform: translateX(-50%) translateY(100px);
         background: rgba(15, 23, 42, 0.95);
@@ -174,15 +245,15 @@
 {% endblock %}
 
 {% block doctor_content %}
-{% regroup slots by date as date_groups %}
-
 <div class="row g-3">
     <!-- Жогорку башкаруу панели -->
     <div class="col-12">
         <div class="glass-card p-4 d-md-flex align-items-center justify-content-between">
             <div>
-                <h4 class="fw-bold mb-1">Управление слотами</h4>
-                <p class="text-muted small mb-0">Слоты сгруппированы по дням. Закрывайте часы на обед или перерыв в один клик.</p>
+                <h4 class="fw-bold mb-1">Управление расписанием</h4>
+                <p class="text-muted small mb-0">
+                    Следите за свободными окнами, закрывайте обеденные часы в один клик и управляйте графиком по дням.
+                </p>
             </div>
             <div class="d-flex gap-2 mt-3 mt-md-0">
                 <a href="{% url 'doctor_generate_slots' %}" class="btn btn-outline-primary rounded-pill px-4">
@@ -195,23 +266,60 @@
         </div>
     </div>
 
-    {% if date_groups %}
-    <!-- Тез датага өтүү жана статус фильтрлери -->
-    <div class="col-12">
+    {% if days_list %}
+    <!-- 4 Сводка (KPI) карточкалары -->
+    <div class="col-6 col-xl-3">
+        <div class="kpi-mini-card active-kpi" onclick="applyStatusFilter('all', this)">
+            <div class="text-muted small fw-semibold mb-1"><i class="bi bi-grid me-1"></i>Всего слотов</div>
+            <div class="kpi-num text-dark">{{ total_slots }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">на ближайшие дни</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-mini-card" onclick="applyStatusFilter('free', this)">
+            <div class="text-success small fw-semibold mb-1"><i class="bi bi-check-circle me-1"></i>Свободно</div>
+            <div class="kpi-num text-success">{{ free_slots }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">открыто для пациентов</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-mini-card" onclick="applyStatusFilter('booked', this)">
+            <div class="text-primary small fw-semibold mb-1"><i class="bi bi-person-check me-1"></i>Записаны</div>
+            <div class="kpi-num text-primary">{{ booked_slots }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">пациентов в графике</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-mini-card" onclick="applyStatusFilter('closed', this)">
+            <div class="text-warning small fw-semibold mb-1"><i class="bi bi-cup-hot me-1"></i>Закрыто</div>
+            <div class="kpi-num text-warning">{{ closed_slots }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">обед и перерывы</div>
+        </div>
+    </div>
+
+    <!-- Тез датага өтүү жана фильтрлер -->
+    <div class="col-12 mt-2">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <div class="date-pills-bar">
-                {% for group in date_groups %}
-                <a href="#day-{{ group.grouper|date:'Y-m-d' }}" class="date-jump-pill">
-                    {{ group.grouper|date:"d M" }} ({{ group.list|length }})
+            <div class="date-pills-bar" title="Нажмите на дату, чтобы перейти к нужному дню">
+                {% for day in days_list %}
+                <a href="#day-{{ day.date|date:'Y-m-d' }}" class="date-jump-pill {% if day.free == 0 %}no-free{% endif %}">
+                    <span>{% if day.date == today %}Сегодня, {{ day.date|date:"d M" }}{% else %}{{ day.date|date:"d M" }}{% endif %}</span>
+                    <span class="pill-sub">
+                        {% if day.free > 0 %}
+                            {{ day.free }}/{{ day.total }} своб.
+                        {% else %}
+                            мест нет
+                        {% endif %}
+                    </span>
                 </a>
                 {% endfor %}
             </div>
 
             <div class="d-flex gap-1 flex-wrap" id="statusFilterGroup">
-                <button type="button" class="filter-chip active" data-filter="all">Все</button>
-                <button type="button" class="filter-chip" data-filter="free">Свободно</button>
-                <button type="button" class="filter-chip" data-filter="closed">Закрыто</button>
-                <button type="button" class="filter-chip" data-filter="booked">С записью</button>
+                <button type="button" class="filter-chip active" data-filter="all" onclick="applyStatusFilter('all')">Все</button>
+                <button type="button" class="filter-chip" data-filter="free" onclick="applyStatusFilter('free')">Свободно ({{ free_slots }})</button>
+                <button type="button" class="filter-chip" data-filter="booked" onclick="applyStatusFilter('booked')">С записью ({{ booked_slots }})</button>
+                <button type="button" class="filter-chip" data-filter="closed" onclick="applyStatusFilter('closed')">Закрыто ({{ closed_slots }})</button>
             </div>
         </div>
     </div>
@@ -223,34 +331,66 @@
             <input type="hidden" name="action" id="bulkActionInput" value="">
             <input type="hidden" name="new_date" id="bulkNewDateInput" value="">
 
-            {% for group in date_groups %}
-            <div class="day-schedule-card" id="day-{{ group.grouper|date:'Y-m-d' }}">
+            {% for day in days_list %}
+            <div class="day-schedule-card" id="day-{{ day.date|date:'Y-m-d' }}">
                 <!-- Күндүн башы -->
                 <div class="day-card-header">
-                    <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="day-date-badge">
-                            <div class="fw-bolder fs-4 lh-1">{{ group.grouper|date:"d" }}</div>
-                            <div class="small fw-bold text-uppercase mt-1">{{ group.grouper|date:"M" }}</div>
+                            <div class="fw-bolder fs-4 lh-1">{{ day.date|date:"d" }}</div>
+                            <div class="small fw-bold text-uppercase mt-1">{{ day.date|date:"M" }}</div>
                         </div>
                         <div>
-                            <h5 class="fw-bold text-dark mb-0">{{ group.grouper|date:"l, d E Y" }}</h5>
-                            <span class="text-muted small">Всего окон: {{ group.list|length }}</span>
+                            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                <h5 class="fw-bold text-dark mb-0">{{ day.date|date:"l, d E Y" }}</h5>
+                                {% if day.date == today %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Сегодня</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="day-stat-chip bg-success-subtle text-success">
+                                    <i class="bi bi-check-circle-fill"></i> Свободно: {{ day.free }}
+                                </span>
+                                {% if day.booked > 0 %}
+                                <span class="day-stat-chip bg-info-subtle text-primary">
+                                    <i class="bi bi-person-fill"></i> Записано: {{ day.booked }}
+                                </span>
+                                {% endif %}
+                                {% if day.closed > 0 %}
+                                <span class="day-stat-chip bg-warning-subtle text-warning-emphasis">
+                                    <i class="bi bi-lock-fill"></i> Закрыто: {{ day.closed }}
+                                </span>
+                                {% endif %}
+                                <span class="day-stat-chip bg-light text-secondary border">
+                                    Всего: {{ day.total }}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="form-check">
-                        <input class="form-check-input select-day-cb" type="checkbox" id="dayCb-{{ forloop.counter }}">
-                        <label class="form-check-label small fw-semibold text-secondary cursor-pointer" for="dayCb-{{ forloop.counter }}">
-                            Выбрать весь день
-                        </label>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        {% if day.lunch_free_count > 0 %}
+                        <button type="button" onclick="closeLunchForDay(this)" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-semibold" title="Закрыть все свободные слоты с 12:00 до 13:00">
+                            <i class="bi bi-cup-hot me-1"></i> Закрыть обед (12:00–13:00)
+                        </button>
+                        {% endif %}
+
+                        <div class="form-check mb-0">
+                            <input class="form-check-input select-day-cb" type="checkbox" id="dayCb-{{ forloop.counter }}">
+                            <label class="form-check-label small fw-semibold text-secondary cursor-pointer" for="dayCb-{{ forloop.counter }}">
+                                Выбрать весь день
+                            </label>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Ошол күндүн убакыттары -->
                 <div class="slots-grid">
-                    {% for slot in group.list %}
-                    <div class="slot-tile {% if slot.has_active_patient %}is-booked{% elif not slot.is_available %}is-closed{% endif %}"
-                         data-status="{% if slot.has_active_patient %}booked{% elif not slot.is_available %}closed{% else %}free{% endif %}">
+                    {% for slot in day.slots %}
+                    <div class="slot-tile {% if slot.has_active_patient %}is-booked{% elif not slot.is_available %}is-closed{% elif slot.is_past %}is-past{% endif %}"
+                         data-status="{% if slot.has_active_patient %}booked{% elif not slot.is_available %}closed{% elif slot.is_past %}past{% else %}free{% endif %}"
+                         data-lunch="{% if slot.is_lunch_window %}1{% else %}0{% endif %}"
+                         data-slot-id="{{ slot.id }}">
 
                         <!-- Үстүңкү катар: Чекбокс, Убакыт, Статус -->
                         <div class="d-flex align-items-center justify-content-between gap-2">
@@ -261,12 +401,14 @@
                                 <span class="slot-time-text">{{ slot.time|time:"H:i" }}</span>
                             </div>
 
-                            {% if slot.is_available %}
-                                <span class="st-pill st-free">Свободно</span>
-                            {% elif slot.has_active_patient %}
+                            {% if slot.has_active_patient %}
                                 <span class="st-pill st-booked">Запись</span>
-                            {% else %}
+                            {% elif not slot.is_available %}
                                 <span class="st-pill st-closed">Закрыто</span>
+                            {% elif slot.is_past %}
+                                <span class="st-pill st-past">Прошло</span>
+                            {% else %}
+                                <span class="st-pill st-free">Свободно</span>
                             {% endif %}
                         </div>
 
@@ -279,8 +421,8 @@
 
                         <!-- Астыңкы баскычтар -->
                         <div class="d-flex align-items-center justify-content-between pt-2 border-top">
-                            {% if slot.is_available %}
-                                <button type="button" onclick="toggleSingleSlot('{{ slot.id }}', 'close')" class="btn btn-sm btn-outline-warning rounded-pill px-2 py-0" style="font-size: 0.78rem;">
+                            {% if slot.is_available and not slot.has_active_patient %}
+                                <button type="button" onclick="submitSlotIds(['{{ slot.id }}'], 'close')" class="btn btn-sm btn-outline-warning rounded-pill px-2 py-0" style="font-size: 0.78rem;">
                                     <i class="bi bi-lock me-1"></i>Закрыть
                                 </button>
                                 <div class="d-flex gap-2">
@@ -292,7 +434,7 @@
                                     </a>
                                 </div>
                             {% elif not slot.has_active_patient %}
-                                <button type="button" onclick="toggleSingleSlot('{{ slot.id }}', 'open')" class="btn btn-sm btn-success rounded-pill px-3 py-0" style="font-size: 0.78rem;">
+                                <button type="button" onclick="submitSlotIds(['{{ slot.id }}'], 'open')" class="btn btn-sm btn-success rounded-pill px-3 py-0" style="font-size: 0.78rem;">
                                     <i class="bi bi-unlock me-1"></i>Открыть
                                 </button>
                                 <span class="small text-muted">Перерыв</span>
@@ -402,29 +544,32 @@
         cb.addEventListener('change', updateBulkBar);
     });
 
-    // Статус боюнча чыпкалоо (Все / Свободно / Закрыто / С записью)
-    document.querySelectorAll('#statusFilterGroup .filter-chip').forEach(btn => {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('#statusFilterGroup .filter-chip').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const filter = this.dataset.filter;
-
-            document.querySelectorAll('.day-schedule-card').forEach(card => {
-                let visibleCount = 0;
-                card.querySelectorAll('.slot-tile').forEach(tile => {
-                    if (filter === 'all' || tile.dataset.status === filter) {
-                        tile.style.display = 'flex';
-                        visibleCount++;
-                    } else {
-                        tile.style.display = 'none';
-                    }
-                });
-                card.style.display = visibleCount > 0 ? 'block' : 'none';
-            });
+    // Статус боюнча чыпкалоо (KPI карточкалары жана фильтр баскычтары үчүн)
+    function applyStatusFilter(filter, kpiEl) {
+        document.querySelectorAll('#statusFilterGroup .filter-chip').forEach(b => {
+            b.classList.toggle('active', b.dataset.filter === filter);
         });
-    });
+        document.querySelectorAll('.kpi-mini-card').forEach(c => c.classList.remove('active-kpi'));
+        if (kpiEl) {
+            kpiEl.classList.add('active-kpi');
+        }
 
-    function toggleSingleSlot(slotId, action) {
+        document.querySelectorAll('.day-schedule-card').forEach(card => {
+            let visibleCount = 0;
+            card.querySelectorAll('.slot-tile').forEach(tile => {
+                if (filter === 'all' || tile.dataset.status === filter) {
+                    tile.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    tile.style.display = 'none';
+                }
+            });
+            card.style.display = visibleCount > 0 ? 'block' : 'none';
+        });
+    }
+
+    // Бир же бир нече слотту тез жабуу/ачуу
+    function submitSlotIds(ids, action) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = "{% url 'doctor_bulk_actions' %}";
@@ -433,22 +578,34 @@
         csrf.type = 'hidden';
         csrf.name = 'csrfmiddlewaretoken';
         csrf.value = '{{ csrf_token }}';
+        form.appendChild(csrf);
 
         const actInput = document.createElement('input');
         actInput.type = 'hidden';
         actInput.name = 'action';
         actInput.value = action;
-
-        const idInput = document.createElement('input');
-        idInput.type = 'hidden';
-        idInput.name = 'slot_ids';
-        idInput.value = slotId;
-
-        form.appendChild(csrf);
         form.appendChild(actInput);
-        form.appendChild(idInput);
+
+        ids.forEach(id => {
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'slot_ids';
+            idInput.value = id;
+            form.appendChild(idInput);
+        });
+
         document.body.appendChild(form);
         form.submit();
+    }
+
+    // Ошол күндүн 12:00-13:00 обед сааттарын 1 басуу менен жабуу
+    function closeLunchForDay(btn) {
+        const card = btn.closest('.day-schedule-card');
+        const lunchTiles = card.querySelectorAll('.slot-tile[data-lunch="1"]');
+        const ids = Array.from(lunchTiles).map(t => t.dataset.slotId);
+        if (ids.length > 0) {
+            submitSlotIds(ids, 'close');
+        }
     }
 
     function submitBulkAction(action) {
