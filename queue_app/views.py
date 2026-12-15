@@ -1,3 +1,4 @@
+import os
 import json
 from datetime import datetime, timedelta
 from django.shortcuts import render, redirect, get_object_or_404
@@ -523,6 +524,139 @@ def certificate_view(request, appointment_id):
     })
 
 
+@login_required
+def ticket_pdf_view(request, appointment_id):
+    """Скачивание официального PDF-талона с QR-кодом, штрих-кодом и печатью."""
+    from .pdf_utils import generate_ticket_pdf
+    from django.urls import reverse
+
+    appointment = get_object_or_404(
+        Appointment.objects.select_related('patient', 'specialist', 'service', 'time_slot'),
+        pk=appointment_id,
+        patient=request.user
+    )
+    verify_url = request.build_absolute_uri(reverse('appointment_success', args=[appointment.id]))
+    pdf_bytes = generate_ticket_pdf(appointment, verify_url)
+
+    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="talon_{appointment.queue_number}.pdf"'
+    return response
+
+
+@login_required
+def certificate_pdf_view(request, appointment_id):
+    """Скачивание официальной медицинской справки в формате PDF."""
+    from .pdf_utils import generate_certificate_pdf
+    from django.urls import reverse
+
+    appointment = get_object_or_404(
+        Appointment.objects.select_related('patient', 'specialist', 'service', 'time_slot', 'medical_record'),
+        pk=appointment_id,
+        patient=request.user
+    )
+    if not hasattr(appointment, 'medical_record'):
+        messages.error(request, 'Для этого приема еще нет медицинской справки.')
+        return redirect('my_appointments')
+
+    verify_url = request.build_absolute_uri(reverse('certificate', args=[appointment.id]))
+    pdf_bytes = generate_certificate_pdf(appointment, appointment.medical_record, verify_url)
+
+    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="spravka_{appointment.queue_number}.pdf"'
+    return response
+
+
+@login_required
+def patient_attachments_view(request):
+    """Личный архив анализов, УЗИ и снимков пациента (просмотр и загрузка)."""
+    if request.user.is_doctor:
+        return redirect('doctor_dashboard')
+
+    ALLOWED_EXT = ('.pdf', '.jpg', '.jpeg', '.png', '.webp', '.doc', '.docx')
+    MAX_SIZE = 10 * 1024 * 1024  # 10 МБ
+
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        file_type = request.POST.get('file_type', 'analysis')
+        comment = request.POST.get('comment', '').strip()
+        appt_id = request.POST.get('appointment_id', '').strip()
+        uploaded_file = request.FILES.get('file')
+
+        if not title or not uploaded_file:
+            messages.error(request, 'Укажите название документа и выберите файл.')
+            return redirect('patient_attachments')
+
+        ext = os.path.splitext(uploaded_file.name)[1].lower()
+        if ext not in ALLOWED_EXT:
+            messages.error(request, 'Недопустимый формат файла. Разрешены: PDF, JPG, PNG, WEBP, DOC, DOCX.')
+            return redirect('patient_attachments')
+
+        if uploaded_file.size > MAX_SIZE:
+            messages.error(request, 'Размер файла не должен превышать 10 МБ.')
+            return redirect('patient_attachments')
+
+        linked_appt = None
+        if appt_id:
+            linked_appt = Appointment.objects.filter(pk=appt_id, patient=request.user).first()
+
+        MedicalAttachment.objects.create(
+            patient=request.user,
+            appointment=linked_appt,
+            title=title,
+            file_type=file_type,
+            file=uploaded_file,
+            comment=comment,
+        )
+        messages.success(request, f'Файл «{title}» успешно добавлен в вашу медкарту!')
+        return redirect('patient_attachments')
+
+    attachments = MedicalAttachment.objects.filter(
+        patient=request.user
+    ).select_related('appointment', 'appointment__specialist').order_by('-created_at')
+
+    my_appointments = Appointment.objects.filter(
+        patient=request.user
+    ).select_related('specialist', 'time_slot').order_by('-time_slot__date')[:20]
+
+    return render(request, 'queue_app/patient_attachments.html', {
+        'attachments': attachments,
+        'my_appointments': my_appointments,
+    })
+
+
+@login_required
+@require_POST
+def patient_delete_attachment_view(request, attachment_id):
+    """Удаление пациентом своего загруженного файла."""
+    attachment = get_object_or_404(MedicalAttachment, pk=attachment_id, patient=request.user)
+    attachment.delete()
+    messages.success(request, 'Файл удалён.')
+    return redirect('patient_attachments')
+
+
+@login_required
+def download_attachment_view(request, attachment_id):
+    """Защищённое скачивание мед. файла (владельцем, лечащим врачом или админом)."""
+    attachment = get_object_or_404(MedicalAttachment, pk=attachment_id)
+    user = request.user
+
+    has_access = (
+        attachment.patient_id == user.id
+        or is_staff_user(user)
+        or (
+            is_doctor(user)
+            and Appointment.objects.filter(specialist=user.specialist_profile, patient=attachment.patient).exists()
+        )
+    )
+    if not has_access:
+        raise PermissionDenied
+
+    try:
+        filename = attachment.file.name.rsplit('/', 1)[-1]
+        return FileResponse(attachment.file.open('rb'), as_attachment=True, filename=filename)
+    except FileNotFoundError:
+        raise Http404('Файл не найден на сервере.')
+
 # ─── Панель сотрудника ────────────────────────────────────────────────────────
 
 @login_required
@@ -889,10 +1023,9 @@ def doctor_update_status_view(request, appointment_id):
 
     return redirect('doctor_appointments')
 
-
 @doctor_required
 def doctor_add_medical_record_view(request, appointment_id):
-    """Страница добавления мед. записи (диагноз, рекомендации)."""
+    """Страница добавления мед. записи (диагноз, рекомендации) + просмотр/прикрепление анализов."""
     specialist = request.user.specialist_profile
     appointment = get_object_or_404(Appointment, pk=appointment_id, specialist=specialist)
 
@@ -904,17 +1037,34 @@ def doctor_add_medical_record_view(request, appointment_id):
         messages.info(request, "У этой записи уже есть медицинский протокол.")
         return redirect('doctor_appointments')
 
+    patient_attachments = MedicalAttachment.objects.filter(
+        patient=appointment.patient
+    ).order_by('-created_at')
+
     if request.method == 'POST':
         form = MedicalRecordForm(request.POST)
         if form.is_valid():
             record = form.save(commit=False)
             record.appointment = appointment
             record.save()
-            
+
+            # Эгер врач кошумча анализ же корутунду файл тиркесе, сактайбыз
+            extra_file = request.FILES.get('attachment_file')
+            if extra_file:
+                extra_title = request.POST.get('attachment_title', '').strip() or f'Заключение от {appointment.time_slot.date.strftime("%d.%m.%Y")}'
+                MedicalAttachment.objects.create(
+                    patient=appointment.patient,
+                    appointment=appointment,
+                    title=extra_title,
+                    file_type=request.POST.get('attachment_type', 'analysis'),
+                    file=extra_file,
+                    comment=f'Загружено врачом: {specialist.get_full_name()}',
+                )
+
             if appointment.status != 'completed':
                 appointment.status = 'completed'
                 appointment.save()
-                
+
             messages.success(request, f"Медицинская запись для {appointment.patient.get_full_name()} успешно сохранена.")
             return redirect('doctor_appointments')
     else:
@@ -922,9 +1072,9 @@ def doctor_add_medical_record_view(request, appointment_id):
 
     return render(request, 'doctor/add_medical_record.html', {
         'form': form,
-        'appointment': appointment
+        'appointment': appointment,
+        'patient_attachments': patient_attachments,
     })
-
 
 # ─── Кабинет врача: Список пациентов ─────────────────────────────────────────
 @doctor_required

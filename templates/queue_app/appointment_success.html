@@ -21,7 +21,7 @@
     box-sizing: border-box;
   }
 
-  /* Жогорку башкаруу баскычтары (справкадагыдай) */
+  /* Жогорку башкаруу баскычтары */
   .ticket-top-actions {
     display: flex;
     justify-content: flex-end;
@@ -64,6 +64,7 @@
     align-items: center;
     gap: .4rem;
     text-decoration: none;
+    cursor: pointer;
     transition: all .2s ease;
   }
   .btn-doc-secondary:hover {
@@ -81,7 +82,7 @@
     border: 1px solid #e2e8f0;
   }
 
-  /* Кочкул жашыл башкы бөлүк (справкадагыдай) */
+  /* Кочкул жашыл башкы бөлүк */
   .official-ticket-header {
     background: linear-gradient(135deg, #065f46, #047857);
     color: #ffffff;
@@ -236,7 +237,7 @@
     margin-top: 4px;
   }
 
-  /* 2x2 маалымат торчосу (справкадагыдай) */
+  /* 2x2 маалымат торчосу */
   .info-grid-2x2 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -279,7 +280,7 @@
     line-height: 1.45;
   }
 
-  /* Ылдыйкы колонтитул (справкадагыдай) */
+  /* Ылдыйкы колонтитул */
   .official-ticket-footer {
     border-top: 1px solid #e2e8f0;
     padding: .95rem 2rem;
@@ -323,8 +324,11 @@
 
   <!-- Жогорку баскычтар -->
   <div class="ticket-top-actions no-print">
-    <button onclick="window.print();" class="btn-doc-print">
-      <i class="bi bi-printer-fill"></i> Распечатать / PDF
+    <a href="{% url 'ticket_pdf' appointment.id %}" class="btn-doc-print">
+      <i class="bi bi-file-earmark-pdf-fill"></i> Скачать PDF-талон
+    </a>
+    <button type="button" onclick="window.print();" class="btn-doc-secondary">
+      <i class="bi bi-printer-fill"></i> Печать
     </button>
     <a href="{% url 'my_appointments' %}" class="btn-doc-secondary">
       <i class="bi bi-ticket-perforated"></i> Мои записи
@@ -424,6 +428,8 @@
   const statusMap = {
     'pending': { text: 'Ожидает приёма', class: 'bg-warning-subtle text-warning border-warning-subtle' },
     'confirmed': { text: 'Подтверждено', class: 'bg-primary-subtle text-primary border-primary-subtle' },
+    'arrived': { text: 'Пациент прибыл', class: 'bg-info-subtle text-info border-info-subtle' },
+    'in_progress': { text: 'На приёме', class: 'bg-info-subtle text-info border-info-subtle' },
     'completed': { text: 'Приём завершён', class: 'bg-success-subtle text-success border-success-subtle' },
     'cancelled': { text: 'Отменено', class: 'bg-danger-subtle text-danger border-danger-subtle' },
     'no_show': { text: 'Не явился', class: 'bg-secondary-subtle text-secondary border-secondary-subtle' }

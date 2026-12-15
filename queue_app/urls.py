@@ -149,4 +149,12 @@ urlpatterns = [
     path('dashboard/attachments/<int:attachment_id>/delete/', views.admin_delete_attachment_view, name='admin_delete_attachment'),
     path('dashboard/attachments/<int:attachment_id>/file/', views.admin_attachment_file_view, name='admin_attachment_file'),
     path('appointment/<int:appointment_id>/reschedule/', views.reschedule_appointment_view, name='reschedule_appointment'),
+    # PDF-талон жана PDF-справка
+    path('appointment/<int:appointment_id>/ticket-pdf/', views.ticket_pdf_view, name='ticket_pdf'),
+    path('appointment/<int:appointment_id>/certificate-pdf/', views.certificate_pdf_view, name='certificate_pdf'),
+
+    # Бейтаптын анализдери жана сүрөттөрү (MedicalAttachment)
+    path('my-attachments/', views.patient_attachments_view, name='patient_attachments'),
+    path('attachments/<int:attachment_id>/download/', views.download_attachment_view, name='download_attachment'),
+    path('attachments/<int:attachment_id>/delete/', views.patient_delete_attachment_view, name='patient_delete_attachment'),
 ]

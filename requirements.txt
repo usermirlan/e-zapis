@@ -31,3 +31,4 @@ django-ratelimit>=4.0,<5
 
 cloudinary
 django-cloudinary-storage
+reportlab>=4.2.0

@@ -1,0 +1,158 @@
+{% extends 'base_premium.html' %}
+{% load static %}
+
+{% block title %}Мои анализы и снимки — МедЗапись{% endblock %}
+
+{% block extra_css %}
+<style>
+  .att-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 6.5rem 1rem 4rem;
+    box-sizing: border-box;
+  }
+  .att-upload-card, .att-item-card {
+    background: var(--dark2);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+  }
+  .att-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.15rem;
+  }
+  .att-input {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--dark3);
+    color: var(--text-main);
+    font-size: 0.92rem;
+    box-sizing: border-box;
+  }
+  .att-type-pill {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: var(--primary-l);
+    color: var(--primary-d);
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="att-wrap">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
+    <div>
+      <div class="s-tag" style="margin-bottom: 0.3rem;">Электронная медкарта</div>
+      <h1 style="font-family: var(--f2); font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0;">
+        Мои анализы и снимки
+      </h1>
+    </div>
+    <a href="{% url 'my_appointments' %}" class="btn-outline-g">
+      ← Мои записи
+    </a>
+  </div>
+
+  <!-- Жаңы файл жүктөө формасы -->
+  <div class="att-upload-card" style="margin-bottom: 2rem;">
+    <h2 style="font-family: var(--f2); font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 1rem;">
+      <i class="bi bi-cloud-arrow-up" style="color: var(--primary-d);"></i> Загрузить результат анализа или снимок
+    </h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Название документа *</label>
+          <input type="text" name="title" class="att-input" placeholder="Например: Общий анализ крови" required>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Тип документа</label>
+          <select name="file_type" class="att-input">
+            <option value="analysis">Лабораторный анализ</option>
+            <option value="ultrasound">УЗИ / МРТ / КТ</option>
+            <option value="xray">Рентген / Снимок</option>
+            <option value="other">Другой мед. документ</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Привязать к приёму (необязательно)</label>
+          <select name="appointment_id" class="att-input">
+            <option value="">— Без привязки —</option>
+            {% for appt in my_appointments %}
+              <option value="{{ appt.id }}">{{ appt.time_slot.date|date:"d.m.Y" }} — {{ appt.specialist.get_full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.1rem;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Файл (PDF, JPG, PNG, DOCX до 10 МБ) *</label>
+          <input type="file" name="file" class="att-input" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" required>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Примечание для врача</label>
+          <input type="text" name="comment" class="att-input" placeholder="Краткий комментарий...">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-gold-nav" style="border: none; cursor: pointer;">
+        <i class="bi bi-upload me-1"></i> Загрузить в медкарту
+      </button>
+    </form>
+  </div>
+
+  <!-- Жүктөлгөн файлдар тизмеси -->
+  {% if attachments %}
+  <div class="att-grid">
+    {% for att in attachments %}
+    <div class="att-item-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+          <span class="att-type-pill">{{ att.get_file_type_display }}</span>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">{{ att.created_at|date:"d.m.Y" }}</span>
+        </div>
+        <h3 style="font-family: var(--f2); font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem;">
+          {{ att.title }}
+        </h3>
+        {% if att.appointment %}
+        <div style="font-size: 0.8rem; color: var(--primary-d); font-weight: 600; margin-bottom: 0.3rem;">
+          <i class="bi bi-person-badge"></i> К приёму: {{ att.appointment.specialist.get_full_name }}
+        </div>
+        {% endif %}
+        {% if att.comment %}
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">{{ att.comment }}</p>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; gap: 0.6rem; padding-top: 0.65rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'download_attachment' att.id %}" class="btn-outline-g" style="flex: 1; text-align: center;">
+          📥 Скачать файл
+        </a>
+        <form method="post" action="{% url 'patient_delete_attachment' att.id %}" style="margin: 0;" onsubmit="return confirm('Удалить этот документ?')">
+          {% csrf_token %}
+          <button type="submit" class="btn-outline-g" style="border-color: rgba(244,63,94,.45); color: var(--rose); cursor: pointer;">
+            🗑
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="att-upload-card" style="text-align: center; padding: 3.5rem 1.5rem;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🧪</div>
+    <h3 style="font-family: var(--f2); font-weight: 800; color: var(--text-main); margin-bottom: 0.4rem;">Файлов пока нет</h3>
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0;">
+      Загрузите сюда результаты анализов или снимки УЗИ — врач сможет просмотреть их прямо во время приёма.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

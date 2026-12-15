@@ -4,60 +4,150 @@
 {% block title %}Медицинский протокол | {{ appointment.patient.get_full_name }}{% endblock %}
 {% block header_title %}Оформление медицинского протокола{% endblock %}
 
+{% block extra_css %}
+<style>
+    .proto-info-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.15rem 1.25rem;
+    }
+    .proto-main-text {
+        color: #0f172a;
+    }
+    .proto-sub-text {
+        color: #64748b;
+    }
+    .proto-complaint-box {
+        background: rgba(14, 165, 233, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.22);
+        border-left: 4px solid #0ea5e9;
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+    }
+    .proto-attach-upload {
+        background: #f8fafc;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 1.15rem 1.25rem;
+    }
+    .pat-file-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.75rem 0.9rem;
+        margin-bottom: 0.65rem;
+        transition: border-color 0.2s ease;
+    }
+    .pat-file-item:hover {
+        border-color: #10b981;
+    }
+
+    html.dark-theme .proto-info-box,
+    body.dark-theme .proto-info-box,
+    body.dark-mode .proto-info-box,
+    [data-theme="dark"] .proto-info-box,
+    [data-bs-theme="dark"] .proto-info-box {
+        background: #0f172a;
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+    html.dark-theme .proto-main-text,
+    body.dark-theme .proto-main-text,
+    body.dark-mode .proto-main-text,
+    [data-theme="dark"] .proto-main-text,
+    [data-bs-theme="dark"] .proto-main-text {
+        color: #f8fafc;
+    }
+    html.dark-theme .proto-sub-text,
+    body.dark-theme .proto-sub-text,
+    body.dark-mode .proto-sub-text,
+    [data-theme="dark"] .proto-sub-text,
+    [data-bs-theme="dark"] .proto-sub-text {
+        color: #94a3b8;
+    }
+    html.dark-theme .proto-attach-upload,
+    body.dark-theme .proto-attach-upload,
+    body.dark-mode .proto-attach-upload,
+    [data-theme="dark"] .proto-attach-upload,
+    [data-bs-theme="dark"] .proto-attach-upload {
+        background: rgba(15, 23, 42, 0.7);
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+    html.dark-theme .pat-file-item,
+    body.dark-theme .pat-file-item,
+    body.dark-mode .pat-file-item,
+    [data-theme="dark"] .pat-file-item,
+    [data-bs-theme="dark"] .pat-file-item {
+        background: #0f172a;
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+</style>
+{% endblock %}
+
 {% block doctor_content %}
 <div class="container-fluid px-0">
     <div class="row g-4 mb-5">
+        <!-- Сол колонна: Протокол формасы -->
         <div class="col-lg-8">
             <div class="glass-card overflow-hidden">
                 <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-                    <h5 class="fw-bold mb-0">
-                        <i class="bi bi-file-earmark-medical me-2 text-primary"></i>Сведения о приеме
+                    <h5 class="fw-bold mb-0 proto-main-text">
+                        <i class="bi bi-file-earmark-medical me-2 text-primary"></i>Сведения о приёме
                     </h5>
                 </div>
                 <div class="card-body p-4">
-                    <div class="row g-4 mb-5 p-3 rounded-4 bg-light/50 border">
-                        <div class="col-sm-6">
-                            <div class="text-uppercase tracking-wider text-muted small fw-bold mb-2">Пациент</div>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="stat-icon-sm"
-                                    style="background: rgba(37, 99, 235, 0.1); color: var(--primary-color);">
-                                    <i class="bi bi-person"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold mb-0 text-dark">{{ appointment.patient.get_full_name }}</h6>
-                                    <a href="tel:{{ appointment.patient.phone }}"
-                                        class="text-muted small text-decoration-none">{{ appointment.patient.phone }}</a>
+                    <!-- Бейтап жана убакыт маалыматы -->
+                    <div class="proto-info-box mb-4">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-sm-6">
+                                <div class="text-uppercase tracking-wider proto-sub-text small fw-bold mb-2">Пациент</div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="stat-icon-sm"
+                                        style="background: rgba(37, 99, 235, 0.12); color: var(--primary-color);">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 proto-main-text">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</h6>
+                                        {% if appointment.patient.phone %}
+                                            <a href="tel:{{ appointment.patient.phone }}" class="proto-sub-text small text-decoration-none">
+                                                <i class="bi bi-telephone me-1"></i>{{ appointment.patient.phone }}
+                                            </a>
+                                        {% elif appointment.patient.email %}
+                                            <span class="proto-sub-text small">{{ appointment.patient.email }}</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-sm-6 text-sm-end border-sm-start">
-                            <div class="text-uppercase tracking-wider text-muted small fw-bold mb-2">Дата и время</div>
-                            <div class="fw-bold text-dark mb-2">
-                                <i class="bi bi-calendar3 me-1 text-primary"></i> {{ appointment.time_slot.date|date:"d  M Y" }}
-                                <span class="mx-2 text-muted opacity-25">|</span>
-                                <i class="bi bi-clock me-1 text-primary"></i> {{ appointment.time_slot.time|time:"H:i" }}
+                            <div class="col-sm-6 text-sm-end">
+                                <div class="text-uppercase tracking-wider proto-sub-text small fw-bold mb-2">Дата и время · Талон #{{ appointment.queue_number }}</div>
+                                <div class="fw-bold proto-main-text mb-2">
+                                    <i class="bi bi-calendar3 me-1 text-primary"></i> {{ appointment.time_slot.date|date:"d M Y" }}
+                                    <span class="mx-2 proto-sub-text opacity-50">|</span>
+                                    <i class="bi bi-clock me-1 text-primary"></i> {{ appointment.time_slot.time|time:"H:i" }}
+                                </div>
+                                <span class="badge rounded-pill px-3 py-2 bg-info-subtle text-info border border-info-subtle">
+                                    {{ appointment.get_status_display }}
+                                </span>
                             </div>
-                            <span
-                                class="badge rounded-pill px-3 py-2 bg-{{ appointment.get_status_badge_class|default:'secondary' }}-subtle text-{{ appointment.get_status_badge_class|default:'secondary' }} border border-{{ appointment.get_status_badge_class|default:'secondary' }}-subtle">
-                                {{ appointment.get_status_display }}
-                            </span>
                         </div>
                     </div>
 
                     {% if appointment.complaint %}
-                    <div class="p-3 rounded-4 mb-4 border-start border-primary border-4 bg-primary-subtle/20">
-                        <div class="text-primary small fw-bold text-uppercase tracking-wider mb-2">Жалоба пациента</div>
-                        <p class="mb-0 text-dark font-serif italic" style="font-size: 1.1rem;">"{{ appointment.complaint }}"</p>
+                    <div class="proto-complaint-box mb-4">
+                        <div class="text-info small fw-bold text-uppercase tracking-wider mb-1">
+                            <i class="bi bi-chat-left-text me-1"></i> Жалоба пациента
+                        </div>
+                        <p class="mb-0 proto-main-text fst-italic" style="font-size: 1.02rem;">«{{ appointment.complaint }}»</p>
                     </div>
                     {% endif %}
 
-                    <form method="post" class="mt-4">
+                    <form method="post" enctype="multipart/form-data" class="mt-4">
                         {% csrf_token %}
 
                         <div class="mb-4">
                             <label for="{{ form.diagnosis.id_for_label }}"
-                                class="form-label small text-uppercase tracking-wider fw-bold text-muted mb-2">
-                                Диагноз / Заключение
+                                class="form-label small text-uppercase tracking-wider fw-bold proto-sub-text mb-2">
+                                Диагноз / Заключение *
                             </label>
                             {{ form.diagnosis }}
                             {% if form.diagnosis.errors %}
@@ -65,10 +155,10 @@
                             {% endif %}
                         </div>
 
-                        <div class="mb-5">
+                        <div class="mb-4">
                             <label for="{{ form.recommendations.id_for_label }}"
-                                class="form-label small text-uppercase tracking-wider fw-bold text-muted mb-2">
-                                Рекомендации и лечение
+                                class="form-label small text-uppercase tracking-wider fw-bold proto-sub-text mb-2">
+                                Рекомендации и лечение *
                             </label>
                             {{ form.recommendations }}
                             {% if form.recommendations.errors %}
@@ -76,12 +166,40 @@
                             {% endif %}
                         </div>
 
-                        <div class="d-flex gap-3 pt-4 border-top">
+                        <!-- Кошумча медициналык файл / анализ тиркөө -->
+                        <div class="proto-attach-upload mb-4">
+                            <div class="fw-bold small proto-main-text mb-2">
+                                <i class="bi bi-paperclip text-success me-1"></i> Прикрепить файл или результат обследования (необязательно)
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <input type="text" name="attachment_title" class="form-control form-control-sm rounded-3"
+                                        placeholder="Название (напр. Протокол УЗИ)">
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="attachment_type" class="form-select form-select-sm rounded-3">
+                                        <option value="analysis">Анализ</option>
+                                        <option value="ultrasound">УЗИ / МРТ</option>
+                                        <option value="xray">Снимок</option>
+                                        <option value="other">Документ</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="file" name="attachment_file" class="form-control form-control-sm rounded-3"
+                                        accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">
+                                </div>
+                            </div>
+                            <div class="proto-sub-text mt-2" style="font-size: 0.76rem;">
+                                Загруженный файл автоматически сохранится в электронной медкарте пациента.
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3 pt-3 border-top">
                             <button type="submit" class="btn btn-success px-5 rounded-pill shadow-sm py-2 fw-bold">
                                 <i class="bi bi-check2-circle me-1"></i> Сохранить и завершить
                             </button>
                             <a href="{% url 'doctor_appointments' %}"
-                                class="btn btn-light px-4 rounded-pill py-2 text-secondary fw-semibold">
+                                class="btn btn-outline-secondary px-4 rounded-pill py-2 fw-semibold">
                                 Отмена
                             </a>
                         </div>
@@ -90,29 +208,64 @@
             </div>
         </div>
 
+        <!-- Оң колонна: Бейтаптын анализдери + Эскертме -->
         <div class="col-lg-4">
+            <!-- Бейтап жүктөгөн анализдер жана сүрөттөр -->
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0 proto-main-text">
+                        <i class="bi bi-folder2-open me-2 text-success"></i>Анализы пациента
+                    </h6>
+                    <span class="badge bg-success-subtle text-success rounded-pill">
+                        {{ patient_attachments|length }}
+                    </span>
+                </div>
+
+                {% if patient_attachments %}
+                    {% for att in patient_attachments %}
+                    <div class="pat-file-item">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <span class="badge bg-primary-subtle text-primary rounded-pill" style="font-size: 0.7rem;">
+                                {{ att.get_file_type_display }}
+                            </span>
+                            <span class="proto-sub-text" style="font-size: 0.74rem;">{{ att.created_at|date:"d.m.Y" }}</span>
+                        </div>
+                        <div class="fw-bold small proto-main-text mb-1">{{ att.title }}</div>
+                        {% if att.comment %}
+                        <div class="proto-sub-text mb-2" style="font-size: 0.78rem;">{{ att.comment }}</div>
+                        {% endif %}
+                        <a href="{% url 'download_attachment' att.id %}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold" style="font-size: 0.78rem;">
+                            <i class="bi bi-download me-1"></i> Скачать файл
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3 proto-sub-text small">
+                        <i class="bi bi-file-earmark-x d-block fs-4 mb-1 opacity-50"></i>
+                        Пациент пока не загружал анализы или снимки.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Памятка -->
             <div class="glass-card p-4">
-                <h6 class="fw-bold mb-4 text-dark"><i class="bi bi-info-circle me-2 text-primary"></i>Памятка</h6>
-                <div class="space-y-4">
-                    <div class="d-flex gap-3 mb-4">
+                <h6 class="fw-bold mb-4 proto-main-text"><i class="bi bi-info-circle me-2 text-primary"></i>Памятка</h6>
+                <div>
+                    <div class="d-flex gap-3 mb-3">
                         <div class="stat-icon-sm rounded-circle bg-success/10 text-success">
                             <i class="bi bi-check2"></i>
                         </div>
-                        <p class="small text-muted mb-0">
-                            После сохранения протокола статус записи изменится на <strong>"Завершена"</strong>.
+                        <p class="small proto-sub-text mb-0">
+                            После сохранения протокола статус записи автоматически изменится на <strong>«Завершена»</strong>.
                         </p>
                     </div>
-                    <div class="d-flex gap-3 mb-4">
+                    <div class="d-flex gap-3">
                         <div class="stat-icon-sm rounded-circle bg-primary/10 text-primary">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-file-earmark-pdf"></i>
                         </div>
-                        <p class="small text-muted mb-0">
-                            Пациент мгновенно увидит это заключение в своем личном кабинете.
+                        <p class="small proto-sub-text mb-0">
+                            Пациент сразу сможет скачать официальную <strong>PDF-справку</strong> с QR-кодом и печатью в личном кабинете.
                         </p>
-                    </div>
-                    <hr class="opacity-10 my-4">
-                    <div class="text-center py-2">
-                        <i class="bi bi-shield-lock-fill text-primary opacity-25" style="font-size: 3rem;"></i>
                     </div>
                 </div>
             </div>

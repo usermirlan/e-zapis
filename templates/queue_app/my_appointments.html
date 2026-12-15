@@ -10,6 +10,14 @@
       <div class="s-tag">Ваш кабинет</div>
       <h1 class="s-title">Мои записи</h1>
       <p class="s-desc">История ваших посещений и активных записей. Управляйте своими приемами в один клик.</p>
+      <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{% url 'patient_attachments' %}" class="btn-outline-g" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+          🧪 Мои анализы и снимки
+        </a>
+        <a href="{% url 'services' %}" class="btn-gold-nav" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+          🩺 Записаться к врачу
+        </a>
+      </div>
     </div>
 
     {% if appointments %}
@@ -24,12 +32,16 @@
             <div class="doc-verified" style="background: rgba(245,200,66,.2); color: var(--gold);">⏳ Ожидает</div>
           {% elif appointment.status == 'confirmed' %}
             <div class="doc-verified" style="background: rgba(16,185,129,.2); color: var(--emerald);">✓ Подтверждена</div>
+          {% elif appointment.status == 'arrived' %}
+            <div class="doc-verified" style="background: rgba(14,165,233,.2); color: var(--cyan);">🏥 Прибыл</div>
           {% elif appointment.status == 'in_progress' %}
             <div class="doc-verified" style="background: rgba(14,165,233,.2); color: var(--cyan);">🩺 На приёме</div>
           {% elif appointment.status == 'completed' %}
             <div class="doc-verified" style="background: rgba(59,130,246,.2); color: var(--blue);">★ Завершена</div>
           {% elif appointment.status == 'cancelled' %}
             <div class="doc-verified" style="background: rgba(244,63,94,.2); color: var(--rose);">✕ Отменена</div>
+          {% elif appointment.status == 'no_show' %}
+            <div class="doc-verified" style="background: rgba(244,63,94,.2); color: var(--rose);">✕ Неявка</div>
           {% endif %}
         </div>
         
@@ -64,7 +76,7 @@
           {% endif %}
 
           <div style="margin-top: auto; display: flex; gap: 0.8rem; flex-wrap: wrap;">
-            {% if appointment.status != 'cancelled' %}
+            {% if appointment.status != 'cancelled' and appointment.status != 'no_show' %}
               <a href="{% url 'appointment_success' appointment.id %}" class="btn-gold-nav" style="width: 100%; text-align: center;">
                 🎫 Открыть талон и QR-код
               </a>
@@ -79,7 +91,12 @@
             {% endif %}
 
             {% if appointment.medical_record %}
-              <a href="{% url 'certificate' appointment.id %}" target="_blank" class="btn-outline-g" style="flex: 1; text-align: center; border-color: var(--emerald); color: var(--emerald);">📄 Скачать справку</a>
+              <a href="{% url 'certificate' appointment.id %}" target="_blank" class="btn-outline-g" style="flex: 1; min-width: 130px; text-align: center; border-color: var(--emerald); color: var(--emerald);">
+                📄 Справка
+              </a>
+              <a href="{% url 'certificate_pdf' appointment.id %}" class="btn-outline-g" style="flex: 1; min-width: 130px; text-align: center; border-color: var(--emerald); color: var(--emerald);">
+                📥 PDF-справка
+              </a>
             {% endif %}
 
             {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
