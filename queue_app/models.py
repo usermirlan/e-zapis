@@ -94,6 +94,13 @@ class Specialist(models.Model):
         return round(sum(r.rating for r in reviews) / len(reviews), 1)
 
 
+def future_slots_q():
+    """Условие «слот ещё не начался»: будущие даты и сегодняшние слоты с временем позже текущего."""
+    from django.utils import timezone
+    now = timezone.localtime()
+    return models.Q(date__gt=now.date()) | models.Q(date=now.date(), time__gt=now.time())
+
+
 class TimeSlot(models.Model):
     specialist = models.ForeignKey(
         Specialist,
@@ -116,8 +123,33 @@ class TimeSlot(models.Model):
         status = '✓' if self.is_available else '✗'
         return f'{self.specialist.last_name} | {self.date} {self.time} [{status}]'
 
+    @property
+    def starts_at(self):
+        """Дата и время начала приёма (aware datetime в часовом поясе проекта)."""
+        from datetime import datetime
+        from django.utils import timezone
+        return timezone.make_aware(datetime.combine(self.date, self.time))
+
+    @property
+    def is_past(self):
+        """True, если время начала приёма уже наступило (записываться на него нельзя)."""
+        from django.utils import timezone
+        return self.starts_at <= timezone.now()
+
 
 class Appointment(models.Model):
+    # Допустимые переходы между статусами (конечный автомат жизненного цикла записи).
+    # Конечные статусы completed / cancelled / no_show изменить нельзя.
+    ALLOWED_TRANSITIONS = {
+        'pending':     {'confirmed', 'arrived', 'completed', 'cancelled', 'no_show'},
+        'confirmed':   {'pending', 'arrived', 'in_progress', 'completed', 'cancelled', 'no_show'},
+        'arrived':     {'in_progress', 'completed', 'cancelled'},
+        'in_progress': {'completed', 'cancelled'},
+        'completed':   set(),
+        'cancelled':   set(),
+        'no_show':     set(),
+    }
+
     STATUS_CHOICES = [
         ('pending', 'Ожидает'),
         ('confirmed', 'Подтверждена'),
@@ -194,6 +226,15 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f'Очередь №{self.queue_number} | {self.patient.get_full_name()} → {self.specialist.last_name}'
+
+    def can_change_status(self, new_status):
+        """Разрешён ли переход из текущего статуса в new_status."""
+        return new_status in self.ALLOWED_TRANSITIONS.get(self.status, set())
+
+    @property
+    def allowed_next_statuses(self):
+        """Список статусов, в которые можно перевести запись (для шаблонов)."""
+        return sorted(self.ALLOWED_TRANSITIONS.get(self.status, set()))
 
     def get_status_badge_class(self):
         """Возвращает Bootstrap класс для цвета статуса."""
@@ -458,7 +499,7 @@ class PatientPenalty(models.Model):
         related_name='penalty_record',
         verbose_name='Пациент'
     )
-    missed_count = models.PositiveIntegerField(default=1, verbose_name='Келбей калган саны (No-Show)')
+    missed_count = models.PositiveIntegerField(default=0, verbose_name='Келбей калган саны (No-Show)')
     reason = models.TextField(default='Эскертүүсүз приёмго келген жок', verbose_name='Себеби')
     is_blocked = models.BooleanField(default=False, verbose_name='Бөгөттөлгөн (Кара тизмеде)')
     blocked_until = models.DateTimeField(null=True, blank=True, verbose_name='Бөгөттүн бүтүү мөөнөтү')

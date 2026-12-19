@@ -1,0 +1,36 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="{{ theme_color }}">
+  <title>Нет подключения — МедЗапись</title>
+  <link rel="icon" type="image/png" href="{% static 'pwa/icon-192.png' %}">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           background: #f4f7fa; color: #0c2340; padding: 24px;
+           font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+    .card { background: #fff; max-width: 420px; width: 100%; text-align: center; padding: 36px 28px;
+            border-radius: 14px; border-top: 4px solid {{ theme_color }};
+            box-shadow: 0 1px 2px rgba(12,35,64,.04), 0 6px 18px rgba(12,35,64,.08); }
+    img { width: 84px; height: 84px; border-radius: 20px; }
+    h1 { font-size: 1.35rem; margin: 18px 0 8px; }
+    p { color: #334155; line-height: 1.55; margin: 0 0 22px; }
+    button { background: {{ theme_color }}; color: #fff; border: 0; border-radius: 10px;
+             padding: 12px 26px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #155e75; }
+    .hint { font-size: .85rem; color: #64748b; margin-top: 18px; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="{% static 'pwa/icon-192.png' %}" alt="МедЗапись">
+    <h1>Нет подключения к интернету</h1>
+    <p>Запись к врачу и электронная очередь работают только онлайн, чтобы вы всегда видели актуальное расписание.</p>
+    <button type="button" onclick="location.reload()">Повторить</button>
+    <p class="hint">Страница откроется автоматически, когда связь восстановится.</p>
+  </main>
+  <script>window.addEventListener('online', () => location.reload());</script>
+</body>
+</html>

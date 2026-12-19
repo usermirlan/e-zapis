@@ -21,14 +21,15 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from .models import (
     Service, Specialist, TimeSlot, Appointment, Review, Notification,
     SpecialistAbsence, FavoriteSpecialist, ClinicSetting, MedicalRecord,
-    PromoCode, WaitingList, PatientPenalty, AuditLog, MedicalAttachment, WhatsAppTemplate
+    PromoCode, WaitingList, PatientPenalty, AuditLog, MedicalAttachment, WhatsAppTemplate,
+    future_slots_q,
 )
 from .forms import BookingForm, ServiceForm, SpecialistForm, ReviewForm, MedicalRecordForm, SlotGenerationForm, ManualSlotForm
 from accounts.forms import DoctorRegisterForm, RegisterForm
 from accounts.models import CustomUser
 from .services import (
     book_slot, cancel_appointment, register_no_show, get_active_block, log_action,
-    BookingError, ACTIVE_STATUSES,
+    change_appointment_status, get_client_ip, BookingError, ACTIVE_STATUSES,
 )
 
 # ─── Вспомогательная функция ──────────────────────────────────────────────────
@@ -178,8 +179,7 @@ def specialist_detail_view(request, specialist_id):
         if date_key not in slots_by_date:
             slots_by_date[date_key] = {'slots': [], 'free_count': 0}
 
-        # Бүгүнкү өтүп кеткен убакытты текшерүү
-        slot.is_past = (slot.date == today and slot.time <= current_time)
+        # TimeSlot.is_past вычисляется свойством модели с учётом даты и времени
         slot.can_book = (slot.is_available and not slot.is_past)
 
         slots_by_date[date_key]['slots'].append(slot)
@@ -694,21 +694,17 @@ def update_appointment_status_view(request, appointment_id):
     """AJAX/POST: смена статуса записи сотрудником."""
     appointment = get_object_or_404(Appointment, pk=appointment_id)
     new_status = request.POST.get('status')
-    valid_statuses = [s[0] for s in Appointment.STATUS_CHOICES]
-
-    if new_status not in valid_statuses:
-        messages.error(request, 'Неверный статус.')
-        return redirect('admin_dashboard')
-
     old_status = appointment.status
+
+    try:
+        change_appointment_status(appointment, new_status, by_user=request.user,
+                                  ip=get_client_ip(request))
+    except BookingError as exc:
+        messages.error(request, exc.message)
+        return _safe_redirect(request, request.POST.get('next'), 'admin_dashboard')
+
     if new_status == 'cancelled':
-        if cancel_appointment(appointment, by_user=request.user):
-            _send_appointment_email(appointment, action='cancelled')
-    elif new_status == 'no_show':
-        register_no_show(appointment, by_user=request.user, ip=request.META.get('REMOTE_ADDR'))
-    else:
-        appointment.status = new_status
-        appointment.save()
+        _send_appointment_email(appointment, action='cancelled')
 
     log_action(request, 'CHANGE_STATUS',
                f'Запись №{appointment.queue_number}: {old_status} → {new_status}')
@@ -815,12 +811,11 @@ def api_specialists(request):
 
 def api_time_slots(request, specialist_id):
     specialist = get_object_or_404(Specialist, pk=specialist_id, is_active=True)
-    today = timezone.now().date()
 
     slots = TimeSlot.objects.filter(
+        future_slots_q(),
         specialist=specialist,
         is_available=True,
-        date__gte=today
     ).order_by('date', 'time')
 
     data = [
@@ -878,7 +873,7 @@ def doctor_required(view_func):
 @doctor_required
 def doctor_dashboard_view(request):
     specialist = request.user.specialist_profile
-    today = timezone.now().date()
+    today = timezone.localdate()
     week_ago = today - timezone.timedelta(days=7)
     month_ago = today - timezone.timedelta(days=30)
 
@@ -931,7 +926,7 @@ def doctor_dashboard_view(request):
 @doctor_required
 def doctor_appointments_view(request):
     specialist = request.user.specialist_profile
-    today = timezone.now().date()
+    today = timezone.localdate()
     filter_type = request.GET.get('filter', 'all')
 
     appointments = Appointment.objects.filter(
@@ -971,20 +966,20 @@ def doctor_update_status_view(request, appointment_id):
 
     if new_status in dict(Appointment.STATUS_CHOICES):
         old_status = appointment.get_status_display()
-        if new_status == 'cancelled':
-            cancel_appointment(appointment, by_user=request.user)
-        elif new_status == 'no_show':
-            penalty = register_no_show(appointment, by_user=request.user,
-                                       ip=request.META.get('REMOTE_ADDR'))
-            if penalty and penalty.is_blocked:
-                messages.warning(
-                    request,
-                    f'Пациент {appointment.patient.get_full_name()} автоматически '
-                    f'заблокирован ({penalty.missed_count} неявки).'
-                )
-        else:
-            appointment.status = new_status
-            appointment.save()
+        # Проверка допустимости перехода, отмена с освобождением слота
+        # и учёт неявок (автоблокировка после 3 неявок) — в сервисном слое
+        try:
+            penalty = change_appointment_status(appointment, new_status, by_user=request.user,
+                                                ip=get_client_ip(request))
+        except BookingError as exc:
+            messages.error(request, exc.message)
+            return _safe_redirect(request, request.META.get('HTTP_REFERER'), 'doctor_appointments')
+        if penalty and penalty.is_blocked:
+            messages.warning(
+                request,
+                f'Пациент {appointment.patient.get_full_name()} автоматически '
+                f'заблокирован ({penalty.missed_count} неявки).'
+            )
         log_action(request, 'CHANGE_STATUS',
                    f'Запись №{appointment.queue_number}: {old_status} → {appointment.get_status_display()}')
 
@@ -1032,8 +1027,8 @@ def doctor_add_medical_record_view(request, appointment_id):
     specialist = request.user.specialist_profile
     appointment = get_object_or_404(Appointment, pk=appointment_id, specialist=specialist)
 
-    if appointment.status == 'cancelled':
-        messages.error(request, "Нельзя добавить мед. запись к отмененному приему.")
+    if appointment.status in ('cancelled', 'no_show'):
+        messages.error(request, "Нельзя добавить мед. запись к отменённому приёму или неявке.")
         return redirect('doctor_appointments')
 
     if hasattr(appointment, 'medical_record'):
@@ -1064,9 +1059,9 @@ def doctor_add_medical_record_view(request, appointment_id):
                     comment=f'Загружено врачом: {specialist.get_full_name()}',
                 )
 
-            if appointment.status != 'completed':
-                appointment.status = 'completed'
-                appointment.save()
+            if appointment.can_change_status('completed'):
+                change_appointment_status(appointment, 'completed', by_user=request.user,
+                                          ip=get_client_ip(request))
 
             messages.success(request, f"Медицинская запись для {appointment.patient.get_full_name()} успешно сохранена.")
             return redirect('doctor_appointments')
@@ -1244,7 +1239,7 @@ def doctor_generate_slots_view(request):
                 except ValueError:
                     pass
             
-            today = timezone.now().date()
+            today = timezone.localdate()
             created_count = 0
             
             for day_offset in range(days):
@@ -1283,6 +1278,7 @@ def doctor_generate_slots_view(request):
         
     return render(request, 'doctor/generate_slots.html', {
         'form': form,
+        'specialist': specialist,
     })
 
 
@@ -1308,7 +1304,7 @@ def doctor_manage_slots_view(request):
     for s in slots:
         appt = getattr(s, 'appointment', None)
         s.has_active_patient = bool(appt and appt.status in ACTIVE_STATUSES)
-        s.is_past = (s.date == today and s.time <= current_time)
+        # s.is_past вычисляется свойством модели TimeSlot.is_past
         s.is_lunch_window = (
             s.is_available
             and not s.has_active_patient
@@ -1515,7 +1511,7 @@ def admin_required(view_func):
 def admin_dashboard_view(request):
     """Главный дашборд администратора."""
     from accounts.models import CustomUser
-    today = timezone.now().date()
+    today = timezone.localdate()
     week_ago = today - timezone.timedelta(days=7)
 
     # ── Stats ──
@@ -1640,7 +1636,7 @@ def admin_dashboard_view(request):
 @admin_required
 def admin_appointments_view(request):
     """Все записи с фильтрацией."""
-    today = timezone.now().date()
+    today = timezone.localdate()
     selected_date = request.GET.get('date', '')
     specialist_id = request.GET.get('specialist', '')
     status_filter = request.GET.get('status', '')
@@ -2773,7 +2769,7 @@ def admin_audit_logs_view(request):
     """Журнал безопасности и действий администраторов."""
     logs_qs = AuditLog.objects.select_related('user').all().order_by('-created_at')
     
-    q = request.GET.get('q')
+    q = request.GET.get('q', '').strip()
     if q:
         logs_qs = logs_qs.filter(
             Q(action__icontains=q) |
@@ -2862,8 +2858,8 @@ def admin_delete_whatsapp_template_view(request, template_id):
 @user_passes_test(is_staff_user, login_url='home')
 def admin_medical_attachments_view(request):
     """Список всех загруженных медицинских анализов и файлов."""
-    type_filter = request.GET.get('type')
-    q = request.GET.get('q')
+    type_filter = request.GET.get('type', '').strip()
+    q = request.GET.get('q', '').strip()
     
     attachments_qs = MedicalAttachment.objects.select_related('patient', 'appointment').all().order_by('-created_at')
     

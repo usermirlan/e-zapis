@@ -13,16 +13,36 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Rate limiting (django-ratelimit) — graceful fallback
+# Rate limiting (django-ratelimit) — с безопасным fallback на django.core.cache
 try:
     # django-ratelimit >= 4.0 устанавливается как пакет django_ratelimit
     from django_ratelimit.decorators import ratelimit
     _RATELIMIT_AVAILABLE = True
 except ImportError:
     _RATELIMIT_AVAILABLE = False
-    def ratelimit(*args, **kwargs):
-        """No-op decorator if django-ratelimit is not installed."""
-        def decorator(func): return func
+    from functools import wraps
+    from django.core.cache import cache
+
+    def ratelimit(key='ip', rate='5/m', method='POST', block=False, **_kwargs):
+        """Fallback-ограничитель частоты на django.core.cache, если django-ratelimit не установлен."""
+        count_str, period = rate.split('/')
+        limit = int(count_str)
+        window = {'s': 1, 'm': 60, 'h': 3600, 'd': 86400}[period]
+        methods = {method.upper()} if isinstance(method, str) else {m.upper() for m in method}
+
+        def decorator(func):
+            @wraps(func)
+            def wrapped(request, *args, **kwargs):
+                if request.method in methods:
+                    ip = request.META.get('REMOTE_ADDR', 'unknown')
+                    cache_key = f'rl:{func.__name__}:{ip}'
+                    hits = cache.get(cache_key, 0) + 1
+                    cache.set(cache_key, hits, timeout=window)
+                    request.limited = hits > limit
+                else:
+                    request.limited = False
+                return func(request, *args, **kwargs)
+            return wrapped
         return decorator
 
 

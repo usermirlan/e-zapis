@@ -159,7 +159,7 @@
                                     <i class="bi bi-check2-all"></i>
                                 </button>
                                 {% endif %}
-                                {% if appt.status not in 'completed cancelled' %}
+                                {% if 'cancelled' in appt.allowed_next_statuses %}
                                 <button name="status" value="cancelled" class="btn-admin btn-admin-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem;" title="Отменить">
                                     <i class="bi bi-x-circle"></i>
                                 </button>

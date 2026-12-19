@@ -658,6 +658,7 @@
   {# Блок вне <style>: страницы кладут сюда свои <style>/<link>; вложенный <style> ломал CSS #}
   {% block extra_head %}{% endblock %}
   {% block extra_css %}{% endblock %}
+{% include 'pwa/_head.html' %}
 </head>
 <body>
 <script>
@@ -1155,14 +1156,26 @@ if(nav){
 ================================================ */
 const revs = document.querySelectorAll('.reveal');
 if(revs.length > 0 && window.IntersectionObserver){
+  const revealAboveOrInView = ()=>{
+    revs.forEach(el=>{
+      if(!el.classList.contains('vis') && el.getBoundingClientRect().top < innerHeight * 1.15){
+        el.classList.add('vis');
+      }
+    });
+  };
   const ro = new IntersectionObserver(entries=>{
-    entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('vis');ro.unobserve(e.target);} });
-  },{threshold:0, rootMargin:'0px 0px 15% 0px'});  // срабатывает чуть раньше, чем блок войдёт в экран
-  // Блоки первого экрана показываем сразу, не дожидаясь срабатывания observer
+    entries.forEach(e=>{
+      if(e.isIntersecting || e.boundingClientRect.top < innerHeight * 1.15){
+        e.target.classList.add('vis');
+        ro.unobserve(e.target);
+      }
+    });
+  },{threshold:0, rootMargin:'0px 0px 15% 0px'});
   revs.forEach(el=>{
     if (el.getBoundingClientRect().top < innerHeight * 1.15) el.classList.add('vis');
     else ro.observe(el);
   });
+  window.addEventListener('scroll', revealAboveOrInView, {passive: true});
 } else {
   revs.forEach(el=>el.classList.add('vis'));
 }
@@ -1223,5 +1236,6 @@ if(revs.length > 0 && window.IntersectionObserver){
 </script>
 {% block extra_js %}{% endblock %}
 {% include 'partials/pulse_loader.html' %}
+{% include 'pwa/_install.html' %}
 </body>
 </html>

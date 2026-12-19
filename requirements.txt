@@ -1,6 +1,6 @@
 # Core
-Django==4.2.9
-djangorestframework==3.14.0
+Django==5.2.19  # LTS, поддержка до апреля 2028; Python 3.10–3.13
+djangorestframework==3.16.1
 Pillow
 
 # Auth & Social
@@ -9,15 +9,15 @@ PyJWT
 requests
 
 # API & CORS
-django-cors-headers==4.3.1
+django-cors-headers==4.9.0
 
 # WebSocket / Async
-daphne==4.0.0
-channels==4.0.0
+daphne==4.2.3
+channels==4.3.2
 
 # Server & Static
 gunicorn
-whitenoise[brotli]
+whitenoise[brotli]==6.12.0
 
 # Environment
 python-decouple

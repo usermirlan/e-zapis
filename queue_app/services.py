@@ -7,10 +7,13 @@
 * book_slot()          — бронирование слота с защитой от овербукинга;
 * cancel_appointment() — отмена записи с освобождением слота;
 * register_no_show()   — учёт неявки и автоматическая блокировка (чёрный список);
+* change_appointment_status() — единая точка смены статуса с проверкой
+                         допустимых переходов (Appointment.ALLOWED_TRANSITIONS);
 * get_active_block()   — проверка, заблокирован ли пациент.
 """
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -78,8 +81,11 @@ def book_slot(user, slot_id, complaint=''):
             if not slot.is_available:
                 raise BookingError('К сожалению, этот слот уже занят. Выберите другое время.',
                                    code='taken')
-            if slot.date < timezone.localdate():
-                raise BookingError('Этот слот уже недоступен.', code='past')
+            # Проверяется не только дата, но и время: на сегодняшний слот,
+            # время которого уже наступило, записаться нельзя
+            if slot.is_past:
+                raise BookingError('Время этого приёма уже прошло. Выберите другое время.',
+                                   code='past')
 
             if Appointment.objects.filter(
                 patient=user, specialist=slot.specialist,
@@ -127,9 +133,9 @@ def cancel_appointment(appointment, by_user=None, new_status='cancelled'):
         appt.status = new_status
         appt.save(update_fields=['status', 'updated_at'])
         if new_status == 'cancelled':
-            slot = appt.time_slot
-            # Освобождаем слот, только если приём ещё не прошёл
-            if slot.date >= timezone.localdate():
+            slot = TimeSlot.objects.select_for_update().get(pk=appt.time_slot_id)
+            # Освобождаем слот, только если время приёма ещё не наступило
+            if not slot.is_past:
                 slot.is_available = True
                 slot.save(update_fields=['is_available'])
     appointment.refresh_from_db()
@@ -168,12 +174,58 @@ def register_no_show(appointment, by_user=None, ip=None):
     return penalty
 
 
+def change_appointment_status(appointment, new_status, by_user=None, ip=None):
+    """Единая точка смены статуса записи сотрудником или врачом.
+
+    Проверяет, что переход разрешён таблицей Appointment.ALLOWED_TRANSITIONS
+    (например, нельзя вернуть завершённую или отменённую запись в работу).
+    Отмена и неявка выполняются через cancel_appointment() и register_no_show(),
+    чтобы слот освобождался, а счётчик неявок обновлялся атомарно.
+
+    Возвращает объект PatientPenalty для неявки, иначе None.
+    Бросает BookingError, если статус неизвестен или переход запрещён.
+    """
+    labels = dict(Appointment.STATUS_CHOICES)
+    if new_status not in labels:
+        raise BookingError('Неизвестный статус записи.', code='invalid_status')
+
+    with transaction.atomic():
+        appt = Appointment.objects.select_for_update().get(pk=appointment.pk)
+        if not appt.can_change_status(new_status):
+            raise BookingError(
+                f'Нельзя изменить статус «{labels[appt.status]}» на «{labels[new_status]}».',
+                code='transition')
+
+        penalty = None
+        if new_status == 'cancelled':
+            cancel_appointment(appt, by_user=by_user)
+        elif new_status == 'no_show':
+            penalty = register_no_show(appt, by_user=by_user, ip=ip)
+        else:
+            appt.status = new_status
+            appt.save(update_fields=['status', 'updated_at'])
+
+    appointment.refresh_from_db()
+    return penalty
+
+
 def get_client_ip(request):
-    """IP-адрес клиента (с учётом обратного прокси)."""
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-    if forwarded:
-        return forwarded.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR')
+    """IP-адрес клиента для журнала аудита.
+
+    Заголовок X-Forwarded-For может подделать любой клиент, поэтому ему доверяем
+    только если сайт работает за известным числом обратных прокси
+    (settings.TRUSTED_PROXY_COUNT, например 1 для Nginx). Каждый прокси дописывает
+    адрес в конец списка, поэтому адрес клиента — N-й элемент с конца.
+    Без настроенных прокси используется REMOTE_ADDR (адрес TCP-соединения).
+    """
+    remote_addr = request.META.get('REMOTE_ADDR')
+    proxies = getattr(settings, 'TRUSTED_PROXY_COUNT', 0)
+    if proxies > 0:
+        forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+        chain = [part.strip() for part in forwarded.split(',') if part.strip()]
+        if len(chain) >= proxies:
+            return chain[-proxies]
+    return remote_addr
 
 
 def log_action(request, action, details):

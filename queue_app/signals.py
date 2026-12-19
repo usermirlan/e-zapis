@@ -1,4 +1,4 @@
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from asgiref.sync import async_to_sync
 try:
@@ -6,7 +6,22 @@ try:
     CHANNELS_AVAILABLE = True
 except ImportError:
     CHANNELS_AVAILABLE = False
-from .models import Notification
+from .models import Appointment, Notification, TimeSlot
+
+
+@receiver(post_delete, sender=Appointment)
+def release_slot_on_delete(sender, instance, **kwargs):
+    """Освобождает слот при удалении записи любым способом.
+
+    Запись удаляется не только через сервисный слой: например, при удалении
+    учётной записи пациента срабатывает каскад (on_delete=CASCADE). Без этого
+    обработчика слот остался бы с is_available=False и пропал бы из расписания.
+    Прошедшие слоты не освобождаются.
+    """
+    slot = TimeSlot.objects.filter(pk=instance.time_slot_id).first()
+    if slot is not None and not slot.is_available and not slot.is_past:
+        slot.is_available = True
+        slot.save(update_fields=['is_available'])
 
 
 @receiver(post_save, sender=Notification)

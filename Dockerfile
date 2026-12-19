@@ -1,5 +1,5 @@
 # 1. Расмий Python имиджин негиз кылып алабыз
-FROM python:3.11-slim
+FROM python:3.13-slim
 
 # 2. Терминалдагы логдорду дароо көрүү үчүн жөндөөлөр
 ENV PYTHONDONTWRITEBYTECODE=1

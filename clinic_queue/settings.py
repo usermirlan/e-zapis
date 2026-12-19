@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import sys
 
 try:
     from decouple import config
@@ -44,6 +45,9 @@ if not DEBUG and SECRET_KEY.startswith('django-insecure'):
 _allowed = _cfg('ALLOWED_HOSTS', default='localhost,127.0.0.1')
 ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Сколько доверенных обратных прокси стоит перед Django (Nginx, балансировщик хостинга).
+# 0 — X-Forwarded-For игнорируется, IP для журнала аудита берётся из REMOTE_ADDR.
+TRUSTED_PROXY_COUNT = _cfg('TRUSTED_PROXY_COUNT', default=0, cast=int)
 
 # CSRF & Session Security for Production
 _csrf_origins = _cfg('CSRF_TRUSTED_ORIGINS', default='https://*.onrender.com,https://ezapis.pythonanywhere.com')
@@ -120,6 +124,10 @@ else:
             'BACKEND': _static_backend,
         },
     }
+
+# Тесты не должны зависеть от того, выполнялась ли команда collectstatic
+if len(sys.argv) > 1 and sys.argv[1] == 'test':
+    STORAGES['staticfiles']['BACKEND'] = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 
 ROOT_URLCONF = 'clinic_queue.urls'
 

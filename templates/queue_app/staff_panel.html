@@ -168,6 +168,7 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2">
                                         <li><h6 class="dropdown-header">Сменить статус</h6></li>
+                                        {% if 'pending' in appt.allowed_next_statuses %}
                                         <li>
                                             <form method="POST" action="{% url 'update_appointment_status_view' appt.id %}">
                                                 {% csrf_token %}
@@ -175,6 +176,8 @@
                                                 <button class="dropdown-item rounded-3 py-2" type="submit">Ожидание</button>
                                             </form>
                                         </li>
+                                        {% endif %}
+                                        {% if 'confirmed' in appt.allowed_next_statuses %}
                                         <li>
                                             <form method="POST" action="{% url 'update_appointment_status_view' appt.id %}">
                                                 {% csrf_token %}
@@ -182,6 +185,8 @@
                                                 <button class="dropdown-item rounded-3 py-2" type="submit">Подтверждено</button>
                                             </form>
                                         </li>
+                                        {% endif %}
+                                        {% if 'completed' in appt.allowed_next_statuses %}
                                         <li>
                                             <form method="POST" action="{% url 'update_appointment_status_view' appt.id %}">
                                                 {% csrf_token %}
@@ -189,7 +194,9 @@
                                                 <button class="dropdown-item rounded-3 py-2" type="submit">Завершено</button>
                                             </form>
                                         </li>
+                                        {% endif %}
                                         <li><hr class="dropdown-divider"></li>
+                                        {% if 'cancelled' in appt.allowed_next_statuses %}
                                         <li>
                                             <form method="POST" action="{% url 'update_appointment_status_view' appt.id %}">
                                                 {% csrf_token %}
@@ -197,6 +204,7 @@
                                                 <button class="dropdown-item text-danger rounded-3 py-2" type="submit">Отменить запись</button>
                                             </form>
                                         </li>
+                                        {% endif %}
                                     </ul>
                                 </div>
                             </div>

@@ -194,7 +194,7 @@
                                     {% if appt.status == 'pending' %}
                                     <button name="status" value="confirmed" class="btn-admin btn-admin-success" style="padding:0.25rem 0.6rem;font-size:0.72rem;" title="Подтвердить"><i class="bi bi-check2"></i></button>
                                     {% endif %}
-                                    {% if appt.status not in 'completed cancelled' %}
+                                    {% if 'cancelled' in appt.allowed_next_statuses %}
                                     <button name="status" value="cancelled" class="btn-admin btn-admin-danger" style="padding:0.25rem 0.6rem;font-size:0.72rem;" title="Отменить"><i class="bi bi-x"></i></button>
                                     {% endif %}
                                 </form>

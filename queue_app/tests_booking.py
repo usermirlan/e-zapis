@@ -257,6 +257,33 @@ class LoginRateLimitTest(TestCase):
         self.assertNotIn('evil.example.com', r['Location'])
 
 
+class RegisterRateLimitTest(TestCase):
+    """Не более 3 регистраций в минуту с одного IP-адреса."""
+
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_fourth_registration_per_minute_is_limited(self):
+        c = Client()
+        for i in range(3):
+            r = c.post('/accounts/register/', {
+                'username': f'newuser{i}', 'first_name': 'Тест', 'last_name': 'Тестов',
+                'email': f'new{i}@test.kg', 'phone': f'+99670011{i:04d}',
+                'password1': 'SecurePass123!', 'password2': 'SecurePass123!',
+            })
+            self.assertNotEqual(r.status_code, 429)
+        r = c.post('/accounts/register/', {
+            'username': 'newuser9', 'first_name': 'Тест', 'last_name': 'Тестов',
+            'email': 'new9@test.kg', 'phone': '+996700119999',
+            'password1': 'SecurePass123!', 'password2': 'SecurePass123!',
+        })
+        self.assertEqual(r.status_code, 429)
+        self.assertFalse(User.objects.filter(username='newuser9').exists())
+
+
 @unittest.skipUnless(connection.vendor == 'postgresql',
                      'Нагрузочный тест гонки требует PostgreSQL (SELECT FOR UPDATE)')
 class ConcurrentBookingTest(BaseBookingData, TransactionTestCase):
