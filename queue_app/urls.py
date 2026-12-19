@@ -50,6 +50,7 @@ urlpatterns = [
     path('api/specialists/', views.api_specialists, name='api_specialists'),
     path('api/specialists/<int:specialist_id>/slots/', views.api_time_slots, name='api_time_slots'),
     path('api/favorites/toggle/', views.api_toggle_favorite, name='api_toggle_favorite'),
+    path('api/voice-assist/', views.api_voice_assist, name='api_voice_assist'),
 
     # ─── API v1 (Для Мобильного приложения) ────────────────────────────────────
     path('api/v1/', include(router.urls)),
