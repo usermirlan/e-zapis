@@ -1,33 +1,43 @@
 <!-- PWA: кнопка «Установить приложение» (появляется, только если браузер поддерживает установку) -->
-<button type="button" id="pwa-install-btn" hidden
-        style="position:fixed;right:18px;bottom:18px;z-index:1050;display:flex;align-items:center;gap:.5rem;
-               background:#0e7490;color:#fff;border:0;border-radius:999px;padding:.7rem 1.15rem;
-               font:600 .95rem/1 'Inter',sans-serif;box-shadow:0 6px 18px rgba(12,35,64,.25);cursor:pointer;">
-  <i class="bi bi-download"></i> Установить приложение
-  <span id="pwa-install-close" aria-label="Скрыть" title="Скрыть"
-        style="margin-left:.35rem;opacity:.75;font-size:1.1rem;line-height:1;">&times;</span>
-</button>
+<div id="pwa-install-btn" hidden
+     style="position:fixed;right:18px;bottom:18px;z-index:1050;display:none;align-items:center;gap:.35rem;
+            background:#0e7490;color:#fff;border-radius:999px;padding:.2rem .35rem .2rem 1.05rem;
+            font:600 .95rem/1 'Inter',sans-serif;box-shadow:0 6px 18px rgba(12,35,64,.25);">
+  <button type="button" id="pwa-install-action"
+          style="display:inline-flex;align-items:center;gap:.5rem;background:transparent;color:#fff;
+                 border:0;padding:.5rem .25rem;font:inherit;cursor:pointer;">
+    <i class="bi bi-download"></i> Установить приложение
+  </button>
+  <button type="button" id="pwa-install-close" aria-label="Скрыть" title="Скрыть"
+          style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+                 background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:50%;
+                 font-size:1.15rem;line-height:1;cursor:pointer;">&times;</button>
+</div>
 <script>
 (function () {
-  var btn = document.getElementById('pwa-install-btn');
+  var wrap = document.getElementById('pwa-install-btn');
+  var actionBtn = document.getElementById('pwa-install-action');
+  var closeBtn = document.getElementById('pwa-install-close');
   var KEY = 'ezapis-pwa-dismissed';
   var deferred = null;
+  function show() { wrap.hidden = false; wrap.style.display = 'flex'; }
+  function hide() { wrap.hidden = true; wrap.style.display = 'none'; }
   function dismissed() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    if (!dismissed()) btn.hidden = false;
+    if (!dismissed()) show();
   });
-  btn.addEventListener('click', function (e) {
-    if (e.target.id === 'pwa-install-close') {
-      btn.hidden = true;
-      try { localStorage.setItem(KEY, '1'); } catch (err) {}
-      return;
-    }
-    if (!deferred) return;
+  closeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    hide();
+    try { localStorage.setItem(KEY, '1'); } catch (err) {}
+  });
+  actionBtn.addEventListener('click', function () {
+    if (!deferred) { hide(); return; }
     deferred.prompt();
-    deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+    deferred.userChoice.finally(function () { deferred = null; hide(); });
   });
-  window.addEventListener('appinstalled', function () { btn.hidden = true; });
+  window.addEventListener('appinstalled', hide);
 })();
 </script>
