@@ -1141,12 +1141,50 @@ def doctor_patients_view(request):
 @doctor_required
 def doctor_notifications_view(request):
     specialist = request.user.specialist_profile
-    notifications = Notification.objects.filter(
-        user=request.user
-    ).select_related('appointment').order_by('-created_at')[:50]
+    today = timezone.localdate()
+    yesterday = today - timedelta(days=1)
+
+    base_qs = Notification.objects.filter(user=request.user)
+    notifications = list(
+        base_qs.select_related(
+            'appointment', 'appointment__patient', 'appointment__time_slot', 'appointment__service'
+        ).order_by('-created_at')[:60]
+    )
+
+    total_count = len(notifications)
+    unread_count = sum(1 for n in notifications if not n.is_read)
+    new_appt_count = sum(1 for n in notifications if n.notification_type == 'new_appointment')
+    status_count = sum(1 for n in notifications if n.notification_type == 'status_update')
+    cancelled_count = sum(1 for n in notifications if n.notification_type == 'cancelled')
+
+    # Группировка по дате: Сегодня / Вчера / Ранее
+    grouped_notifications = []
+    buckets = {'today': [], 'yesterday': [], 'earlier': []}
+    for n in notifications:
+        local_date = timezone.localtime(n.created_at).date()
+        if local_date == today:
+            buckets['today'].append(n)
+        elif local_date == yesterday:
+            buckets['yesterday'].append(n)
+        else:
+            buckets['earlier'].append(n)
+
+    if buckets['today']:
+        grouped_notifications.append(('Сегодня', buckets['today']))
+    if buckets['yesterday']:
+        grouped_notifications.append(('Вчера', buckets['yesterday']))
+    if buckets['earlier']:
+        grouped_notifications.append(('Ранее', buckets['earlier']))
 
     return render(request, 'doctor/doctor_notifications.html', {
+        'specialist': specialist,
         'notifications': notifications,
+        'grouped_notifications': grouped_notifications,
+        'total_count': total_count,
+        'unread_count': unread_count,
+        'new_appt_count': new_appt_count,
+        'status_count': status_count,
+        'cancelled_count': cancelled_count,
     })
 
 
