@@ -830,16 +830,6 @@ def api_time_slots(request, specialist_id):
     return JsonResponse({'slots': data, 'specialist_id': specialist_id})
 
 
-def api_voice_assist(request):
-    """GET/POST /api/voice-assist/?q=... — подбор врача и свободных слотов по голосовой жалобе."""
-    from .voice_assistant import analyze_voice_query
-
-    q = (request.GET.get('q') or request.POST.get('q') or '').strip()
-    lang = getattr(request, 'LANGUAGE_CODE', 'ru') or 'ru'
-    result = analyze_voice_query(q, lang_code=lang)
-    return JsonResponse(result)
-
-
 @login_required
 @require_POST
 def api_toggle_favorite(request):
