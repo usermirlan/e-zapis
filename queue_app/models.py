@@ -207,18 +207,17 @@ class Appointment(models.Model):
         verbose_name_plural = 'Записи'
         ordering = ['-created_at']
 
-    def save(self, *args, **kwargs):
-        # Суточный номер очереди: порядковый номер записи к данному врачу на данную дату.
-        # Вызывается внутри транзакции services.book_slot() при заблокированной строке врача,
-        # поэтому два параллельных запроса не получат одинаковый номер.
-        if not self.pk:  # Только при создании новой записи
-            day = self.time_slot.date
-            last = Appointment.objects.filter(
-                specialist=self.specialist,
-                time_slot__date=day
-            ).aggregate(m=models.Max('queue_number'))['m']
-            self.queue_number = (last or 0) + 1
+    @classmethod
+    def next_queue_number(cls, specialist_id, day):
+        """Бронирование и перенос вызывают этот метод под блокировкой врача."""
+        last = cls.objects.filter(
+            specialist_id=specialist_id, time_slot__date=day,
+        ).aggregate(m=models.Max('queue_number'))['m']
+        return (last or 0) + 1
 
+    def save(self, *args, **kwargs):
+        if not self.pk:
+            self.queue_number = self.next_queue_number(self.specialist_id, self.time_slot.date)
             self.time_slot.is_available = False
             self.time_slot.save()
 

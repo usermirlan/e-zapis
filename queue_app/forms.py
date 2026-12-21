@@ -23,6 +23,12 @@ class BookingForm(forms.Form):
         return complaint
 
 
+class RescheduleForm(forms.Form):
+    new_slot_id = forms.IntegerField(min_value=1, max_value=2**63 - 1)
+    # Старые открытые формы не передают исходный слот.
+    current_slot_id = forms.IntegerField(min_value=1, max_value=2**63 - 1, required=False)
+
+
 class ServiceForm(forms.ModelForm):
     class Meta:
         model = Service

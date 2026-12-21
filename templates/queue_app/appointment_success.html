@@ -200,12 +200,25 @@
     font-weight: 700;
     padding: .35rem .85rem;
     border-radius: 50px;
+    color: #92400e;
+    background: #fef3c7;
   }
+
+  .ticket-status-pill[data-status="confirmed"],
+  .ticket-status-pill[data-status="arrived"],
+  .ticket-status-pill[data-status="in_progress"] {
+    color: #075985;
+    background: #e0f2fe;
+  }
+
+  .ticket-status-pill[data-status="completed"] { color: #065f46; background: #d1fae5; }
+  .ticket-status-pill[data-status="cancelled"],
+  .ticket-status-pill[data-status="no_show"] { color: #991b1b; background: #fee2e2; }
 
   .live-dot-pulse {
     width: 8px;
     height: 8px;
-    background: #10b981;
+    background: currentColor;
     border-radius: 50%;
     display: inline-block;
     animation: blinkDot 1.5s infinite;
@@ -366,8 +379,11 @@
         <div>
           <div class="ticket-number-lbl">Ваш номер в очереди</div>
           <div class="ticket-number-big">#{{ appointment.queue_number }}</div>
-          <span class="ticket-status-pill bg-warning-subtle text-warning border border-warning-subtle" id="liveStatus">
-            <span class="live-dot-pulse"></span> {{ appointment.get_status_display }}
+          <span class="ticket-status-pill" id="liveStatus" role="status"
+                data-status="{{ appointment.status }}" data-slot="{{ appointment.time_slot_id }}"
+                data-url="{% url 'api_appointment_status' appointment.id %}">
+            {% if is_active %}<span class="live-dot-pulse"></span>{% endif %}
+            <span id="statusLabel">{{ appointment.get_status_display }}</span>
           </span>
         </div>
 
@@ -423,34 +439,47 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if is_active %}
 <script>
-  const appointmentId = "{{ appointment.id }}";
-  const statusMap = {
-    'pending': { text: 'Ожидает приёма', class: 'bg-warning-subtle text-warning border-warning-subtle' },
-    'confirmed': { text: 'Подтверждено', class: 'bg-primary-subtle text-primary border-primary-subtle' },
-    'arrived': { text: 'Пациент прибыл', class: 'bg-info-subtle text-info border-info-subtle' },
-    'in_progress': { text: 'На приёме', class: 'bg-info-subtle text-info border-info-subtle' },
-    'completed': { text: 'Приём завершён', class: 'bg-success-subtle text-success border-success-subtle' },
-    'cancelled': { text: 'Отменено', class: 'bg-danger-subtle text-danger border-danger-subtle' },
-    'no_show': { text: 'Не явился', class: 'bg-secondary-subtle text-secondary border-secondary-subtle' }
-  };
+  (() => {
+    const badge = document.getElementById('liveStatus');
+    const label = document.getElementById('statusLabel');
+    const dot = badge.querySelector('.live-dot-pulse');
 
-  function checkStatus() {
-    fetch(`/api/appointments/${appointmentId}/status/`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.status) {
-          const statusEl = document.getElementById('liveStatus');
-          const info = statusMap[data.status] || { text: data.status_display, class: 'bg-light text-dark' };
-          if (statusEl.innerText.trim() !== info.text) {
-            statusEl.innerHTML = `<span class="live-dot-pulse"></span> ${info.text}`;
-            statusEl.className = 'ticket-status-pill ' + info.class;
+    async function checkStatus() {
+      if (!document.hidden) {
+        try {
+          const response = await fetch(badge.dataset.url, { cache: 'no-store' });
+          if ([401, 403, 404].includes(response.status)) {
+            label.textContent = 'Талон недоступен. Обновите страницу.';
+            dot.remove();
+            return;
           }
+          if (response.ok) {
+            const data = await response.json();
+            if (String(data.time_slot_id) !== badge.dataset.slot) {
+              // В другой вкладке изменились дата, время и, возможно, номер талона.
+              window.location.reload();
+              return;
+            }
+            if (badge.dataset.status !== data.status) {
+              badge.dataset.status = data.status;
+              label.textContent = data.status_display;
+            }
+            if (!data.active) {
+              dot.remove();
+              return;
+            }
+          }
+        } catch {
+          // После временного сбоя сети повторим запрос без перекрытия запросов.
         }
-      })
-      .catch(() => {});
-  }
+      }
+      setTimeout(checkStatus, 5000);
+    }
 
-  setInterval(checkStatus, 5000);
+    setTimeout(checkStatus, 5000);
+  })();
 </script>
+{% endif %}
 {% endblock %}

@@ -5,6 +5,7 @@
 для веб-интерфейса и REST API:
 
 * book_slot()          — бронирование слота с защитой от овербукинга;
+* reschedule_appointment() — перенос записи с сохранением или заменой номера;
 * cancel_appointment() — отмена записи с освобождением слота;
 * register_no_show()   — учёт неявки и автоматическая блокировка (чёрный список);
 * change_appointment_status() — единая точка смены статуса с проверкой
@@ -15,9 +16,13 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from .models import Appointment, AuditLog, PatientPenalty, Specialist, TimeSlot
+from .models import (
+    Appointment, AuditLog, PatientPenalty, Specialist, SpecialistAbsence, TimeSlot,
+    future_slots_q,
+)
 
 # Сколько неявок подряд приводит к блокировке и на какой срок
 NO_SHOW_LIMIT = 3
@@ -51,77 +56,129 @@ def get_active_block(user):
     return penalty
 
 
-def book_slot(user, slot_id, complaint=''):
-    """Атомарно бронирует временной слот для пациента.
+def available_slots(specialist):
+    """Доступные окна с учётом выходных, отпусков и больничных врача."""
+    absences = SpecialistAbsence.objects.filter(
+        specialist=specialist, start_date__lte=OuterRef('date'), end_date__gte=OuterRef('date'))
+    # Отменённый талон с историей лечения нельзя заменить новой записью.
+    reusable = Q(appointment__isnull=True) | Q(
+        appointment__status__in=('cancelled', 'no_show'),
+        appointment__medical_record__isnull=True, appointment__review__isnull=True,
+        appointment__attachments__isnull=True,
+    )
+    return TimeSlot.objects.filter(
+        future_slots_q(), ~Exists(absences), reusable, specialist=specialist, is_available=True,
+        specialist__is_active=True, specialist__service__is_active=True,
+    ).order_by('date', 'time')
 
-    Защита от овербукинга (race condition) реализована на трёх уровнях:
-      1) транзакция transaction.atomic — все изменения применяются целиком или не применяются;
-      2) пессимистическая блокировка SELECT ... FOR UPDATE строки врача и строки слота —
-         параллельные запросы к одному врачу выполняются строго по очереди
-         (это же гарантирует уникальность суточного номера очереди);
-      3) ограничение UNIQUE на уровне СУБД (OneToOneField time_slot) — последний барьер:
-         при его срабатывании IntegrityError преобразуется в понятную ошибку.
-    """
+
+def _check_patient(user):
     if get_active_block(user):
         raise BookingError(
             'Онлайн-запись для вашей учётной записи временно заблокирована из-за неявок. '
             'Обратитесь в регистратуру.', code='blocked')
 
+
+def _prepare_slot(user, slot, *, moving=None):
+    """Проверки под блокировками врача и слота, общие для записи и переноса."""
+    if not slot.is_available:
+        raise BookingError('Этот слот уже занят. Выберите другое время.', code='taken')
+    if slot.is_past:
+        raise BookingError('Время этого приёма уже прошло. Выберите другое время.', code='past')
+    if (not slot.specialist.is_active or not slot.specialist.service.is_active
+            or SpecialistAbsence.objects.filter(
+                specialist_id=slot.specialist_id, start_date__lte=slot.date,
+                end_date__gte=slot.date).exists()):
+        raise BookingError('Врач недоступен в выбранный день.', code='unavailable')
+
+    conflicts = Appointment.objects.filter(
+        patient=user, specialist_id=slot.specialist_id,
+        time_slot__date=slot.date, status__in=ACTIVE_STATUSES,
+    )
+    if moving is not None:
+        conflicts = conflicts.exclude(pk=moving.pk)
+    if conflicts.exists():
+        raise BookingError(
+            f'Вы уже записаны к {slot.specialist.get_full_name()} на '
+            f'{slot.date:%d.%m.%Y}. Выберите другой день.', code='duplicate')
+
+    # После отмены OneToOne всё ещё занят. Не удаляем медицинские данные каскадом.
+    old = Appointment.objects.filter(time_slot=slot).first()
+    if old is not None:
+        if (old.status not in ('cancelled', 'no_show') or hasattr(old, 'medical_record')
+                or hasattr(old, 'review') or old.attachments.exists()):
+            raise BookingError('Этот слот уже занят. Выберите другое время.', code='taken')
+        AuditLog.objects.create(
+            user=user, action='ARCHIVE_CANCELLED',
+            details=(f'Слот #{slot.pk} ({slot.date} {slot.time}) повторно забронирован; '
+                     f'удалена запись #{old.pk}, талон №{old.queue_number} ({old.status})'),
+        )
+        old.delete()
+
+
+def book_slot(user, slot_id, complaint=''):
+    """Блокируем врача до слота, как и при переносе. OneToOne страхует от двойной брони."""
+    _check_patient(user)
     try:
         with transaction.atomic():
+            specialist = (Specialist.objects.select_for_update(of=('self',))
+                          .select_related('service').filter(time_slots__pk=slot_id).first())
+            if specialist is None:
+                raise BookingError('Слот не найден.', code='not_found')
             slot = (TimeSlot.objects.select_for_update()
-                    .select_related('specialist__service')
-                    .filter(pk=slot_id).first())
+                    .filter(pk=slot_id, specialist=specialist).first())
             if slot is None:
                 raise BookingError('Слот не найден.', code='not_found')
-
-            # Блокируем строку врача: все брони к одному врачу сериализуются
-            Specialist.objects.select_for_update().filter(pk=slot.specialist_id).first()
-
-            if not slot.is_available:
-                raise BookingError('К сожалению, этот слот уже занят. Выберите другое время.',
-                                   code='taken')
-            # Проверяется не только дата, но и время: на сегодняшний слот,
-            # время которого уже наступило, записаться нельзя
-            if slot.is_past:
-                raise BookingError('Время этого приёма уже прошло. Выберите другое время.',
-                                   code='past')
-
-            if Appointment.objects.filter(
-                patient=user, specialist=slot.specialist,
-                time_slot__date=slot.date, status__in=ACTIVE_STATUSES,
-            ).exists():
-                raise BookingError(
-                    f'Вы уже записаны к {slot.specialist.get_full_name()} на '
-                    f'{slot.date.strftime("%d.%m.%Y")}. Чтобы изменить запись, '
-                    f'сначала отмените предыдущую.', code='duplicate')
-
-            # Слот мог освободиться после отмены: старая отменённая запись всё ещё
-            # связана с ним (OneToOne). Фиксируем её в журнале аудита и удаляем.
-            old = Appointment.objects.filter(time_slot=slot).first()
-            if old is not None:
-                if old.status not in ('cancelled', 'no_show'):
-                    raise BookingError('К сожалению, этот слот уже занят. Выберите другое время.',
-                                       code='taken')
-                AuditLog.objects.create(
-                    user=user, action='ARCHIVE_CANCELLED',
-                    details=(f'Слот #{slot.pk} ({slot.date} {slot.time}) повторно забронирован; '
-                             f'отменённая запись №{old.queue_number} пациента '
-                             f'{old.patient.get_full_name()} удалена'),
-                )
-                old.delete()
-
-            appointment = Appointment.objects.create(
-                patient=user,
-                service=slot.specialist.service,
-                specialist=slot.specialist,
-                time_slot=slot,
-                complaint=complaint or '',
+            slot.specialist = specialist
+            _prepare_slot(user, slot)
+            return Appointment.objects.create(
+                patient=user, service=specialist.service, specialist=specialist,
+                time_slot=slot, complaint=complaint or '',
             )
-    except IntegrityError:
-        raise BookingError('К сожалению, этот слот уже занят. Выберите другое время.', code='taken')
+    except IntegrityError as exc:
+        raise BookingError('Этот слот уже занят. Выберите другое время.', code='taken') from exc
 
-    return appointment
+
+def reschedule_appointment(user, appointment, new_slot_id):
+    """Переносит запись того же пациента к тому же врачу без потери исходного слота."""
+    _check_patient(user)
+    try:
+        with transaction.atomic():
+            specialist = (Specialist.objects.select_for_update(of=('self',))
+                          .select_related('service').filter(pk=appointment.specialist_id).first())
+            if specialist is None:
+                raise BookingError('Запись уже изменилась. Обновите страницу.', code='changed')
+            # Статус и время могли измениться после открытия формы или пока ждали блокировку.
+            current = Appointment.objects.select_for_update().filter(
+                pk=appointment.pk, patient=user, specialist=specialist,
+                time_slot_id=appointment.time_slot_id, status__in=('pending', 'confirmed'),
+            ).first()
+            if current is None:
+                raise BookingError('Запись уже изменилась. Обновите страницу.', code='changed')
+
+            slots = (TimeSlot.objects.select_for_update().filter(
+                specialist=specialist, pk__in=[current.time_slot_id, new_slot_id],
+            ).order_by('pk').in_bulk())
+            old_slot = slots.get(current.time_slot_id)
+            new_slot = slots.get(new_slot_id)
+            if old_slot is None or old_slot.is_past:
+                raise BookingError('Время приёма уже прошло.', code='past')
+            if new_slot is None or new_slot.pk == old_slot.pk:
+                raise BookingError('Выберите другое время у этого врача.', code='not_found')
+            new_slot.specialist = specialist
+            _prepare_slot(user, new_slot, moving=current)
+
+            if old_slot.date != new_slot.date:
+                current.queue_number = Appointment.next_queue_number(specialist.pk, new_slot.date)
+            current.time_slot = new_slot
+            current.save(update_fields=['time_slot', 'queue_number', 'updated_at'])
+            old_slot.is_available = True
+            old_slot.save(update_fields=['is_available'])
+            new_slot.is_available = False
+            new_slot.save(update_fields=['is_available'])
+            return current
+    except IntegrityError as exc:
+        raise BookingError('Этот слот уже занят. Выберите другое время.', code='taken') from exc
 
 
 def cancel_appointment(appointment, by_user=None, new_status='cancelled'):

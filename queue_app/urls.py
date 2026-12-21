@@ -49,6 +49,7 @@ urlpatterns = [
     path('api/services/', views.api_services, name='api_services'),
     path('api/specialists/', views.api_specialists, name='api_specialists'),
     path('api/specialists/<int:specialist_id>/slots/', views.api_time_slots, name='api_time_slots'),
+    path('api/appointments/<int:appointment_id>/status/', views.api_appointment_status, name='api_appointment_status'),
     path('api/favorites/toggle/', views.api_toggle_favorite, name='api_toggle_favorite'),
 
     # ─── API v1 (Для Мобильного приложения) ────────────────────────────────────

@@ -4,7 +4,8 @@ from rest_framework.decorators import action
 from django.shortcuts import get_object_or_404
 import datetime
 
-from .models import Service, Specialist, TimeSlot, Appointment, future_slots_q
+from .models import Service, Specialist, Appointment
+from .services import available_slots
 from .serializers import (
     ServiceSerializer, 
     SpecialistSerializer, 
@@ -30,13 +31,7 @@ class SpecialistViewSet(viewsets.ReadOnlyModelViewSet):
     def slots(self, request, pk=None):
         """Получить доступные слоты для конкретного врача"""
         specialist = self.get_object()
-        # Только ещё не начавшиеся слоты (с учётом текущего времени)
-        slots = TimeSlot.objects.filter(
-            future_slots_q(),
-            specialist=specialist,
-            is_available=True
-        ).order_by('date', 'time')
-        
+        slots = available_slots(specialist)
         serializer = TimeSlotSerializer(slots, many=True)
         return Response(serializer.data)
 

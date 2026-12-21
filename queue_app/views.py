@@ -5,12 +5,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponse, FileResponse, Http404
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
 from django.utils import timezone
 from django.core.paginator import Paginator
 from django.core.mail import send_mail
 from django.conf import settings
-from django.db.models import Q, Avg, Count, Prefetch
+from django.db.models import Q, Avg, Count, Exists, OuterRef, Prefetch
 from django.core.exceptions import PermissionDenied
 from django.views.generic import TemplateView, View, CreateView, UpdateView
 from django.contrib.auth.mixins import UserPassesTestMixin
@@ -22,13 +23,16 @@ from .models import (
     Service, Specialist, TimeSlot, Appointment, Review, Notification,
     SpecialistAbsence, FavoriteSpecialist, ClinicSetting, MedicalRecord,
     PromoCode, WaitingList, PatientPenalty, AuditLog, MedicalAttachment, WhatsAppTemplate,
-    future_slots_q,
 )
-from .forms import BookingForm, ServiceForm, SpecialistForm, ReviewForm, MedicalRecordForm, SlotGenerationForm, ManualSlotForm
+from .forms import (
+    BookingForm, RescheduleForm, ServiceForm, SpecialistForm, ReviewForm,
+    MedicalRecordForm, SlotGenerationForm, ManualSlotForm,
+)
 from accounts.forms import DoctorRegisterForm, RegisterForm
 from accounts.models import CustomUser
 from .services import (
-    book_slot, cancel_appointment, register_no_show, get_active_block, log_action,
+    available_slots, book_slot, reschedule_appointment, cancel_appointment,
+    register_no_show, get_active_block, log_action,
     change_appointment_status, get_client_ip, BookingError, ACTIVE_STATUSES,
 )
 
@@ -148,9 +152,7 @@ def specialist_detail_view(request, specialist_id):
         is_active=True
     )
 
-    now_local = timezone.localtime()
-    today = now_local.date()
-    current_time = now_local.time()
+    today = timezone.localdate()
 
     # ── Отсутствия (отпуск, больничный) специалиста ──
     absences = SpecialistAbsence.objects.filter(
@@ -171,6 +173,8 @@ def specialist_detail_view(request, specialist_id):
         date__gte=today
     ).exclude(
         date__in=absent_dates
+    ).annotate(
+        can_book=Exists(available_slots(specialist).filter(pk=OuterRef('pk')))
     ).order_by('date', 'time')
 
     slots_by_date = {}
@@ -178,9 +182,6 @@ def specialist_detail_view(request, specialist_id):
         date_key = slot.date
         if date_key not in slots_by_date:
             slots_by_date[date_key] = {'slots': [], 'free_count': 0}
-
-        # TimeSlot.is_past вычисляется свойством модели с учётом даты и времени
-        slot.can_book = (slot.is_available and not slot.is_past)
 
         slots_by_date[date_key]['slots'].append(slot)
         if slot.can_book:
@@ -273,10 +274,31 @@ def booking_view(request, slot_id):
 
 
 @login_required
+@never_cache
 def appointment_success_view(request, appointment_id):
     appointment = get_object_or_404(Appointment, pk=appointment_id, patient=request.user)
     return render(request, 'queue_app/appointment_success.html', {
         'appointment': appointment,
+        'is_active': appointment.status in ACTIVE_STATUSES,
+    })
+
+
+@require_GET
+@never_cache
+def api_appointment_status(request, appointment_id):
+    """Минимальные данные для открытого талона, только для его владельца."""
+    if not request.user.is_authenticated:
+        return JsonResponse({'detail': 'Необходим вход.'}, status=401)
+    appointment = Appointment.objects.only('status', 'time_slot_id').filter(
+        pk=appointment_id, patient=request.user,
+    ).first()
+    if appointment is None:
+        return JsonResponse({'detail': 'Запись не найдена.'}, status=404)
+    return JsonResponse({
+        'status': appointment.status,
+        'status_display': appointment.get_status_display(),
+        'active': appointment.status in ACTIVE_STATUSES,
+        'time_slot_id': appointment.time_slot_id,
     })
 
 
@@ -341,8 +363,6 @@ def cancel_appointment_view(request, appointment_id):
 @login_required
 def reschedule_appointment_view(request, appointment_id):
     """Перенос активной записи пациента на другое свободное время того же врача."""
-    from django.db import transaction
-
     appointment = get_object_or_404(
         Appointment.objects.select_related('specialist', 'service', 'time_slot'),
         pk=appointment_id,
@@ -353,78 +373,34 @@ def reschedule_appointment_view(request, appointment_id):
         messages.error(request, 'Перенести можно только активную запись.')
         return redirect('my_appointments')
 
-    if get_active_block(request.user):
-        messages.error(request, 'Онлайн-запись для вашей учётной записи временно ограничена.')
-        return redirect('my_appointments')
-
-    now_local = timezone.localtime()
-    today = now_local.date()
-    current_time = now_local.time()
     old_slot = appointment.time_slot
-
-    # Өтүп кеткен приёмду жылдырууга болбойт
-    if old_slot.date < today or (old_slot.date == today and old_slot.time <= current_time):
+    specialist = appointment.specialist
+    if old_slot.is_past:
         messages.error(request, 'Время этого приёма уже прошло, перенос невозможен.')
         return redirect('my_appointments')
 
-    specialist = appointment.specialist
-
-    # Врач жок күндөрдү (отпуск, больничный) чыгарабыз
-    absences = SpecialistAbsence.objects.filter(specialist=specialist, end_date__gte=today)
-    absent_dates = set()
-    for absence in absences:
-        cur = absence.start_date
-        while cur <= absence.end_date:
-            if cur >= today:
-                absent_dates.add(cur)
-            cur += timedelta(days=1)
-
     if request.method == 'POST':
-        new_slot_id = request.POST.get('new_slot_id')
-        if not new_slot_id:
+        form = RescheduleForm(request.POST)
+        if not form.is_valid():
             messages.error(request, 'Пожалуйста, выберите новое время.')
             return redirect('reschedule_appointment', appointment_id=appointment.id)
+        original_id = form.cleaned_data['current_slot_id']
+        if original_id is not None and original_id != old_slot.pk:
+            messages.error(request, 'Запись уже изменилась. Проверьте актуальное время.')
+            return redirect('my_appointments')
 
-        with transaction.atomic():
-            new_slot = get_object_or_404(
-                TimeSlot.objects.select_for_update(),
-                pk=new_slot_id,
-                specialist=specialist
-            )
-            old_slot_locked = TimeSlot.objects.select_for_update().get(pk=old_slot.pk)
+        old_number = appointment.queue_number
+        try:
+            appointment = reschedule_appointment(
+                request.user, appointment, form.cleaned_data['new_slot_id'])
+        except BookingError as exc:
+            messages.error(request, exc.message)
+            if exc.code in ('blocked', 'past', 'changed'):
+                return redirect('my_appointments')
+            return redirect('reschedule_appointment', appointment_id=appointment.id)
 
-            is_past = (new_slot.date < today) or (new_slot.date == today and new_slot.time <= current_time)
-            if not new_slot.is_available or is_past or new_slot.date in absent_dates:
-                messages.error(request, 'К сожалению, выбранное время уже занято или недоступно.')
-                return redirect('reschedule_appointment', appointment_id=appointment.id)
-
-            # Башка күнгө жылдырса, ал күнү ошол врачка башка активдүү жазылуу жок экенин текшеребиз
-            if new_slot.date != old_slot_locked.date:
-                conflict = Appointment.objects.filter(
-                    patient=request.user,
-                    specialist=specialist,
-                    time_slot__date=new_slot.date,
-                    status__in=ACTIVE_STATUSES
-                ).exclude(pk=appointment.pk).exists()
-                if conflict:
-                    messages.warning(
-                        request,
-                        f'У вас уже есть запись к этому врачу на {new_slot.date.strftime("%d.%m.%Y")}.'
-                    )
-                    return redirect('reschedule_appointment', appointment_id=appointment.id)
-
-            old_dt_str = f'{old_slot_locked.date.strftime("%d.%m.%Y")} в {old_slot_locked.time.strftime("%H:%M")}'
-
-            # Эски слотту бошотуп, жаңы слотту ээлейбиз
-            old_slot_locked.is_available = True
-            old_slot_locked.save(update_fields=['is_available'])
-
-            new_slot.is_available = False
-            new_slot.save(update_fields=['is_available'])
-
-            appointment.time_slot = new_slot
-            appointment.save(update_fields=['time_slot'])
-
+        new_slot = appointment.time_slot
+        old_dt_str = f'{old_slot.date:%d.%m.%Y} в {old_slot.time:%H:%M}'
         # Врачка билдирүү жөнөтөбүз
         if specialist.user:
             Notification.objects.create(
@@ -440,9 +416,9 @@ def reschedule_appointment_view(request, appointment_id):
         log_action(
             request,
             'RESCHEDULE_APPOINTMENT',
-            f'Талон №{appointment.queue_number}: {old_dt_str} → {new_slot.date} {new_slot.time}'
+            f'Талон №{old_number}: {old_dt_str} → №{appointment.queue_number}: {new_slot.date} {new_slot.time}'
         )
-        _send_appointment_email(appointment, action='created')
+        _send_appointment_email(appointment, action='rescheduled')
 
         messages.success(
             request,
@@ -451,28 +427,22 @@ def reschedule_appointment_view(request, appointment_id):
         )
         return redirect('my_appointments')
 
-    # GET: Врачтын бош убакыттарын күндөр боюнча топтоо
-    available_slots = TimeSlot.objects.filter(
-        specialist=specialist,
-        is_available=True,
-        date__gte=today
-    ).exclude(
-        date__in=absent_dates
-    ).exclude(
-        pk=old_slot.pk
-    ).order_by('date', 'time')
+    if get_active_block(request.user):
+        messages.error(request, 'Онлайн-запись для вашей учётной записи временно ограничена.')
+        return redirect('my_appointments')
 
+    booked_days = Appointment.objects.filter(
+        patient=request.user, specialist=specialist, status__in=ACTIVE_STATUSES,
+    ).exclude(pk=appointment.pk).values('time_slot__date')
     slots_by_date = {}
-    for s in available_slots:
-        if s.date == today and s.time <= current_time:
-            continue
-        slots_by_date.setdefault(s.date, []).append(s)
+    for slot in available_slots(specialist).exclude(pk=old_slot.pk).exclude(date__in=booked_days):
+        slots_by_date.setdefault(slot.date, []).append(slot)
 
     return render(request, 'queue_app/reschedule_appointment.html', {
         'appointment': appointment,
         'specialist': specialist,
         'slots_by_date': slots_by_date,
-        'today': today,
+        'today': timezone.localdate(),
     })
 
 
@@ -719,7 +689,7 @@ def update_appointment_status_view(request, appointment_id):
 # ─── Email-уведомления ────────────────────────────────────────────────────────
 
 def _send_appointment_email(appointment, action='created'):
-    """Отправляет email пациенту при создании или отмене записи."""
+    """Отправляет email пациенту при создании, переносе или отмене записи."""
     patient = appointment.patient
     if not patient.email:
         return
@@ -728,11 +698,12 @@ def _send_appointment_email(appointment, action='created'):
     slot_date = appointment.time_slot.date.strftime('%d.%m.%Y')
     slot_time = appointment.time_slot.time.strftime('%H:%M')
 
-    if action == 'created':
-        subject = f'МедЗапись — Запись №{appointment.queue_number} подтверждена'
+    if action in ('created', 'rescheduled'):
+        event = 'перенесена' if action == 'rescheduled' else 'создана'
+        subject = f'МедЗапись — Запись №{appointment.queue_number} {event}'
         body = (
             f'Здравствуйте, {patient.get_full_name()}!\n\n'
-            f'Вы успешно записаны на приём:\n'
+            f'Ваша запись {event}. Статус: {appointment.get_status_display()}.\n'
             f'  Врач:     {specialist_name}\n'
             f'  Услуга:   {appointment.service.name}\n'
             f'  Дата:     {slot_date}\n'
@@ -812,11 +783,7 @@ def api_specialists(request):
 def api_time_slots(request, specialist_id):
     specialist = get_object_or_404(Specialist, pk=specialist_id, is_active=True)
 
-    slots = TimeSlot.objects.filter(
-        future_slots_q(),
-        specialist=specialist,
-        is_available=True,
-    ).order_by('date', 'time')
+    slots = available_slots(specialist)
 
     data = [
         {
