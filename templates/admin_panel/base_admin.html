@@ -860,6 +860,26 @@
     </div>
 
     </div><!-- end sidebar-nav-scroll -->
+    <script>
+        (function() {
+            const navScroll = document.querySelector('.sidebar-nav-scroll');
+            if (!navScroll) return;
+
+            const savedScroll = sessionStorage.getItem('ezapis_sidebar_scroll');
+            if (savedScroll !== null) {
+                navScroll.scrollTop = parseInt(savedScroll, 10);
+            } else {
+                const activeLink = navScroll.querySelector('.nav-link-admin.active');
+                if (activeLink) {
+                    activeLink.scrollIntoView({ block: 'center', behavior: 'instant' });
+                }
+            }
+
+            navScroll.addEventListener('scroll', () => {
+                sessionStorage.setItem('ezapis_sidebar_scroll', navScroll.scrollTop);
+            }, { passive: true });
+        })();
+    </script>
 
     <!-- Footer user -->
     <div class="sidebar-footer">
@@ -977,14 +997,12 @@
         closeBtn?.addEventListener('click', closeSidebar);
         overlay?.addEventListener('click', closeSidebar);
 
-        // Close on ESC key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && sidebar?.classList.contains('show')) {
                 closeSidebar();
             }
         });
 
-        // Close sidebar on navigation link click on mobile
         sidebar?.querySelectorAll('.nav-link-admin').forEach(link => {
             link.addEventListener('click', () => {
                 if (window.innerWidth <= 992) {
@@ -993,7 +1011,6 @@
             });
         });
 
-        // Auto close overlay if resized to desktop
         window.addEventListener('resize', () => {
             if (window.innerWidth > 992 && sidebar?.classList.contains('show')) {
                 closeSidebar();
