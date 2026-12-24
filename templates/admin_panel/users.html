@@ -4,6 +4,94 @@
 {% block breadcrumb %}Главная / Пользователи{% endblock %}
 
 {% block content %}
+<style>
+    .users-table-wrap {
+        overflow-x: visible;
+    }
+    @media (max-width: 991.98px) {
+        .users-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+    }
+    .users-table td {
+        vertical-align: middle;
+        padding: 0.75rem 1rem;
+    }
+    .users-table th {
+        white-space: nowrap;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+    }
+    .user-name-text {
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        line-height: 1.25;
+    }
+    .user-handle-badge {
+        font-size: 0.72rem;
+        color: #155e75;
+        background: rgba(14, 116, 144, 0.08);
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 0.1rem 0.45rem;
+        border-radius: 4px;
+        font-weight: 600;
+        margin-top: 3px;
+    }
+    .contact-line {
+        font-size: 0.82rem;
+        line-height: 1.35;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .contact-sub {
+        font-size: 0.76rem;
+        color: var(--muted);
+    }
+    .wa-mini-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #25d366;
+        color: #fff !important;
+        font-size: 0.7rem;
+        text-decoration: none;
+        transition: transform 0.15s ease;
+    }
+    .wa-mini-btn:hover {
+        transform: scale(1.1);
+    }
+    .action-dropdown-menu {
+        min-width: 210px;
+        padding: 0.4rem;
+        border-radius: 10px;
+        border: 1px solid var(--border, #e2e8f0);
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+        font-size: 0.825rem;
+    }
+    .action-dropdown-menu .dropdown-item {
+        border-radius: 6px;
+        padding: 0.45rem 0.7rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .action-dropdown-menu .dropdown-item:hover {
+        background: rgba(15, 23, 42, 0.05);
+    }
+    .action-dropdown-menu .dropdown-item.text-danger:hover {
+        background: rgba(239, 68, 68, 0.08);
+    }
+</style>
+
 <!-- Search & Actions -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <form method="get" class="d-flex flex-wrap gap-2" style="flex:1; min-width:240px; max-width:450px;">
@@ -32,17 +120,15 @@
         <div class="panel-card-title"><i class="bi bi-people text-primary me-2"></i>Список всех пользователей и пациентов</div>
         <span style="font-size:0.8rem; color:var(--muted);">{{ users.paginator.count }} записей</span>
     </div>
-    <div style="overflow-x:auto; -webkit-overflow-scrolling: touch;">
-        <table class="admin-table">
+
+    <div class="users-table-wrap">
+        <table class="admin-table users-table">
             <thead>
                 <tr>
                     <th>Пользователь</th>
-                    <th>Роль в системе</th>
-                    <th>Телефон</th>
-                    <th>Email</th>
-                    <th>Дата рожд.</th>
-                    <th>Визиты</th>
-                    <th>Регистрация</th>
+                    <th>Контакты</th>
+                    <th>Роль</th>
+                    <th>Активность</th>
                     <th>Статус</th>
                     <th class="text-end">Действие</th>
                 </tr>
@@ -50,106 +136,140 @@
             <tbody>
                 {% for u in users %}
                 <tr>
+                    <!-- Пользователь -->
                     <td>
                         <div class="d-flex align-items-center gap-2">
-                            <div class="user-avatar">
+                            <div class="user-avatar" style="flex-shrink:0;">
                                 {{ u.first_name|first|upper }}{{ u.last_name|first|upper }}
                             </div>
                             <div>
-                                <div style="font-weight:600; font-size:0.875rem;">{{ u.get_full_name }}</div>
-                                <div style="font-size:0.72rem; color: #155e75; background: rgba(14,116,144,0.1); display:inline-block; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 700; margin-top: 2px;">
-                                    <i class="bi bi-person-fill"></i> {{ u.username }}
+                                <div class="user-name-text">{{ u.get_full_name|default:u.username }}</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="user-handle-badge">
+                                        <i class="bi bi-person-fill"></i> {{ u.username }}
+                                    </span>
+                                    {% if u.date_of_birth %}
+                                    <span style="font-size:0.72rem; color:var(--muted);" title="Дата рождения">
+                                        <i class="bi bi-cake2"></i> {{ u.date_of_birth|date:"d.m.Y" }}
+                                    </span>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
                     </td>
+
+                    <!-- Контакты (Email + Телефон + WhatsApp) -->
                     <td>
+                        <div class="contact-line">
+                            <i class="bi bi-envelope text-muted" style="font-size:0.75rem;"></i>
+                            <span>{{ u.email|default:"—" }}</span>
+                        </div>
+                        <div class="contact-line contact-sub mt-1">
+                            <i class="bi bi-telephone text-muted" style="font-size:0.72rem;"></i>
+                            <span>{{ u.phone|default:"Нет телефона" }}</span>
+                            {% if u.phone %}
+                            <a href="https://wa.me/{{ u.phone|cut:'+' }}" target="_blank" class="wa-mini-btn" title="Написать в WhatsApp">
+                                <i class="bi bi-whatsapp"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+
+                    <!-- Роль -->
+                    <td style="white-space:nowrap;">
                         {% if u.is_superuser %}
                         <span class="badge bg-danger"><i class="bi bi-shield-lock-fill me-1"></i>Суперадмин</span>
                         {% elif u.is_staff %}
-                        <span class="badge bg-primary"><i class="bi bi-shield-check me-1"></i>Админ / Staff</span>
+                        <span class="badge bg-primary"><i class="bi bi-shield-check me-1"></i>Админ</span>
                         {% elif u.is_doctor %}
                         <span class="badge bg-info text-dark"><i class="bi bi-heart-pulse-fill me-1"></i>Врач</span>
                         {% else %}
                         <span class="badge bg-secondary"><i class="bi bi-person me-1"></i>Пациент</span>
                         {% endif %}
                     </td>
-                    <td style="font-size:0.825rem;">{{ u.phone|default:"—" }}</td>
-                    <td style="font-size:0.825rem;">{{ u.email }}</td>
-                    <td style="font-size:0.825rem;">{{ u.date_of_birth|date:"d.m.Y"|default:"—" }}</td>
-                    <td>
-                        <span style="font-weight:700; color:var(--accent);">{{ u.appointments.count }}</span>
+
+                    <!-- Активность (Визиты + Дата регистрации) -->
+                    <td style="white-space:nowrap;">
+                        <div style="font-size:0.825rem; font-weight:700; color:var(--accent);">
+                            {{ u.appointments.count }} <span style="font-weight:400; color:var(--muted); font-size:0.76rem;">виз.</span>
+                        </div>
+                        <div style="font-size:0.74rem; color:var(--muted);">
+                            с {{ u.date_joined|date:"d.m.Y" }}
+                        </div>
                     </td>
-                    <td style="font-size:0.78rem; color:var(--muted);">{{ u.date_joined|date:"d.m.Y" }}</td>
-                    <td>
+
+                    <!-- Статус -->
+                    <td style="white-space:nowrap;">
                         {% if u.is_active %}
                         <span class="badge-status badge-completed">
-                             <i class="bi bi-patch-check-fill me-1"></i>Активен
+                            <i class="bi bi-patch-check-fill me-1"></i>Активен
                         </span>
                         {% else %}
                         <span class="badge-status badge-cancelled" style="background: rgba(245, 158, 11, 0.1); color: #d97706; border-color: rgba(245, 158, 11, 0.2);">
-                             <i class="bi bi-shield-exclamation me-1"></i>Заблокирован
+                            <i class="bi bi-shield-exclamation me-1"></i>Заблокирован
                         </span>
                         {% endif %}
                     </td>
-                    <td class="text-end">
-                        <div class="d-flex justify-content-end gap-1">
-                            <a href="{% url 'admin_user_detail' u.pk %}" class="btn-admin btn-admin-outline" 
-                               style="padding:0.3rem 0.6rem; font-size:0.75rem;" 
+
+                    <!-- Действие (ЭМК + Dropdown) -->
+                    <td class="text-end" style="white-space:nowrap;">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <a href="{% url 'admin_user_detail' u.pk %}" class="btn-admin btn-admin-outline"
+                               style="padding:0.35rem 0.65rem; font-size:0.78rem; text-decoration:none;"
                                title="Карта пациента (ЭМК)">
                                 <i class="bi bi-journal-medical text-primary"></i>
+                                <span class="d-none d-xl-inline ms-1">ЭМК</span>
                             </a>
 
-                            <a data-method="post" href="{% url 'admin_toggle_user_role' u.pk %}?role=doctor" class="btn-admin btn-admin-outline"
-                               style="padding:0.3rem 0.6rem; font-size:0.75rem;"
-                               title="{% if u.is_doctor %}Снять роль Врача{% else %}Назначить Врачом{% endif %}">
-                                <i class="bi bi-heart-pulse {% if u.is_doctor %}text-danger{% else %}text-muted{% endif %}"></i>
-                            </a>
-
-                            <a data-method="post" href="{% url 'admin_toggle_user_role' u.pk %}?role=staff" class="btn-admin btn-admin-outline"
-                               style="padding:0.3rem 0.6rem; font-size:0.75rem;"
-                               title="{% if u.is_staff %}Снять права Администратора{% else %}Сделать Администратором{% endif %}">
-                                <i class="bi bi-shield-lock {% if u.is_staff %}text-primary{% else %}text-muted{% endif %}"></i>
-                            </a>
-
-                            {% if u.phone %}
-                            <a href="https://wa.me/{{ u.phone|cut:'+' }}" target="_blank"
-                               class="btn-admin" 
-                               style="padding:0.3rem 0.6rem; font-size:0.75rem; background:#25d366; color:white; border:none;" 
-                               title="WhatsApp">
-                                <i class="bi bi-whatsapp"></i>
-                            </a>
-                            {% endif %}
-
-                            <a href="{% url 'admin_user_change_password' u.pk %}" class="btn-admin btn-admin-outline" 
-                               style="padding:0.3rem 0.6rem; font-size:0.75rem;" 
-                               title="Сменить пароль">
-                                <i class="bi bi-key-fill text-warning"></i>
-                            </a>
-
-                            <a data-method="post" href="{% url 'admin_toggle_user' u.pk %}" class="btn-admin {% if u.is_active %}btn-admin-outline-danger{% else %}btn-admin-outline-success{% endif %}" 
-                               style="padding:0.3rem 0.6rem; font-size:0.75rem;" 
-                               title="{% if u.is_active %}Блокировать{% else %}Разблокировать{% endif %}">
-                                <i class="bi bi-{% if u.is_active %}lock{% else %}unlock{% endif %}"></i>
-                            </a>
-                            
-                            <form method="post" action="{% url 'admin_delete_user' u.pk %}" onsubmit="return confirm('Вы уверены, что хотите НАВСЕГДА удалить этого пользователя из системы? Это удалит все его записи.');" style="display:inline;">
-                                {% csrf_token %}
-                                <button type="submit" class="btn-admin" 
-                                        style="padding:0.3rem 0.6rem; font-size:0.75rem; background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.2);" 
-                                        title="Удалить навсегда">
-                                    <i class="bi bi-trash3"></i>
+                            <div class="dropdown">
+                                <button class="btn-admin btn-admin-outline" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                        style="padding:0.35rem 0.55rem; font-size:0.78rem;" title="Ещё действия">
+                                    <i class="bi bi-three-dots-vertical"></i>
                                 </button>
-                            </form>
+                                <ul class="dropdown-menu dropdown-menu-end action-dropdown-menu">
+                                    <li>
+                                        <a data-method="post" href="{% url 'admin_toggle_user_role' u.pk %}?role=doctor" class="dropdown-item">
+                                            <i class="bi bi-heart-pulse {% if u.is_doctor %}text-danger{% else %}text-muted{% endif %}"></i>
+                                            {% if u.is_doctor %}Снять роль Врача{% else %}Назначить Врачом{% endif %}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a data-method="post" href="{% url 'admin_toggle_user_role' u.pk %}?role=staff" class="dropdown-item">
+                                            <i class="bi bi-shield-lock {% if u.is_staff %}text-primary{% else %}text-muted{% endif %}"></i>
+                                            {% if u.is_staff %}Снять права Админа{% else %}Сделать Админом{% endif %}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'admin_user_change_password' u.pk %}" class="dropdown-item">
+                                            <i class="bi bi-key-fill text-warning"></i> Сменить пароль
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li>
+                                        <a data-method="post" href="{% url 'admin_toggle_user' u.pk %}" class="dropdown-item">
+                                            <i class="bi bi-{% if u.is_active %}lock text-warning{% else %}unlock text-success{% endif %}"></i>
+                                            {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <form method="post" action="{% url 'admin_delete_user' u.pk %}" onsubmit="return confirm('Вы уверены, что хотите НАВСЕГДА удалить этого пользователя из системы? Это удалит все его записи.');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger w-100 border-0 bg-transparent">
+                                                <i class="bi bi-trash3"></i> Удалить навсегда
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8">
+                    <td colspan="6">
                         <div class="empty-state">
                             <i class="bi bi-people"></i>
-                            <p>Нет пациентов</p>
+                            <p>Нет пользователей</p>
                         </div>
                     </td>
                 </tr>
