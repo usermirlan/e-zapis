@@ -606,10 +606,9 @@ def patient_delete_attachment_view(request, attachment_id):
     messages.success(request, 'Файл удалён.')
     return redirect('patient_attachments')
 
-
 @login_required
 def download_attachment_view(request, attachment_id):
-    """Защищённое скачивание мед. файла (владельцем, лечащим врачом или админом)."""
+    """Защищённое открытие/скачивание мед. файла (владельцем, лечащим врачом или админом)."""
     attachment = get_object_or_404(MedicalAttachment, pk=attachment_id)
     user = request.user
 
@@ -625,8 +624,20 @@ def download_attachment_view(request, attachment_id):
         raise PermissionDenied
 
     try:
+        file_obj = attachment.file.open('rb')
         filename = attachment.file.name.rsplit('/', 1)[-1]
-        return FileResponse(attachment.file.open('rb'), as_attachment=True, filename=filename)
+        content_type, ext = _detect_file_type(file_obj, filename)
+
+        if ext and not filename.lower().endswith(ext):
+            filename += ext
+
+        as_attachment = request.GET.get('download') == '1'
+        return FileResponse(
+            file_obj,
+            as_attachment=as_attachment,
+            filename=filename,
+            content_type=content_type,
+        )
     except FileNotFoundError:
         raise Http404('Файл не найден на сервере.')
 
@@ -2934,10 +2945,47 @@ def admin_delete_attachment_view(request, attachment_id):
 
 @login_required
 @user_passes_test(is_staff_user, login_url='home')
+def _detect_file_type(file_obj, filename):
+    """Файлдын баштапкы байттарынан форматын (PDF, JPG, PNG, WEBP) аныктайт."""
+    import mimetypes
+
+    head = file_obj.read(16)
+    file_obj.seek(0)
+
+    if head.startswith(b'%PDF'):
+        return 'application/pdf', '.pdf'
+    if head.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png', '.png'
+    if head.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg', '.jpg'
+    if head.startswith(b'RIFF') and head[8:12] == b'WEBP':
+        return 'image/webp', '.webp'
+    if head.startswith((b'GIF87a', b'GIF89a')):
+        return 'image/gif', '.gif'
+
+    mime, _ = mimetypes.guess_type(filename)
+    return mime or 'application/octet-stream', ''
+
+
+@login_required
+@user_passes_test(is_staff_user, login_url='home')
 def admin_attachment_file_view(request, attachment_id):
-    """Выдача медицинского файла только сотрудникам (вместо прямой публичной ссылки /media/)."""
+    """Медициналык файлды браузерде ачуу (же ?download=1 болсо көчүрүү)."""
     attachment = get_object_or_404(MedicalAttachment, id=attachment_id)
     try:
-        return FileResponse(attachment.file.open('rb'), filename=attachment.file.name.rsplit('/', 1)[-1])
+        file_obj = attachment.file.open('rb')
+        filename = attachment.file.name.rsplit('/', 1)[-1]
+        content_type, ext = _detect_file_type(file_obj, filename)
+
+        if ext and not filename.lower().endswith(ext):
+            filename += ext
+
+        as_attachment = request.GET.get('download') == '1'
+        return FileResponse(
+            file_obj,
+            as_attachment=as_attachment,
+            filename=filename,
+            content_type=content_type,
+        )
     except FileNotFoundError:
         raise Http404('Файл не найден')
