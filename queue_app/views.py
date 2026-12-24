@@ -624,22 +624,13 @@ def download_attachment_view(request, attachment_id):
         raise PermissionDenied
 
     try:
-        file_obj = attachment.file.open('rb')
-        filename = attachment.file.name.rsplit('/', 1)[-1]
-        content_type, ext = _detect_file_type(file_obj, filename)
-
-        if ext and not filename.lower().endswith(ext):
-            filename += ext
-
-        as_attachment = request.GET.get('download') == '1'
-        return FileResponse(
-            file_obj,
-            as_attachment=as_attachment,
-            filename=filename,
-            content_type=content_type,
-        )
+        return _build_attachment_response(
+        attachment,
+        as_attachment=(request.GET.get('download') == '1'),
+    )
     except FileNotFoundError:
         raise Http404('Файл не найден на сервере.')
+
 
 # ─── Панель сотрудника ────────────────────────────────────────────────────────
 
@@ -2906,52 +2897,11 @@ def admin_medical_attachments_view(request):
 
 @login_required
 @user_passes_test(is_staff_user, login_url='home')
-def admin_upload_attachment_view(request):
-    """Загрузка нового анализа / файла администратором или врачом."""
-    if request.method == 'POST':
-        patient_id = request.POST.get('patient')
-        title = request.POST.get('title', '').strip()
-        file_type = request.POST.get('file_type', 'analysis')
-        comment = request.POST.get('comment', '').strip()
-        file = request.FILES.get('file')
-        
-        if not patient_id or not title or not file:
-            messages.error(request, 'Пациент, название и файл обязательны для заполнения.')
-            return redirect('admin_medical_attachments')
-            
-        patient = get_object_or_404(CustomUser, id=patient_id)
-        MedicalAttachment.objects.create(
-            patient=patient,
-            title=title,
-            file_type=file_type,
-            file=file,
-            comment=comment
-        )
-        messages.success(request, f'Файл «{title}» для пациента {patient.get_full_name()} успешно загружен!')
-        
-    return redirect('admin_medical_attachments')
-
-
-@login_required
-@user_passes_test(is_staff_user, login_url='home')
-@require_POST
-def admin_delete_attachment_view(request, attachment_id):
-    """Удаление файла анализа."""
-    attachment = get_object_or_404(MedicalAttachment, id=attachment_id)
-    attachment.delete()
-    messages.success(request, 'Медицинский файл удалён.')
-    return redirect('admin_medical_attachments')
-
-
-@login_required
-@user_passes_test(is_staff_user, login_url='home')
-def _detect_file_type(file_obj, filename):
+def _detect_file_type_from_bytes(data, filename):
     """Файлдын баштапкы байттарынан форматын (PDF, JPG, PNG, WEBP) аныктайт."""
     import mimetypes
 
-    head = file_obj.read(16)
-    file_obj.seek(0)
-
+    head = data[:16]
     if head.startswith(b'%PDF'):
         return 'application/pdf', '.pdf'
     if head.startswith(b'\x89PNG\r\n\x1a\n'):
@@ -2967,25 +2917,35 @@ def _detect_file_type(file_obj, filename):
     return mime or 'application/octet-stream', ''
 
 
+def _build_attachment_response(attachment, as_attachment=False):
+    """Файлды коопсуз окуп, туура Content-Type жана расширение менен кайтарат."""
+    import io
+
+    try:
+        with attachment.file.open('rb') as f:
+            data = f.read()
+    except FileNotFoundError:
+        raise Http404('Файл не найден на сервере.')
+
+    filename = attachment.file.name.rsplit('/', 1)[-1]
+    content_type, ext = _detect_file_type_from_bytes(data, filename)
+
+    if ext and not filename.lower().endswith(ext):
+        filename += ext
+
+    return FileResponse(
+        io.BytesIO(data),
+        as_attachment=as_attachment,
+        filename=filename,
+        content_type=content_type,
+    )
+
 @login_required
 @user_passes_test(is_staff_user, login_url='home')
 def admin_attachment_file_view(request, attachment_id):
     """Медициналык файлды браузерде ачуу (же ?download=1 болсо көчүрүү)."""
     attachment = get_object_or_404(MedicalAttachment, id=attachment_id)
-    try:
-        file_obj = attachment.file.open('rb')
-        filename = attachment.file.name.rsplit('/', 1)[-1]
-        content_type, ext = _detect_file_type(file_obj, filename)
-
-        if ext and not filename.lower().endswith(ext):
-            filename += ext
-
-        as_attachment = request.GET.get('download') == '1'
-        return FileResponse(
-            file_obj,
-            as_attachment=as_attachment,
-            filename=filename,
-            content_type=content_type,
-        )
-    except FileNotFoundError:
-        raise Http404('Файл не найден')
+    return _build_attachment_response(
+        attachment,
+        as_attachment=(request.GET.get('download') == '1'),
+    )
