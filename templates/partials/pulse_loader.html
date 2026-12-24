@@ -45,16 +45,39 @@
   var label = document.getElementById('pulse-loader-label');
   if (!box) return;
   var timer = null;
+  var autoHideTimer = null;
+  var DOWNLOAD_PATH_RE = /(?:^|\/|[-_])(?:pdf|export|download)(?:$|\/|[-_?])|\/file\/?$/i;
+  var DOWNLOAD_EXT_RE = /\.(?:pdf|csv|xlsx?|docx?|pptx?|zip|rar|7z|txt|jpe?g|png|webp|gif)$/i;
+
+  function isDownloadUrl(url) {
+    if (!url) return false;
+    try {
+      var u = new URL(url, location.href);
+      return (
+        DOWNLOAD_PATH_RE.test(u.pathname) ||
+        DOWNLOAD_EXT_RE.test(u.pathname) ||
+        /[?&]download=(?:1|true|yes)/i.test(u.search) ||
+        /[?&]format=(?:pdf|csv|xlsx)/i.test(u.search)
+      );
+    } catch (err) {
+      return false;
+    }
+  }
+
   function show(text, delay) {
     clearTimeout(timer);
+    clearTimeout(autoHideTimer);
     timer = setTimeout(function () {
       label.textContent = text;
       box.classList.add('on');
       box.setAttribute('aria-hidden', 'false');
+      // Эгер баракча алмашпай калса (мисалы, файл көчүрүлсө), лоадер өзү жабылат
+      autoHideTimer = setTimeout(hide, 10000);
     }, delay);
   }
   function hide() {
     clearTimeout(timer);
+    clearTimeout(autoHideTimer);
     box.classList.remove('on');
     box.setAttribute('aria-hidden', 'true');
   }
@@ -64,6 +87,7 @@
     var f = e.target;
     if (e.defaultPrevented || f.hasAttribute('data-no-loader') || f.target === '_blank') return;
     if ((f.method || 'get').toLowerCase() === 'get' && !f.hasAttribute('data-loader-label')) return;
+    if (isDownloadUrl(f.getAttribute('action'))) return;
     show(f.getAttribute('data-loader-label') || label.dataset.form, 150);
   });
 
@@ -76,10 +100,14 @@
     if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:|https?:\/\/wa\.me)/i.test(href)) return;
     if (a.origin !== location.origin) return;
     if (a.pathname === location.pathname && a.search === location.search && a.hash) return;
+    if (isDownloadUrl(a.href)) return;
     show(a.getAttribute('data-loader-label') || label.dataset.page, 350);
   });
 
   window.addEventListener('pageshow', hide);
-  window.addEventListener('pagehide', function () { clearTimeout(timer); });
+  window.addEventListener('pagehide', function () {
+    clearTimeout(timer);
+    clearTimeout(autoHideTimer);
+  });
 })();
 </script>
