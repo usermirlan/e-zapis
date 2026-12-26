@@ -1,64 +1,347 @@
-{% extends 'base.html' %}
+{% extends 'base_premium.html' %}
 
 {% block title %}Уведомления — МедЗапись{% endblock %}
 
+{% block extra_css %}
+<style>
+  .ntf-wrap {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* ── Top Back Link ── */
+  .ntf-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 1.15rem;
+    transition: color 0.18s ease, transform 0.18s ease;
+  }
+  .ntf-back:hover {
+    color: var(--primary-d);
+    transform: translateX(-2px);
+  }
+
+  /* ── Header ── */
+  .ntf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+  }
+  .ntf-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .ntf-title-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--primary-l);
+    color: var(--primary-d);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .ntf-title {
+    font-family: var(--f2);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+  }
+  .ntf-sub {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .ntf-mark-form {
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .ntf-mark-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--dark2);
+    color: var(--text-main);
+    font-family: var(--f1);
+    font-size: 0.83rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+  }
+  .ntf-mark-btn i {
+    color: var(--primary);
+    font-size: 1rem;
+  }
+  .ntf-mark-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-l);
+    color: var(--primary-d);
+  }
+
+  /* ── List & Cards ── */
+  .ntf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .ntf-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.95rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: 16px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .ntf-card:hover {
+    border-color: rgba(13, 148, 136, 0.32);
+    transform: translateY(-1px);
+  }
+  .ntf-card.unread {
+    border-left: 3.5px solid var(--primary);
+    background: linear-gradient(90deg, var(--primary-l) 0%, var(--dark2) 28%);
+  }
+
+  /* Icon badges by type */
+  .ntf-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .ntf-ico.type-new     { background: rgba(16, 185, 129, 0.14); color: #059669; }
+  .ntf-ico.type-cancel  { background: rgba(239, 68, 68, 0.12);  color: #dc2626; }
+  .ntf-ico.type-status  { background: var(--primary-l);         color: var(--primary-d); }
+  .ntf-ico.type-default { background: var(--dark3);             color: var(--text-muted); }
+
+  body.dark-theme .ntf-ico.type-new    { color: #34d399; }
+  body.dark-theme .ntf-ico.type-cancel { color: #f87171; }
+
+  .ntf-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .ntf-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+  .ntf-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--f2);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .ntf-unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .ntf-date {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+  .ntf-msg {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0;
+    word-break: break-word;
+  }
+  .ntf-card.unread .ntf-msg {
+    color: var(--text-main);
+  }
+
+  .ntf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--primary-d);
+    text-decoration: none;
+    transition: gap 0.18s ease, color 0.18s ease;
+  }
+  .ntf-link:hover {
+    color: var(--primary);
+    gap: 0.55rem;
+  }
+
+  /* ── Empty State ── */
+  .ntf-empty {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+  }
+  .ntf-empty-ico {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 18px;
+    background: var(--dark3);
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+  }
+  .ntf-empty h3 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+  }
+  .ntf-empty p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .ntf-wrap { padding: 1.15rem 0.9rem 2.75rem; }
+    .ntf-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.8rem;
+      margin-bottom: 1.1rem;
+    }
+    .ntf-title { font-size: 1.25rem; }
+    .ntf-title-ico { width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; }
+    .ntf-mark-btn { width: 100%; padding: 0.65rem 1rem; }
+    .ntf-card { padding: 0.95rem 1rem; gap: 0.75rem; border-radius: 14px; }
+    .ntf-ico { width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }
+    .ntf-card-top { gap: 0.35rem; }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="d-flex align-items-center justify-content-between mb-4">
-                <h2 class="mb-0"><i class="bi bi-bell text-primary me-2"></i>Уведомления</h2>
-                {% if notifications %}
-                <form action="{% url 'patient_mark_all_read' %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">Отметить все как прочитанные</button>
-                </form>
-                {% endif %}
-            </div>
+<div class="ntf-wrap">
 
-            {% if notifications %}
-            <div class="list-group shadow-sm">
-                {% for n in notifications %}
-                <div
-                    class="list-group-item list-group-item-action p-3 {% if not n.is_read %}bg-light-subtle border-start border-primary border-4{% endif %}">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h6 class="mb-1 fw-bold">
-                            {% if n.notification_type == 'new_appointment' %}
-                            <i class="bi bi-calendar-plus text-success me-2"></i>Новая запись
-                            {% elif n.notification_type == 'cancelled' %}
-                            <i class="bi bi-calendar-x text-danger me-2"></i>Отмена записи
-                            {% elif n.notification_type == 'status_update' %}
-                            <i class="bi bi-info-circle text-primary me-2"></i>Обновление статуса
-                            {% else %}
-                            <i class="bi bi-bell text-secondary me-2"></i>Уведомление
-                            {% endif %}
-                        </h6>
-                        <small class="text-muted">{{ n.created_at|date:"d.m.Y H:i" }}</small>
-                    </div>
-                    <p class="mb-1 text-dark">{{ n.message }}</p>
-                    {% if n.appointment %}
-                    <a href="{% url 'my_appointments' %}" class="small text-decoration-none">
-                        Перейти к записям <i class="bi bi-arrow-right"></i>
-                    </a>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="text-center py-5 card border-0 shadow-sm">
-                <div class="card-body">
-                    <i class="bi bi-bell-slash display-4 text-muted"></i>
-                    <h5 class="mt-3 text-muted">У вас нет уведомлений</h5>
-                </div>
-            </div>
-            {% endif %}
+  <a href="{% url 'my_appointments' %}" class="ntf-back">
+    <i class="bi bi-arrow-left"></i>
+    <span>Вернуться в личный кабинет</span>
+  </a>
 
-            <div class="mt-4">
-                <a href="{% url 'my_appointments' %}" class="btn btn-link text-decoration-none text-muted">
-                    <i class="bi bi-arrow-left me-1"></i>Вернуться в личный кабинет
-                </a>
-            </div>
-        </div>
+  <div class="ntf-header">
+    <div class="ntf-title-group">
+      <div class="ntf-title-ico"><i class="bi bi-bell-fill"></i></div>
+      <div>
+        <h1 class="ntf-title">Уведомления</h1>
+        <div class="ntf-sub">История обновлений по вашим записям</div>
+      </div>
     </div>
+
+    {% if notifications %}
+    <form action="{% url 'patient_mark_all_read' %}" method="post" class="ntf-mark-form">
+      {% csrf_token %}
+      <button type="submit" class="ntf-mark-btn">
+        <i class="bi bi-check2-all"></i>
+        <span>Прочитать все</span>
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if notifications %}
+  <div class="ntf-list">
+    {% for n in notifications %}
+    <div class="ntf-card {% if not n.is_read %}unread{% endif %}">
+      {% if n.notification_type == 'new_appointment' %}
+      <div class="ntf-ico type-new"><i class="bi bi-calendar-plus-fill"></i></div>
+      {% elif n.notification_type == 'cancelled' %}
+      <div class="ntf-ico type-cancel"><i class="bi bi-calendar-x-fill"></i></div>
+      {% elif n.notification_type == 'status_update' %}
+      <div class="ntf-ico type-status"><i class="bi bi-info-circle-fill"></i></div>
+      {% else %}
+      <div class="ntf-ico type-default"><i class="bi bi-bell-fill"></i></div>
+      {% endif %}
+
+      <div class="ntf-body">
+        <div class="ntf-card-top">
+          <h2 class="ntf-card-title">
+            {% if not n.is_read %}<span class="ntf-unread-dot" title="Непрочитано"></span>{% endif %}
+            {% if n.notification_type == 'new_appointment' %}
+              Новая запись
+            {% elif n.notification_type == 'cancelled' %}
+              Отмена записи
+            {% elif n.notification_type == 'status_update' %}
+              Обновление статуса
+            {% else %}
+              Уведомление
+            {% endif %}
+          </h2>
+          <time class="ntf-date">{{ n.created_at|date:"d.m.Y H:i" }}</time>
+        </div>
+
+        <p class="ntf-msg">{{ n.message }}</p>
+
+        {% if n.appointment %}
+        <a href="{% url 'my_appointments' %}" class="ntf-link">
+          <span>Перейти к записям</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ntf-empty">
+    <div class="ntf-empty-ico"><i class="bi bi-bell-slash"></i></div>
+    <h3>У вас пока нет уведомлений</h3>
+    <p>Здесь будут появляться сообщения о статусе ваших записей и напоминания о приёме.</p>
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}

@@ -4,269 +4,547 @@
 
 {% block extra_css %}
 <style>
-  /* Center main-content container */
-  .main-content {
-    padding: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    width: 100% !important;
-  }
-
   .profile-wrap {
-    padding: 6.5rem 1rem 4rem;
-    max-width: 1200px;
+    max-width: 1180px;
+    width: 100%;
     margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
+    padding: 2rem 1.5rem 4rem;
   }
 
-  .profile-glass-card {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-radius: 24px;
-    padding: 2rem;
-    box-shadow:
-      0 0 0 1px rgba(14,165,233,0.08),
-      0 20px 60px rgba(0,0,0,0.35),
-      inset 0 1px 0 rgba(255,255,255,0.1);
-    margin-bottom: 1.75rem;
-    box-sizing: border-box;
+  /* ── Cards ── */
+  .pf-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.65rem;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1.5rem;
   }
 
-  body:not(.dark-theme) .profile-glass-card {
-    background: rgba(255,255,255,0.85);
-    border-color: rgba(14,165,233,0.15);
-    box-shadow:
-      0 0 0 1px rgba(14,165,233,0.08),
-      0 20px 60px rgba(0,0,0,0.08),
-      inset 0 1px 0 rgba(255,255,255,0.9);
-  }
-
-  .profile-avatar-box {
-    width: 80px; height: 80px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(14,165,233,0.25), rgba(99,102,241,0.25));
-    border: 2px solid rgba(14,165,233,0.4);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--gold);
-    box-shadow: 0 0 25px rgba(14,165,233,0.3);
-    position: relative;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .profile-avatar-box img {
-    width: 100%; height: 100%; object-fit: cover;
-  }
-
-  /* Two Column Grid Layout */
-  .profile-layout-grid {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 1.75rem;
-    align-items: start;
-    width: 100%;
-  }
-
-  .profile-info-item {
+  /* ── Header Card ── */
+  .pf-header {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.15rem;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    margin-bottom: .875rem;
-    transition: all .25s var(--ease);
+    gap: 1.15rem;
   }
-  body:not(.dark-theme) .profile-info-item {
-    background: rgba(255,255,255,0.7);
+  .pf-avatar {
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border: 2px solid var(--primary-l);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--f2);
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #ffffff;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(13, 148, 136, 0.18);
   }
-  .profile-info-item:hover {
-    border-color: var(--gold);
-    box-shadow: 0 0 15px rgba(14,165,233,0.15);
+  .pf-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
-  .profile-info-item i {
-    width: 42px; height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(14,165,233,0.15), rgba(99,102,241,0.15));
-    border: 1px solid rgba(14,165,233,0.25);
-    color: var(--gold);
-    display: flex; align-items: center; justify-content: center;
+  .pf-header-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .pf-name {
+    font-family: var(--f2);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+    word-break: break-word;
+  }
+  .pf-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+  .pf-username {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    font-weight: 500;
+  }
+  .pf-role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.7rem;
+    border-radius: 50px;
+    background: var(--primary-l);
+    color: var(--primary-d);
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* ── Two-Column Layout ── */
+  .pf-grid {
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .pf-col {
+    min-width: 0;
+  }
+
+  /* ── Section Header inside Card ── */
+  .pf-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .pf-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--f2);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .pf-card-title i {
+    color: var(--primary);
     font-size: 1.15rem;
     flex-shrink: 0;
   }
-  .profile-info-item .lbl {
-    font-size: .75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--text-muted);
-    margin-bottom: 3px;
-    display: block;
-    line-height: 1.3;
-  }
-  .profile-info-item .val {
-    font-size: .95rem;
-    font-weight: 700;
-    color: var(--text-main);
-    word-break: break-all;
-    line-height: 1.4;
-    display: block;
+  .pf-card-sub {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    margin-top: 0.2rem;
   }
 
-  /* Form spacing & Labels */
-  .profile-glass-card form .mb-3 {
-    margin-bottom: 1.35rem !important;
+  /* ── Personal Info Items ── */
+  .pf-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
-  .profile-glass-card form label,
-  .profile-glass-card form .form-label {
-    display: block !important;
-    font-size: .78rem !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: .05em !important;
-    color: var(--text-muted) !important;
-    margin-bottom: .5rem !important;
-    line-height: 1.4 !important;
-  }
-
-  .profile-glass-card form .form-control,
-  .profile-glass-card form input[type="text"],
-  .profile-glass-card form input[type="email"],
-  .profile-glass-card form input[type="date"],
-  .profile-glass-card form input[type="file"] {
-    width: 100%;
-    padding: .8rem 1.1rem;
-    border-radius: 14px;
-    border: 1.5px solid var(--border);
-    background: rgba(255,255,255,0.05);
-    color: var(--text-main);
-    font-family: var(--f1);
-    font-size: .95rem;
-    transition: all .25s;
-    outline: none;
-    box-sizing: border-box;
-    line-height: 1.5;
-  }
-  body:not(.dark-theme) .profile-glass-card form .form-control,
-  body:not(.dark-theme) .profile-glass-card form input {
-    background: rgba(255,255,255,0.8);
-  }
-  .profile-glass-card form .form-control:focus,
-  .profile-glass-card form input:focus {
-    border-color: var(--gold);
-    background: rgba(14,165,233,0.05);
-    box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
-  }
-
-  .btn-neon-primary {
-    width: 100%;
-    padding: .9rem;
-    border-radius: 14px;
-    border: none;
-    background: linear-gradient(135deg, #0ea5e9, #6366f1);
-    color: #fff;
-    font-family: var(--f2);
-    font-size: .98rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all .3s var(--ease);
-    box-shadow: 0 8px 24px rgba(14,165,233,0.35);
-    display: flex; align-items: center; justify-content: center; gap: .5rem;
-    text-decoration: none;
-    box-sizing: border-box;
-    margin-top: .5rem;
-  }
-  .btn-neon-primary:hover {
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(14,165,233,0.5);
-  }
-
-  .btn-neon-outline {
-    width: 100%;
-    padding: .85rem;
-    border-radius: 14px;
-    border: 1.5px solid rgba(14,165,233,0.4);
-    background: transparent;
-    color: var(--gold);
-    font-family: var(--f2);
-    font-size: .92rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all .3s var(--ease);
-    display: flex; align-items: center; justify-content: center; gap: .5rem;
-    text-decoration: none;
-    box-sizing: border-box;
-    margin-top: .75rem;
-  }
-  .btn-neon-outline:hover {
-    background: rgba(14,165,233,0.1);
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-
-  .appt-neon-item {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 1.25rem;
-    margin-bottom: 1rem;
+  .pf-info-item {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    transition: all .25s var(--ease);
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: border-color 0.2s ease;
   }
-  body:not(.dark-theme) .appt-neon-item {
-    background: rgba(255,255,255,0.75);
+  .pf-info-item:hover {
+    border-color: rgba(13, 148, 136, 0.35);
   }
-  .appt-neon-item:hover {
-    border-color: var(--gold);
-    box-shadow: 0 8px 24px rgba(14,165,233,0.15);
-    transform: translateY(-2px);
-  }
-
-  .ticket-neon-box {
-    background: linear-gradient(135deg, #0ea5e9, #6366f1);
-    color: #fff;
-    border-radius: 16px;
-    padding: .75rem 1.1rem;
-    text-align: center;
-    min-width: 85px;
-    box-shadow: 0 4px 16px rgba(14,165,233,0.3);
+  .pf-info-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary-l);
+    color: var(--primary-d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
     flex-shrink: 0;
   }
-  .ticket-neon-box .tag { font-size: .68rem; opacity: .85; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
-  .ticket-neon-box .num { font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
-
-  .status-badge-neon {
-    padding: .45rem 1rem;
-    border-radius: 50px;
-    font-size: .78rem;
+  .pf-info-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .pf-info-lbl {
+    display: block;
+    font-size: 0.7rem;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-light);
+    margin-bottom: 2px;
+  }
+  .pf-info-val {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: break-word;
+    line-height: 1.35;
+  }
+
+  /* ── Buttons ── */
+  .pf-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 1.35rem;
+  }
+  .pf-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.75rem 1.15rem;
+    border-radius: 13px;
+    font-family: var(--f2);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pf-btn:active { transform: scale(0.985); }
+
+  .pf-btn-primary {
+    border: none;
+    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.25);
+  }
+  .pf-btn-primary:hover {
+    color: #ffffff;
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(13, 148, 136, 0.32);
+  }
+
+  .pf-btn-outline {
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text-main);
+  }
+  .pf-btn-outline i { color: var(--primary); }
+  .pf-btn-outline:hover {
+    border-color: var(--primary);
+    background: var(--primary-l);
+    color: var(--primary-d);
+  }
+
+  .pf-btn-sm {
+    width: auto;
+    min-height: 36px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.82rem;
+  }
+
+  /* ── Form ── */
+  .pf-field {
+    margin-bottom: 1.1rem;
+  }
+  .pf-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+  .pf-req {
+    color: var(--rose);
+    margin-left: 2px;
+  }
+  .pf-form input[type="text"],
+  .pf-form input[type="email"],
+  .pf-form input[type="tel"],
+  .pf-form input[type="date"],
+  .pf-form select,
+  .pf-form textarea,
+  .pf-form .form-control {
+    width: 100%;
+    padding: 0.78rem 1rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--dark3);
+    color: var(--text-main);
+    font-family: var(--f1);
+    font-size: 0.94rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .pf-form input:focus,
+  .pf-form select:focus,
+  .pf-form textarea:focus {
+    border-color: var(--primary);
+    background: var(--dark2);
+    box-shadow: 0 0 0 3px var(--primary-l);
+  }
+  .pf-help {
+    font-size: 0.76rem;
+    color: var(--text-light);
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+  .pf-error {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--rose);
+    margin-top: 0.35rem;
+  }
+
+  /* Clean File Upload Widget */
+  .pf-file-box {
+    padding: 0.9rem;
+    border-radius: 14px;
+    border: 1.5px dashed var(--border);
+    background: var(--dark3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .pf-file-input-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .pf-file-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+  .pf-file-trigger i { color: var(--primary); font-size: 1rem; }
+  .pf-file-trigger:hover {
+    border-color: var(--primary);
+    color: var(--primary-d);
+    background: var(--primary-l);
+  }
+  .pf-file-name {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pf-file-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--rose);
+    cursor: pointer;
+    user-select: none;
+    padding-top: 0.2rem;
+  }
+  .pf-file-clear input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--rose);
+    cursor: pointer;
+  }
+
+  /* ── Appointments List ── */
+  .pf-appts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .pf-appt-item {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: 16px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pf-appt-item:hover {
+    border-color: rgba(13, 148, 136, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  }
+
+  .pf-ticket {
+    min-width: 78px;
+    padding: 0.65rem 0.9rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    color: #ffffff;
+    text-align: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.24);
+  }
+  .pf-ticket-lbl {
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+    line-height: 1.2;
+  }
+  .pf-ticket-num {
+    font-family: var(--f2);
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+
+  .pf-appt-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .pf-appt-doc {
+    font-family: var(--f2);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.45rem;
     line-height: 1.3;
   }
-  .status-pending   { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
-  .status-confirmed { background: rgba(14,165,233,0.15); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3); }
-  .status-completed { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-  .status-cancelled { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-  .status-no_show   { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+  .pf-appt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .pf-spec-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.62rem;
+    border-radius: 8px;
+    background: var(--primary-l);
+    color: var(--primary-d);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .pf-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.55rem;
+    border-radius: 8px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pf-meta-chip i {
+    color: var(--primary);
+    font-size: 0.82rem;
+  }
 
+  /* ── Status Badges (accessible in Light & Dark) ── */
+  .pf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.85rem;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pf-status i { font-size: 0.46rem; }
+
+  .status-pending     { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.28); }
+  .status-confirmed   { background: rgba(14, 165, 233, 0.14); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.28); }
+  .status-arrived     { background: rgba(139, 92, 246, 0.14); color: #6d28d9; border: 1px solid rgba(139, 92, 246, 0.28); }
+  .status-in_progress { background: rgba(13, 148, 136, 0.14); color: #0f766e; border: 1px solid rgba(13, 148, 136, 0.28); }
+  .status-completed   { background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(16, 185, 129, 0.28); }
+  .status-cancelled   { background: rgba(239, 68, 68, 0.12);  color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); }
+  .status-no_show     { background: rgba(100, 116, 139, 0.14); color: #475569; border: 1px solid rgba(100, 116, 139, 0.28); }
+
+  body.dark-theme .status-pending     { color: #fbbf24; }
+  body.dark-theme .status-confirmed   { color: #38bdf8; }
+  body.dark-theme .status-arrived     { color: #c4b5fd; }
+  body.dark-theme .status-in_progress { color: #5eead4; }
+  body.dark-theme .status-completed   { color: #34d399; }
+  body.dark-theme .status-cancelled   { color: #f87171; }
+  body.dark-theme .status-no_show     { color: #cbd5e1; }
+
+  /* ── Empty State ── */
+  .pf-empty {
+    text-align: center;
+    padding: 3rem 1.25rem;
+    color: var(--text-muted);
+  }
+  .pf-empty i {
+    font-size: 3rem;
+    color: var(--primary);
+    opacity: 0.35;
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+  .pf-empty h4 {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+  }
+  .pf-empty p {
+    font-size: 0.88rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* ── Responsive ── */
   @media (max-width: 992px) {
-    .profile-wrap { padding: 5rem .75rem 2rem; }
-    .profile-layout-grid { grid-template-columns: 1fr; }
-    .appt-neon-item { flex-direction: column; align-items: flex-start; gap: .875rem; }
-    .ticket-neon-box { width: 100%; display: flex; align-items: center; justify-content: space-between; }
-    .ticket-neon-box .num { font-size: 1.1rem; }
+    .pf-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .profile-wrap { padding: 1.1rem 0.9rem 2.75rem; }
+    .pf-card { padding: 1.25rem; border-radius: 18px; margin-bottom: 1.1rem; }
+    .pf-avatar { width: 62px; height: 62px; border-radius: 16px; font-size: 1.35rem; }
+    .pf-name { font-size: 1.22rem; }
+    .pf-appt-item {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.85rem;
+      padding: 1rem;
+    }
+    .pf-ticket {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.9rem;
+    }
+    .pf-ticket-num { font-size: 1.1rem; margin-top: 0; }
+    .pf-appt-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
   }
 </style>
 {% endblock %}
@@ -275,168 +553,209 @@
 <div class="profile-wrap">
 
   <!-- Header Card -->
-  <div class="profile-glass-card mb-4">
-    <div class="d-flex align-items-center gap-3 flex-wrap">
-      <div class="profile-avatar-box">
+  <div class="pf-card">
+    <div class="pf-header">
+      <div class="pf-avatar">
         {% if user.photo %}
-        <img src="{{ user.photo.url }}" alt="">
+        <img src="{{ user.photo.url }}" alt="{{ user.get_full_name|default:user.username }}">
         {% else %}
         <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
         {% endif %}
       </div>
-      <div>
-        <h1 class="h3 fw-extrabold text-main mb-1" style="font-family:var(--f2); line-height:1.3;">{{ user.get_full_name|default:user.username }}</h1>
-        <div class="d-flex align-items-center gap-2 flex-wrap text-muted small" style="line-height:1.4;">
-          <span><i class="bi bi-at"></i>{{ user.username }}</span>
+      <div class="pf-header-info">
+        <h1 class="pf-name">{{ user.get_full_name|default:user.username }}</h1>
+        <div class="pf-meta-row">
+          <span class="pf-username"><i class="bi bi-at"></i>{{ user.username }}</span>
           <span>•</span>
-          <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 py-1 fw-bold">Пациент</span>
+          <span class="pf-role-badge">
+            {% if user.is_staff or user.is_superuser %}Администратор{% elif user.is_doctor %}Врач{% else %}Пациент{% endif %}
+          </span>
         </div>
       </div>
     </div>
   </div>
 
   <!-- 2-Column Grid Layout -->
-  <div class="profile-layout-grid">
+  <div class="pf-grid">
 
-    <!-- Left Column: User Info & Actions -->
-    <div>
+    <!-- Left Column: User Info & Edit Form -->
+    <div class="pf-col">
       <!-- Personal Info Card -->
-      <div class="profile-glass-card">
-        <h3 class="h6 fw-bold text-main mb-3 border-bottom border-secondary pb-2" style="font-family:var(--f2); line-height:1.4;">
-          <i class="bi bi-person-lines-fill text-gold me-2"></i>Личная информация
-        </h3>
-
-        <div class="profile-info-item">
-          <i class="bi bi-envelope-fill"></i>
-          <div>
-            <span class="lbl">Email</span>
-            <span class="val">{{ user.email|default:"Не указан" }}</span>
-          </div>
+      <div class="pf-card">
+        <div class="pf-card-head">
+          <h3 class="pf-card-title">
+            <i class="bi bi-person-lines-fill"></i>
+            <span>Личная информация</span>
+          </h3>
         </div>
 
-        <div class="profile-info-item">
-          <i class="bi bi-telephone-fill"></i>
-          <div>
-            <span class="lbl">Телефон</span>
-            <span class="val">{{ user.phone|default:"Не указан" }}</span>
+        <div class="pf-info-list">
+          <div class="pf-info-item">
+            <div class="pf-info-ico"><i class="bi bi-envelope-fill"></i></div>
+            <div class="pf-info-text">
+              <span class="pf-info-lbl">Email</span>
+              <span class="pf-info-val">{{ user.email|default:"Не указан" }}</span>
+            </div>
           </div>
+
+          <div class="pf-info-item">
+            <div class="pf-info-ico"><i class="bi bi-telephone-fill"></i></div>
+            <div class="pf-info-text">
+              <span class="pf-info-lbl">Телефон</span>
+              <span class="pf-info-val">{{ user.phone|default:"Не указан" }}</span>
+            </div>
+          </div>
+
+          {% if user.date_of_birth %}
+          <div class="pf-info-item">
+            <div class="pf-info-ico"><i class="bi bi-calendar-event-fill"></i></div>
+            <div class="pf-info-text">
+              <span class="pf-info-lbl">Дата рождения</span>
+              <span class="pf-info-val">{{ user.date_of_birth|date:"d.m.Y" }}</span>
+            </div>
+          </div>
+          {% endif %}
         </div>
 
-        {% if user.date_of_birth %}
-        <div class="profile-info-item">
-          <i class="bi bi-calendar-event-fill"></i>
-          <div>
-            <span class="lbl">Дата рождения</span>
-            <span class="val">{{ user.date_of_birth|date:"d.m.Y" }}</span>
-          </div>
-        </div>
-        {% endif %}
-
-        <div class="d-flex flex-column gap-2 mt-4">
-          <a href="{% url 'my_appointments' %}" class="btn-neon-primary">
-            <i class="bi bi-calendar-check-fill"></i> Все мои записи
+        <div class="pf-actions">
+          <a href="{% url 'my_appointments' %}" class="pf-btn pf-btn-primary">
+            <i class="bi bi-calendar-check-fill"></i>
+            <span>Все мои записи</span>
           </a>
           {% if not user.is_doctor %}
-          <a href="{% url 'services' %}" class="btn-neon-outline">
-            <i class="bi bi-plus-circle-fill"></i> Записаться к врачу
+          <a href="{% url 'services' %}" class="pf-btn pf-btn-outline">
+            <i class="bi bi-plus-circle-fill"></i>
+            <span>Записаться к врачу</span>
           </a>
           {% endif %}
         </div>
       </div>
 
       <!-- Edit Form Card -->
-      <div class="profile-glass-card">
-        <h3 class="h6 fw-bold text-main mb-3 border-bottom border-secondary pb-2" style="font-family:var(--f2); line-height:1.4;">
-          <i class="bi bi-pencil-square text-gold me-2"></i>Редактировать профиль
-        </h3>
+      <div class="pf-card">
+        <div class="pf-card-head">
+          <h3 class="pf-card-title">
+            <i class="bi bi-pencil-square"></i>
+            <span>Редактировать профиль</span>
+          </h3>
+        </div>
 
-        <form method="post" enctype="multipart/form-data" novalidate>
+        <form method="post" enctype="multipart/form-data" class="pf-form" novalidate>
           {% csrf_token %}
 
           {% for field in form %}
-          <div class="mb-3">
-            <label for="{{ field.id_for_label }}">
-              {{ field.label }}
-              {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+          <div class="pf-field">
+            <label for="{{ field.id_for_label }}" class="pf-label">
+              {{ field.label }}{% if field.field.required %}<span class="pf-req">*</span>{% endif %}
             </label>
+
+            {% if field.field.widget.input_type == 'file' %}
+            <div class="pf-file-box">
+              <input
+                type="file"
+                name="{{ field.html_name }}"
+                id="{{ field.id_for_label }}"
+                accept="image/*"
+                class="pf-file-input-hidden"
+                onchange="const s=this.parentElement.querySelector('.pf-file-name'); if(s) s.textContent=this.files[0]?this.files[0].name:'Файл не выбран';"
+              >
+              <label for="{{ field.id_for_label }}" class="pf-file-trigger">
+                <i class="bi bi-camera-fill"></i>
+                <span>Выбрать новое фото</span>
+              </label>
+              <div class="pf-file-name">
+                {% if field.value %}Фото загружено — нажмите, чтобы заменить{% else %}Файл не выбран{% endif %}
+              </div>
+              {% if field.value and not field.field.required %}
+              <label class="pf-file-clear">
+                <input type="checkbox" name="{{ field.html_name }}-clear" id="{{ field.html_name }}-clear_id">
+                <span>Удалить текущее фото</span>
+              </label>
+              {% endif %}
+            </div>
+            {% else %}
             {{ field }}
+            {% endif %}
+
             {% if field.help_text %}
-            <div class="form-text text-muted small mt-1" style="font-size:0.75rem; line-height:1.4;">{{ field.help_text }}</div>
+            <div class="pf-help">{{ field.help_text }}</div>
             {% endif %}
             {% for error in field.errors %}
-            <div class="text-danger small mt-1" style="line-height:1.4;"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+            <div class="pf-error"><i class="bi bi-exclamation-circle"></i><span>{{ error }}</span></div>
             {% endfor %}
           </div>
           {% endfor %}
 
-          <button type="submit" class="btn-neon-primary">
-            <i class="bi bi-check-circle-fill"></i> Сохранить изменения
-          </button>
+          <div class="pf-actions">
+            <button type="submit" class="pf-btn pf-btn-primary">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>Сохранить изменения</span>
+            </button>
+            <a href="{% url 'password_change' %}" class="pf-btn pf-btn-outline">
+              <i class="bi bi-shield-lock-fill"></i>
+              <span>Изменить пароль</span>
+            </a>
+          </div>
         </form>
-
-        <a href="{% url 'password_change' %}" class="btn-neon-outline">
-          <i class="bi bi-shield-lock-fill"></i> Изменить пароль
-        </a>
       </div>
     </div>
 
     <!-- Right Column: Recent Appointments -->
-    <div>
-      <div class="profile-glass-card">
-        <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary flex-wrap gap-2">
+    <div class="pf-col">
+      <div class="pf-card">
+        <div class="pf-card-head">
           <div>
-            <h2 class="h5 fw-extrabold text-main mb-0" style="font-family:var(--f2); line-height:1.4;">
-              <i class="bi bi-clock-history text-gold me-2"></i>Последние записи
+            <h2 class="pf-card-title">
+              <i class="bi bi-clock-history"></i>
+              <span>Последние записи</span>
             </h2>
-            <div class="text-muted small mt-1" style="line-height:1.4;">История ваших приёмов в клинике</div>
+            <div class="pf-card-sub">История ваших приёмов в клинике</div>
           </div>
-          <a href="{% url 'my_appointments' %}" class="btn-neon-outline" style="width:auto; padding:.45rem 1rem; font-size:.82rem; margin-top:0;">
-            Смотреть все <i class="bi bi-arrow-right ms-1"></i>
+          <a href="{% url 'my_appointments' %}" class="pf-btn pf-btn-outline pf-btn-sm">
+            <span>Смотреть все</span>
+            <i class="bi bi-arrow-right"></i>
           </a>
         </div>
 
         {% if appointments %}
-        <div>
+        <div class="pf-appts">
           {% for appointment in appointments|slice:":6" %}
-          <div class="appt-neon-item">
-            <div class="ticket-neon-box">
-              <div class="tag">Талон</div>
-              <div class="num">#{{ appointment.queue_number }}</div>
+          <div class="pf-appt-item">
+            <div class="pf-ticket">
+              <div class="pf-ticket-lbl">Талон</div>
+              <div class="pf-ticket-num">#{{ appointment.queue_number }}</div>
             </div>
 
-            <div class="flex-grow-1 min-w-0">
-              <div class="fw-extrabold text-main font-size-1rem mb-1" style="font-family:var(--f2); line-height:1.4;">
-                {{ appointment.specialist.get_full_name }}
-              </div>
-              <div class="d-flex flex-wrap align-items-center gap-2 text-muted small" style="line-height:1.4;">
-                <span class="badge bg-info-subtle text-info border border-info-subtle fw-bold">
-                  {{ appointment.service.name }}
-                </span>
-                <span><i class="bi bi-calendar3 me-1"></i>{{ appointment.time_slot.date|date:"d.m.Y" }}</span>
-                <span><i class="bi bi-clock me-1"></i>{{ appointment.time_slot.time|time:"H:i" }}</span>
+            <div class="pf-appt-body">
+              <div class="pf-appt-doc">{{ appointment.specialist.get_full_name }}</div>
+              <div class="pf-appt-chips">
+                <span class="pf-spec-chip">{{ appointment.service.name }}</span>
+                <span class="pf-meta-chip"><i class="bi bi-calendar3"></i>{{ appointment.time_slot.date|date:"d.m.Y" }}</span>
+                <span class="pf-meta-chip"><i class="bi bi-clock"></i>{{ appointment.time_slot.time|time:"H:i" }}</span>
                 {% if appointment.specialist.cabinet %}
-                <span><i class="bi bi-geo-alt me-1"></i>Каб. {{ appointment.specialist.cabinet }}</span>
+                <span class="pf-meta-chip"><i class="bi bi-geo-alt"></i>Каб. {{ appointment.specialist.cabinet }}</span>
                 {% endif %}
               </div>
             </div>
 
-            <div>
-              <span class="status-badge-neon status-{{ appointment.status }}">
-                <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i>
-                {{ appointment.get_status_display }}
+            <div class="pf-appt-footer">
+              <span class="pf-status status-{{ appointment.status }}">
+                <i class="bi bi-circle-fill"></i>
+                <span>{{ appointment.get_status_display }}</span>
               </span>
             </div>
           </div>
           {% endfor %}
         </div>
         {% else %}
-        <div class="text-center py-5 text-muted">
-          <i class="bi bi-calendar-x opacity-25 mb-3" style="font-size: 3.5rem; display: block;"></i>
-          <h4 class="h6 fw-bold text-main" style="line-height:1.4;">У вас пока нет активных записей</h4>
-          <p class="small text-muted mb-4" style="line-height:1.4;">Запишитесь к специалисту прямо сейчас</p>
+        <div class="pf-empty">
+          <i class="bi bi-calendar-x"></i>
+          <h4>У вас пока нет активных записей</h4>
+          <p>Запишитесь к специалисту прямо сейчас</p>
           {% if not user.is_doctor %}
-          <a href="{% url 'services' %}" class="btn-neon-primary d-inline-flex w-auto px-4">
-            <i class="bi bi-plus-lg"></i> Выбрать врача
+          <a href="{% url 'services' %}" class="pf-btn pf-btn-primary pf-btn-sm" style="padding: 0.7rem 1.4rem;">
+            <i class="bi bi-plus-lg"></i>
+            <span>Выбрать врача</span>
           </a>
           {% endif %}
         </div>
