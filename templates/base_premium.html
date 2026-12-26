@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-  
+
 
   <!-- Класс js: скрытие блоков до анимации появления включается только при работающем JS -->
   <script>document.documentElement.classList.add('js');</script>
@@ -529,34 +529,411 @@
     }
 
     /* ============================================================
-       ANIMATIONS & RESPONSIVE
+       ANIMATIONS & HAMBURGER
     ============================================================ */
     .reveal { transition: opacity .45s var(--ease), transform .45s var(--ease); }
     html.js .reveal:not(.vis) { opacity: 0; transform: translateY(14px); }
 
-    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 6px; border: none; background: transparent; }
-    .hamburger span { display: block; width: 22px; height: 2px; background: var(--text-main); border-radius: 2px; transition: all .3s var(--ease); }
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger {
+      display: none;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--dark2);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4.5px;
+      cursor: pointer;
+      padding: 0;
+      transition: background .18s, border-color .18s;
+    }
+    .hamburger:hover { background: var(--dark3); border-color: var(--primary); }
+    .hamburger span { display: block; width: 18px; height: 2px; background: var(--text-main); border-radius: 2px; transition: all .28s var(--ease); }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
     .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ============================================================
+       MOBILE DRAWER (MODERN APP-LIKE SHEET)
+    ============================================================ */
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .28s ease, visibility .28s ease;
+    }
+    .mobile-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
 
     .mobile-drawer {
-      display: none; position: fixed; top: 0; right: -100%; bottom: 0;
-      width: 280px; z-index: 999; background: var(--dark2);
-      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.16);
-      padding: 5rem 1.5rem 2rem; flex-direction: column; gap: .4rem;
-      transition: right .35s var(--ease); border-left: 1px solid var(--border);
+      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(86vw, 340px);
+      height: 100vh;
+      height: 100dvh;
+      z-index: 1110;
+      background: var(--dark2);
+      color: var(--text-main);
+      font-family: var(--f1);
+      border-radius: 24px 0 0 24px;
+      border-left: 1px solid var(--border);
+      box-shadow: -14px 0 44px rgba(15, 23, 42, 0.18);
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(104%);
+      visibility: hidden;
+      transition: transform .34s cubic-bezier(0.22, 1, 0.36, 1), visibility .34s ease;
     }
-    .mobile-drawer.open { right: 0; }
-    .mobile-overlay { display: none; position: fixed; inset: 0; z-index: 998; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); }
-    .mobile-overlay.open { display: block; }
-    .mobile-drawer a {
-      color: var(--text-main); text-decoration: none; padding: .85rem 1rem; border-radius: var(--radius-sm);
-      font-weight: 600; font-size: .95rem; display: flex; align-items: center; gap: .7rem; transition: all .2s;
+    body.dark-theme .mobile-drawer {
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
     }
-    .mobile-drawer a:hover { background: var(--primary-l); color: var(--primary-d); }
-    .mobile-drawer-divider { height: 1px; background: var(--border); margin: .6rem 0; }
-    .mobile-drawer .btn-gold-nav { text-align: center; margin-top: .5rem; padding: .8rem; border-radius: var(--radius-sm); }
+    .mobile-drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    /* Drawer Header */
+    .mz-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: calc(1rem + env(safe-area-inset-top)) 1.15rem .95rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mz-drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+      min-width: 0;
+    }
+    .mz-drawer-brand .logo-txt { font-size: 1.08rem; }
+    .mz-drawer-close {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--dark3);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .18s, color .18s, transform .18s;
+    }
+    .mz-drawer-close:hover { background: var(--primary-l); color: var(--primary-d); }
+    .mz-drawer-close:active { transform: scale(.94); }
+
+    /* Drawer Body */
+    .mz-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 1rem 1rem .65rem;
+      display: flex;
+      flex-direction: column;
+      gap: .28rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mz-drawer-body::-webkit-scrollbar { width: 0; height: 0; }
+
+    .mz-nav-group-title {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-light);
+      padding: .25rem .65rem .3rem;
+      margin: 0;
+    }
+    .mz-nav-group-title.spaced { margin-top: .75rem; }
+
+    .mz-nav-item {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      min-height: 48px;
+      padding: .5rem .72rem;
+      border-radius: 14px;
+      text-decoration: none !important;
+      color: var(--text-main);
+      font-size: .93rem;
+      font-weight: 600;
+      line-height: 1.25;
+      transition: background .18s ease, color .18s ease, transform .15s ease;
+    }
+    .mz-nav-item:active { transform: scale(.985); }
+    .mz-nav-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--dark3);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.02rem;
+      flex-shrink: 0;
+      transition: background .18s ease, color .18s ease;
+    }
+    .mz-nav-text { flex: 1; min-width: 0; }
+    .mz-nav-arrow { font-size: .78rem; color: var(--text-light); opacity: .65; flex-shrink: 0; }
+
+    .mz-nav-item:hover {
+      background: var(--dark3);
+      color: var(--text-main);
+    }
+    .mz-nav-item.active {
+      background: var(--primary-l);
+      color: var(--primary-d);
+    }
+    .mz-nav-item.active .mz-nav-icon {
+      background: #0d9488;
+      color: #ffffff;
+    }
+    .mz-nav-item.active .mz-nav-arrow {
+      color: var(--primary-d);
+      opacity: 1;
+    }
+
+    /* Quick Contact Card */
+    .mz-contact-card {
+      margin-top: auto;
+      padding: .85rem .9rem;
+      border-radius: 16px;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+    .mz-contact-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      font-weight: 600;
+    }
+    .mz-contact-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      color: var(--text-muted);
+      font-size: .79rem;
+    }
+    .mz-contact-meta i { color: var(--primary); font-size: .92rem; }
+    .mz-contact-actions {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+    }
+    .mz-contact-link {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: .79rem;
+      font-weight: 700;
+      text-decoration: none !important;
+      white-space: nowrap;
+      transition: border-color .18s, color .18s;
+    }
+    .mz-contact-link:hover { border-color: var(--primary); color: var(--primary-d); }
+    .mz-contact-wa {
+      width: 36px; height: 36px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(22, 163, 74, 0.12);
+      color: #16a34a;
+      border: 1px solid rgba(22, 163, 74, 0.2);
+      font-size: 1.05rem;
+      text-decoration: none !important;
+      transition: background .18s, color .18s;
+    }
+    .mz-contact-wa:hover { background: #16a34a; color: #ffffff; }
+
+    /* Drawer Sticky Footer (Thumb zone) */
+    .mz-drawer-footer {
+      padding: .85rem 1rem calc(1rem + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--dark2);
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      flex-shrink: 0;
+    }
+    .mz-utility-row {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .mz-chip-btn {
+      flex: 1;
+      height: 40px;
+      padding: 0 .75rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--dark3);
+      color: var(--text-main);
+      font-family: var(--f1);
+      font-size: .8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      cursor: pointer;
+      transition: border-color .18s, color .18s;
+    }
+    .mz-chip-btn i { color: var(--primary); font-size: .92rem; }
+    .mz-chip-btn:hover { border-color: var(--primary); color: var(--primary-d); }
+
+    .mz-lang-switch {
+      display: flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .mz-lang-form { margin: 0; display: flex; height: 100%; }
+    .mz-lang-btn {
+      border: none;
+      background: transparent;
+      padding: 0 .68rem;
+      border-radius: 9px;
+      font-family: var(--f1);
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: background .18s, color .18s, box-shadow .18s;
+    }
+    .mz-lang-btn.active {
+      background: var(--dark2);
+      color: var(--primary-d);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* User card inside footer when logged in */
+    .mz-user-card {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .55rem .65rem;
+      border-radius: 14px;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .mz-user-ava {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488, #0ea5e9);
+      color: #ffffff;
+      font-size: .88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mz-user-info { flex: 1; min-width: 0; }
+    .mz-user-name {
+      font-size: .84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .mz-user-role {
+      font-size: .72rem;
+      color: var(--text-light);
+      line-height: 1.25;
+    }
+    .mz-user-logout {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 63, 94, 0.22);
+      background: rgba(244, 63, 94, 0.08);
+      color: var(--rose);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      text-decoration: none !important;
+      flex-shrink: 0;
+      transition: background .18s, color .18s;
+    }
+    .mz-user-logout:hover { background: var(--rose); color: #ffffff; }
+
+    /* Drawer CTA Buttons */
+    .mz-btn {
+      height: 48px;
+      border-radius: 14px;
+      font-family: var(--f1);
+      font-size: .92rem;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      transition: transform .15s ease, filter .18s ease, border-color .18s ease;
+    }
+    .mz-btn:active { transform: scale(.985); }
+    .mz-btn-outline {
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-main);
+    }
+    .mz-btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary-d);
+      background: var(--primary-l);
+    }
+    .mz-btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #ffffff !important;
+      box-shadow: 0 8px 22px rgba(13, 148, 136, 0.28);
+    }
+    .mz-btn-primary:hover {
+      color: #ffffff !important;
+      filter: brightness(1.06);
+    }
 
     .theme-toggle {
       width: 36px; height: 36px; border-radius: 10px;
@@ -698,7 +1075,7 @@
 
   <div class="nav-acts">
     <a href="{% url 'specialists' %}" class="nav-ico-btn nav-btn-hide" title="Поиск врача"><i class="bi bi-search"></i></a>
-    <button class="theme-toggle nav-ico-btn" id="themeToggle" title="Переключить тему" >
+    <button class="theme-toggle nav-ico-btn" id="themeToggle" title="Переключить тему">
       <i class="bi bi-moon icon-moon"></i>
       <i class="bi bi-sun icon-sun"></i>
     </button>
@@ -741,7 +1118,7 @@
     </div>
 
     <!-- Hamburger (mobile only) -->
-    <button class="hamburger" id="hamburger" aria-label="Меню">
+    <button class="hamburger" id="hamburger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobileDrawer">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -749,24 +1126,182 @@
 </nav>
 
 <!-- Mobile overlay -->
-<div class="mobile-overlay" id="mobileOverlay"></div>
+<div class="mobile-overlay" id="mobileOverlay" aria-hidden="true"></div>
 
 <!-- Mobile drawer -->
-<div class="mobile-drawer" id="mobileDrawer">
-  <a href="{% url 'home' %}"><i class="bi bi-house-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Башкы бет{% else %}Главная{% endif %}</a>
-  <a href="{% url 'specialists' %}"><i class="bi bi-people-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Дарыгерлер{% else %}Врачи{% endif %}</a>
-  <a href="{% url 'services' %}"><i class="bi bi-grid-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Кызматтар{% else %}Услуги{% endif %}</a>
-  <div class="mobile-drawer-divider"></div>
-  {% if user.is_authenticated %}
-    <a href="{% url 'my_appointments' %}"><i class="bi bi-calendar-check-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Менин жазууларым{% else %}Мои записи{% endif %}</a>
-    <a href="{% url 'profile' %}"><i class="bi bi-person-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Профиль{% else %}Профиль{% endif %}</a>
-    <div class="mobile-drawer-divider"></div>
-    <a href="{% url 'logout' %}" style="color:var(--rose);"><i class="bi bi-box-arrow-right"></i> {% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}</a>
-  {% else %}
-    <a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> {% if request.LANGUAGE_CODE == 'ky' %}Кирүү{% else %}Войти{% endif %}</a>
-    <a href="{% url 'register' %}" class="btn-gold-nav"><i class="bi bi-calendar-plus"></i> {% if request.LANGUAGE_CODE == 'ky' %}Жазылуу{% else %}Записаться{% endif %}</a>
-  {% endif %}
-</div>
+<aside class="mobile-drawer" id="mobileDrawer" role="dialog" aria-modal="true" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Навигация менюсу{% else %}Меню навигации{% endif %}" aria-hidden="true">
+  <!-- 1. Header -->
+  <div class="mz-drawer-header">
+    <a href="{% url 'home' %}" class="mz-drawer-brand">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex-shrink:0;">
+        <path d="M13 4.5C13 3.67 13.67 3 14.5 3H21.5C22.33 3 23 3.67 23 4.5V13H31.5C32.33 13 33 13.67 33 14.5V21.5C33 22.33 32.33 23 31.5 23H23V31.5C23 32.33 22.33 33 21.5 33H14.5C13.67 33 13 32.33 13 31.5V23H4.5C3.67 23 3 22.33 3 21.5V14.5C3 13.67 3.67 13 4.5 13H13V4.5Z" stroke="var(--primary)" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M12.5 23.5C12.5 17.5 17.5 12.5 24 12.5C24 19 19 24 12.5 23.5Z" fill="var(--primary)"/>
+        <path d="M12.5 23.5C15.5 20.5 18.5 17.5 22 14.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-txt">Мед<span>Запись</span><small class="logo-sub">{% if request.LANGUAGE_CODE == 'ky' %}клиника &amp; онлайн-жазылуу{% else %}клиника &amp; онлайн-запись{% endif %}</small></span>
+    </a>
+    <button type="button" class="mz-drawer-close" id="mobileDrawerClose" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Жабуу{% else %}Закрыть меню{% endif %}">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- 2. Navigation Body -->
+  <nav class="mz-drawer-body">
+    <div class="mz-nav-group-title">{% if request.LANGUAGE_CODE == 'ky' %}Бөлүмдөр{% else %}Навигация{% endif %}</div>
+    <a href="{% url 'home' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+      <span class="mz-nav-icon"><i class="bi bi-house-door-fill"></i></span>
+      <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Башкы бет{% else %}Главная{% endif %}</span>
+      <i class="bi bi-chevron-right mz-nav-arrow"></i>
+    </a>
+    <a href="{% url 'specialists' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'specialists' or request.resolver_match.url_name == 'specialists_by_service' or request.resolver_match.url_name == 'specialist_detail' %}active{% endif %}">
+      <span class="mz-nav-icon"><i class="bi bi-people-fill"></i></span>
+      <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерлер{% else %}Врачи{% endif %}</span>
+      <i class="bi bi-chevron-right mz-nav-arrow"></i>
+    </a>
+    <a href="{% url 'services' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+      <span class="mz-nav-icon"><i class="bi bi-grid-fill"></i></span>
+      <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Кызматтар{% else %}Услуги{% endif %}</span>
+      <i class="bi bi-chevron-right mz-nav-arrow"></i>
+    </a>
+    <a href="{% url 'home' %}#how" class="mz-nav-item">
+      <span class="mz-nav-icon"><i class="bi bi-compass-fill"></i></span>
+      <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Кантип жазылуу керек{% else %}Как это работает{% endif %}</span>
+      <i class="bi bi-chevron-right mz-nav-arrow"></i>
+    </a>
+    <a href="#contacts" class="mz-nav-item" onclick="openSupportModal('contacts'); return false;">
+      <span class="mz-nav-icon"><i class="bi bi-geo-alt-fill"></i></span>
+      <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Байланыш{% else %}Контакты{% endif %}</span>
+      <i class="bi bi-chevron-right mz-nav-arrow"></i>
+    </a>
+
+    {% if user.is_authenticated %}
+      <div class="mz-nav-group-title spaced">{% if request.LANGUAGE_CODE == 'ky' %}Жеке кабинет{% else %}Личный кабинет{% endif %}</div>
+      {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'admin_dashboard' %}" class="mz-nav-item">
+          <span class="mz-nav-icon"><i class="bi bi-speedometer2"></i></span>
+          <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Админ-панель{% else %}Админ-панель{% endif %}</span>
+          <i class="bi bi-chevron-right mz-nav-arrow"></i>
+        </a>
+      {% endif %}
+      {% if user.is_doctor %}
+        <a href="{% url 'doctor_dashboard' %}" class="mz-nav-item">
+          <span class="mz-nav-icon"><i class="bi bi-clipboard2-pulse-fill"></i></span>
+          <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Дарыгер кабинети{% else %}Кабинет врача{% endif %}</span>
+          <i class="bi bi-chevron-right mz-nav-arrow"></i>
+        </a>
+      {% else %}
+        <a href="{% url 'my_appointments' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'my_appointments' %}active{% endif %}">
+          <span class="mz-nav-icon"><i class="bi bi-calendar-check-fill"></i></span>
+          <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Менин жазууларым{% else %}Мои записи{% endif %}</span>
+          <i class="bi bi-chevron-right mz-nav-arrow"></i>
+        </a>
+        <a href="{% url 'patient_attachments' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'patient_attachments' %}active{% endif %}">
+          <span class="mz-nav-icon"><i class="bi bi-file-earmark-medical-fill"></i></span>
+          <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Анализдер &amp; файлдар{% else %}Анализы и файлы{% endif %}</span>
+          <i class="bi bi-chevron-right mz-nav-arrow"></i>
+        </a>
+        <a href="{% url 'patient_notifications' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'patient_notifications' %}active{% endif %}">
+          <span class="mz-nav-icon"><i class="bi bi-bell-fill"></i></span>
+          <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Билдирмелер{% else %}Уведомления{% endif %}</span>
+          <i class="bi bi-chevron-right mz-nav-arrow"></i>
+        </a>
+        <a href="{% url 'profile' %}" class="mz-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+          <span class="mz-nav-icon"><i class="bi bi-person-fill"></i></span>
+          <span class="mz-nav-text">{% if request.LANGUAGE_CODE == 'ky' %}Профиль{% else %}Профиль{% endif %}</span>
+          <i class="bi bi-chevron-right mz-nav-arrow"></i>
+        </a>
+      {% endif %}
+    {% endif %}
+
+    <!-- Quick Contact Card -->
+    <div class="mz-contact-card">
+      <div class="mz-contact-top">
+        <span class="mz-contact-meta"><i class="bi bi-clock-fill"></i> {% if request.LANGUAGE_CODE == 'ky' %}Онлайн-жазылуу 24/7{% else %}Онлайн-запись 24/7{% endif %}</span>
+        <span class="mz-contact-meta"><i class="bi bi-geo-alt"></i> {% if request.LANGUAGE_CODE == 'ky' %}Ош ш.{% else %}г. Ош{% endif %}</span>
+      </div>
+      <div class="mz-contact-actions">
+        <a href="tel:+996550003334" class="mz-contact-link">
+          <i class="bi bi-telephone-fill"></i>
+          <span>+996 550 003 334</span>
+        </a>
+        <a href="https://wa.me/996550003334" target="_blank" rel="noopener noreferrer" class="mz-contact-wa" aria-label="WhatsApp">
+          <i class="bi bi-whatsapp"></i>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 3. Sticky Footer (Thumb zone) -->
+  <div class="mz-drawer-footer">
+    <div class="mz-utility-row">
+      <button type="button" class="mz-chip-btn" id="drawerThemeToggle">
+        <i class="bi bi-moon-stars-fill" id="drawerThemeIcon"></i>
+        <span id="drawerThemeText"
+          data-dark-label="{% if request.LANGUAGE_CODE == 'ky' %}Күңүрт тема{% else %}Тёмная тема{% endif %}"
+          data-light-label="{% if request.LANGUAGE_CODE == 'ky' %}Жарык тема{% else %}Светлая тема{% endif %}">
+          {% if request.LANGUAGE_CODE == 'ky' %}Күңүрт тема{% else %}Тёмная тема{% endif %}
+        </span>
+      </button>
+      <div class="mz-lang-switch" role="group" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Тил{% else %}Язык{% endif %}">
+        <form action="{% url 'set_language' %}" method="post" class="mz-lang-form">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          <input name="language" type="hidden" value="ru">
+          <button type="submit" class="mz-lang-btn {% if request.LANGUAGE_CODE != 'ky' %}active{% endif %}">RU</button>
+        </form>
+        <form action="{% url 'set_language' %}" method="post" class="mz-lang-form">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          <input name="language" type="hidden" value="ky">
+          <button type="submit" class="mz-lang-btn {% if request.LANGUAGE_CODE == 'ky' %}active{% endif %}">KG</button>
+        </form>
+      </div>
+    </div>
+
+    {% if user.is_authenticated %}
+      <div class="mz-user-card">
+        <div class="mz-user-ava">
+          {% if user.first_name %}{{ user.first_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+        </div>
+        <div class="mz-user-info">
+          <div class="mz-user-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="mz-user-role">
+            {% if user.is_staff or user.is_superuser %}
+              {% if request.LANGUAGE_CODE == 'ky' %}Администратор{% else %}Администратор{% endif %}
+            {% elif user.is_doctor %}
+              {% if request.LANGUAGE_CODE == 'ky' %}Дарыгер{% else %}Врач{% endif %}
+            {% else %}
+              {% if request.LANGUAGE_CODE == 'ky' %}Бейтап{% else %}Пациент{% endif %}
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'logout' %}" class="mz-user-logout" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}">
+          <i class="bi bi-box-arrow-right"></i>
+        </a>
+      </div>
+      {% if user.is_doctor %}
+        <a href="{% url 'doctor_dashboard' %}" class="mz-btn mz-btn-primary">
+          <i class="bi bi-clipboard2-pulse"></i>
+          <span>{% if request.LANGUAGE_CODE == 'ky' %}Дарыгер кабинетине өтүү{% else %}Перейти в кабинет врача{% endif %}</span>
+        </a>
+      {% else %}
+        <a href="{% url 'specialists' %}" class="mz-btn mz-btn-primary">
+          <i class="bi bi-calendar-plus"></i>
+          <span>{% if request.LANGUAGE_CODE == 'ky' %}Дарыгерге жазылуу{% else %}Записаться на приём{% endif %}</span>
+        </a>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'login' %}" class="mz-btn mz-btn-outline">
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span>{% if request.LANGUAGE_CODE == 'ky' %}Кирүү{% else %}Войти в кабинет{% endif %}</span>
+      </a>
+      <a href="{% url 'specialists' %}" class="mz-btn mz-btn-primary">
+        <i class="bi bi-calendar-plus"></i>
+        <span>{% if request.LANGUAGE_CODE == 'ky' %}Жазылуу{% else %}Записаться на приём{% endif %}</span>
+      </a>
+    {% endif %}
+  </div>
+</aside>
 
 <div class="main-content">
   {% if messages %}
@@ -872,22 +1407,37 @@
 
 <script>
 /* ================================================
-   THEME TOGGLE
+   THEME TOGGLE (Navbar + Mobile Drawer synced)
 ================================================ */
-document.addEventListener('DOMContentLoaded', function(){
-  const btn = document.getElementById('themeToggle');
-  if(btn){
-    btn.addEventListener('click', function(){
-      document.body.classList.toggle('dark-theme');
-      const isDark = document.body.classList.contains('dark-theme');
-      localStorage.setItem('ezapis-theme', isDark ? 'dark' : 'light');
-    });
-  }
-});
+(function(){
+  const navBtn = document.getElementById('themeToggle');
+  const drawerBtn = document.getElementById('drawerThemeToggle');
+  const drawerIcon = document.getElementById('drawerThemeIcon');
+  const drawerText = document.getElementById('drawerThemeText');
 
-/* ================================================
-   PARTICLE CANVAS (adapts to theme)
-================================================ */
+  function syncThemeUI() {
+    const isDark = document.body.classList.contains('dark-theme');
+    if (drawerIcon) {
+      drawerIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    }
+    if (drawerText) {
+      const key = isDark ? 'lightLabel' : 'darkLabel';
+      if (drawerText.dataset[key]) drawerText.textContent = drawerText.dataset[key];
+    }
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.contains('dark-theme');
+    localStorage.setItem('ezapis-theme', isDark ? 'dark' : 'light');
+    syncThemeUI();
+  }
+
+  syncThemeUI();
+  if (navBtn) navBtn.addEventListener('click', toggleTheme);
+  if (drawerBtn) drawerBtn.addEventListener('click', toggleTheme);
+})();
+
 /* ================================================
    MEDICAL CANVAS ANIMATION (ECG, Crosses, Pulses)
 ================================================ */
@@ -906,7 +1456,6 @@ document.addEventListener('DOMContentLoaded', function(){
   resize();
   window.addEventListener('resize', resize);
 
-  // --- 1. Floating Hexagonal Bio-Molecules & Micro-Capsules ---
   class BioMolecule {
     constructor(){ this.reset(); }
     reset(){
@@ -917,7 +1466,7 @@ document.addEventListener('DOMContentLoaded', function(){
       this.alpha = Math.random() * 0.3 + 0.08;
       this.rot = Math.random() * Math.PI * 2;
       this.rotSpeed = (Math.random() - 0.5) * 0.008;
-      this.isHex = Math.random() > 0.4; // 60% hexagons, 40% micro-capsules
+      this.isHex = Math.random() > 0.4;
       this.hue = Math.random() > 0.5 ? 'rgba(14, 165, 233, ' : 'rgba(20, 184, 166, ';
     }
     update(){
@@ -937,7 +1486,6 @@ document.addEventListener('DOMContentLoaded', function(){
       const r = this.size;
       cx.beginPath();
       if(this.isHex) {
-        // Draw 6-sided Hexagon (Medical Molecule)
         for (let i = 0; i < 6; i++) {
           const angle = (i * Math.PI / 3);
           const px = r * Math.cos(angle);
@@ -949,13 +1497,11 @@ document.addEventListener('DOMContentLoaded', function(){
         cx.fill();
         cx.stroke();
 
-        // Inner nucleus dot
         cx.beginPath();
         cx.arc(0, 0, 2, 0, Math.PI * 2);
         cx.fillStyle = this.hue + (opacity * 1.2) + ')';
         cx.fill();
       } else {
-        // Draw Pill/Capsule shape
         const w = r * 1.6, h = r * 0.8;
         cx.roundRect(-w/2, -h/2, w, h, h/2);
         cx.fill();
@@ -965,7 +1511,6 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
-  // --- 2. ECG Heartbeat Line Wave ---
   let ecgX = 0;
   const ecgSpeed = 2.5;
   const ecgPoints = [];
@@ -973,28 +1518,20 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function getEcgY(x, baseY) {
     const cycle = (x % 350);
-    // PQRST Heartbeat waveform pattern
     if (cycle > 80 && cycle < 95) {
-      // P wave
       return baseY - Math.sin((cycle - 80) / 15 * Math.PI) * 12;
     } else if (cycle >= 105 && cycle < 112) {
-      // Q drop
       return baseY + 10;
     } else if (cycle >= 112 && cycle < 125) {
-      // R spike UP
       return baseY - 65;
     } else if (cycle >= 125 && cycle < 135) {
-      // S drop DOWN
       return baseY + 25;
     } else if (cycle >= 150 && cycle < 180) {
-      // T wave
       return baseY - Math.sin((cycle - 150) / 30 * Math.PI) * 18;
     }
-    // Small random noise (biometric line effect)
     return baseY + (Math.random() - 0.5) * 1.5;
   }
 
-  // --- 3. Heartbeat Pulse Rings (Sonar/Ultrasound) ---
   class PulseRing {
     constructor(){ this.reset(); }
     reset(){
@@ -1019,7 +1556,6 @@ document.addEventListener('DOMContentLoaded', function(){
       cx.lineWidth = 1.2;
       cx.stroke();
 
-      // Center dot
       cx.beginPath();
       cx.arc(this.x, this.y, 2, 0, Math.PI * 2);
       cx.fillStyle = `rgba(6, 182, 212, ${opacity * 1.5})`;
@@ -1027,7 +1563,6 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
-  // --- 4. Micro Floating Cells/Particles ---
   class BioCell {
     constructor(){ this.reset(); }
     reset(){
@@ -1050,7 +1585,6 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
-  // Init objects
   const bioMolecules = Array.from({length: 10}, () => new BioMolecule());
   const rings = Array.from({length: 6}, () => new PulseRing());
   const cells = Array.from({length: 35}, () => new BioCell());
@@ -1062,45 +1596,38 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function draw(){
     cx.clearRect(0, 0, W, H);
-    // Режим «уменьшить движение»: фон без анимации
     if (reduceMotion) { requestAnimationFrame(draw); return; }
     const dark = isDark();
 
-    // Частицы, кольца и молекулы — только в тёмной теме; в светлой остаётся одна линия ЭКГ
     if (dark) {
-    // Mouse glow spot
-    {
-      const mg = cx.createRadialGradient(mx, my, 0, mx, my, 280);
-      mg.addColorStop(0, 'rgba(14, 165, 233, 0.08)');
-      mg.addColorStop(0.5, 'rgba(20, 184, 166, 0.04)');
-      mg.addColorStop(1, 'transparent');
-      cx.fillStyle = mg;
-      cx.fillRect(0, 0, W, H);
-    }
+      {
+        const mg = cx.createRadialGradient(mx, my, 0, mx, my, 280);
+        mg.addColorStop(0, 'rgba(14, 165, 233, 0.08)');
+        mg.addColorStop(0.5, 'rgba(20, 184, 166, 0.04)');
+        mg.addColorStop(1, 'transparent');
+        cx.fillStyle = mg;
+        cx.fillRect(0, 0, W, H);
+      }
 
-    // --- Draw Bio Cells & Connections ---
-    cells.forEach(c => { c.update(); c.draw(); });
-    const lineA = isDark() ? 0.15 : 0.06;
-    for(let i=0; i<cells.length; i++){
-      for(let j=i+1; j<cells.length; j++){
-        const dx = cells[i].x - cells[j].x;
-        const dy = cells[i].y - cells[j].y;
-        const d = Math.sqrt(dx*dx + dy*dy);
-        if(d < 110){
-          cx.beginPath();
-          cx.moveTo(cells[i].x, cells[i].y);
-          cx.lineTo(cells[j].x, cells[j].y);
-          cx.strokeStyle = `rgba(14, 165, 233, ${lineA * (1 - d/110)})`;
-          cx.lineWidth = 0.6;
-          cx.stroke();
+      cells.forEach(c => { c.update(); c.draw(); });
+      const lineA = isDark() ? 0.15 : 0.06;
+      for(let i=0; i<cells.length; i++){
+        for(let j=i+1; j<cells.length; j++){
+          const dx = cells[i].x - cells[j].x;
+          const dy = cells[i].y - cells[j].y;
+          const d = Math.sqrt(dx*dx + dy*dy);
+          if(d < 110){
+            cx.beginPath();
+            cx.moveTo(cells[i].x, cells[i].y);
+            cx.lineTo(cells[j].x, cells[j].y);
+            cx.strokeStyle = `rgba(14, 165, 233, ${lineA * (1 - d/110)})`;
+            cx.lineWidth = 0.6;
+            cx.stroke();
+          }
         }
       }
     }
 
-    // Subtle calm Bento mode: keep ECG wave clean without noisy floating hexes/rings
-    }
-
-    // --- Draw ECG Line ---
     ecgX = (ecgX + ecgSpeed) % (W + 200);
     const ecgY = getEcgY(ecgX, H * 0.45);
     ecgPoints.push({ x: ecgX, y: ecgY, alpha: 1 });
@@ -1110,23 +1637,21 @@ document.addEventListener('DOMContentLoaded', function(){
       for (let i = 1; i < ecgPoints.length; i++) {
         const p1 = ecgPoints[i - 1];
         const p2 = ecgPoints[i];
-        if (p2.x < p1.x) continue; // линия дошла до края и началась заново — не соединяем
-        const age = (i / ecgPoints.length); // fade tail
+        if (p2.x < p1.x) continue;
+        const age = (i / ecgPoints.length);
         const lineAlpha = dark ? age * 0.6 : age * 0.5;
 
         cx.beginPath();
         cx.moveTo(p1.x, p1.y);
         cx.lineTo(p2.x, p2.y);
-        // В светлой теме — основной бирюзовый цвет сайта
         cx.strokeStyle = dark ? `rgba(20, 184, 166, ${lineAlpha * 0.65})` : `rgba(13, 148, 136, ${lineAlpha * 0.55})`;
         cx.lineWidth = dark ? 1.8 : 2;
         cx.shadowColor = '#0ea5e9';
         cx.shadowBlur = dark ? 8 : 0;
         cx.stroke();
-        cx.shadowBlur = 0; // reset
+        cx.shadowBlur = 0;
       }
 
-      // ECG leading glowing pulse dot
       const lastP = ecgPoints[ecgPoints.length - 1];
       cx.beginPath();
       cx.arc(lastP.x, lastP.y, 3.5, 0, Math.PI * 2);
@@ -1181,37 +1706,63 @@ if(revs.length > 0 && window.IntersectionObserver){
 }
 
 /* ================================================
-   MOBILE HAMBURGER MENU
+   MOBILE HAMBURGER MENU (SWIPE & A11Y READY)
 ================================================ */
 (function(){
   const hamburger = document.getElementById('hamburger');
   const drawer    = document.getElementById('mobileDrawer');
   const overlay   = document.getElementById('mobileOverlay');
+  const closeBtn  = document.getElementById('mobileDrawerClose');
   if(!hamburger || !drawer || !overlay) return;
+
+  let touchStartX = 0;
 
   function openMenu(){
     hamburger.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
     drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
     overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
   function closeMenu(){
     hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
     drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
     overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
 
-  hamburger.addEventListener('click', ()=>{
+  hamburger.addEventListener('click', () => {
     drawer.classList.contains('open') ? closeMenu() : openMenu();
   });
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
   overlay.addEventListener('click', closeMenu);
 
   // Close on ESC
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMenu(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeMenu();
+  });
 
   // Close when a drawer link is clicked
-  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click', closeMenu));
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+  // Swipe right to close on touch screens
+  drawer.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  drawer.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (diff > 70 && drawer.classList.contains('open')) closeMenu();
+  }, { passive: true });
+
+  // Reset if resized to desktop
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768 && drawer.classList.contains('open')) closeMenu();
+  });
 })();
 
 /* ================================================
@@ -1238,4 +1789,4 @@ if(revs.length > 0 && window.IntersectionObserver){
 {% include 'partials/pulse_loader.html' %}
 {% include 'pwa/_install.html' %}
 </body>
-</html>
+</html>python manage.py check
