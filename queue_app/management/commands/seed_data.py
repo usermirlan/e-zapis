@@ -7,7 +7,8 @@ import os
 import sys
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from datetime import date, time, timedelta
+from django.utils import timezone
+from datetime import time, timedelta
 from queue_app.models import Service, Specialist, TimeSlot
 
 # Force UTF-8 output on Windows
@@ -172,7 +173,7 @@ class Command(BaseCommand):
     def _create_time_slots(self, specialists):
         self.stdout.write('\n--- Creating time slots ---')
 
-        today = date.today()
+        today = timezone.localdate()
         slots_created = 0
 
         for specialist in specialists:

@@ -10,6 +10,7 @@ class QueueConsumer(AsyncWebsocketConsumer):
     """
 
     async def connect(self):
+        self._joined = False
         self.specialist_id = self.scope['url_route']['kwargs']['specialist_id']
         self.group_name = f'queue_{self.specialist_id}'
 
@@ -24,19 +25,23 @@ class QueueConsumer(AsyncWebsocketConsumer):
             self.group_name,
             self.channel_name
         )
+        self._joined = True
         await self.accept()
 
     async def disconnect(self, close_code):
-        # Leave the group
-        await self.channel_layer.group_discard(
-            self.group_name,
-            self.channel_name
-        )
+        if getattr(self, '_joined', False):
+            await self.channel_layer.group_discard(
+                self.group_name,
+                self.channel_name
+            )
 
     async def receive(self, text_data):
         # Clients can send a ping to keep connection alive
-        data = json.loads(text_data)
-        if data.get('type') == 'ping':
+        try:
+            data = json.loads(text_data)
+        except (json.JSONDecodeError, TypeError):
+            return
+        if isinstance(data, dict) and data.get('type') == 'ping':
             await self.send(text_data=json.dumps({'type': 'pong'}))
 
     async def queue_update(self, event):

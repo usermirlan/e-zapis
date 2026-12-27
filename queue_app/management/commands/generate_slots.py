@@ -2,9 +2,9 @@
 Команда: python manage.py generate_slots --days 14
 Автоматически генерирует временные слоты для всех активных специалистов.
 """
-import argparse
-from datetime import date, timedelta, datetime, time
+from datetime import timedelta, datetime
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 from queue_app.models import Specialist, TimeSlot
 
 
@@ -41,7 +41,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING('Нет активных специалистов.'))
             return
 
-        today = date.today()
+        today = timezone.localdate()
         created_total = 0
         skipped_total = 0
 

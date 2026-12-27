@@ -9,7 +9,7 @@ class Command(BaseCommand):
     help = 'Отправка email-напоминаний о предстоящих приемах'
 
     def handle(self, *args, **options):
-        tomorrow = timezone.now().date() + datetime.timedelta(days=1)
+        tomorrow = timezone.localdate() + datetime.timedelta(days=1)
         
         # Ищем подтвержденные записи на завтра
         appointments = Appointment.objects.filter(

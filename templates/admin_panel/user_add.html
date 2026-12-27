@@ -51,10 +51,12 @@
                             <label class="form-label">Роль в системе <span class="text-danger">*</span></label>
                             <select name="role" class="form-select" required>
                                 <option value="patient" {% if data.role == 'patient' or not data.role %}selected{% endif %}>Пациент (Обычный пользователь)</option>
-                                <option value="doctor" {% if data.role == 'doctor' %}selected{% endif %}>Врач (Доктор)</option>
+                                {% if request.user.is_superuser %}
                                 <option value="staff" {% if data.role == 'staff' %}selected{% endif %}>Сотрудник (Staff)</option>
                                 <option value="admin" {% if data.role == 'admin' %}selected{% endif %}>Главный Администратор (Superuser)</option>
+                                {% endif %}
                             </select>
+                            <div class="form-text">Для добавления врача используйте раздел <a href="{% url 'admin_add_specialist' %}">Врачи → Добавить врача</a>.</div>
                         </div>
                     </div>
 

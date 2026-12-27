@@ -451,7 +451,7 @@ class PromoCode(models.Model):
         return f'{self.code} ({self.discount_percent}% / {self.discount_amount} сом)'
 
     def is_valid(self):
-        today = timezone.now().date()
+        today = timezone.localdate()
         return self.is_active and self.valid_from <= today <= self.valid_until and self.used_count < self.max_uses
 
 
@@ -534,7 +534,8 @@ class AuditLog(models.Model):
 
     def __str__(self):
         user_name = self.user.get_full_name() if self.user else 'Система'
-        return f'{self.created_at.strftime("%d.%m %H:%M")} | {user_name}: {self.action}'
+        local_dt = timezone.localtime(self.created_at)
+        return f'{local_dt.strftime("%d.%m %H:%M")} | {user_name}: {self.action}'
 
 
 class MedicalAttachment(models.Model):

@@ -125,7 +125,122 @@ class EmailVerificationLimitsTest(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.is_active)
 
-    def test_resend_throttled_within_a_minute(self):
-        self.client.get(f'/accounts/resend-code/{self.user.pk}/')
+    def test_verify_page_masks_email(self):
+        r = self.client.get(self.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, 'u@test.com')
+        self.assertContains(r, 'u***@test.com')
+
+    def test_resend_rejects_get_and_throttles_post(self):
+        r_get = self.client.get(f'/accounts/resend-code/{self.user.pk}/')
+        self.assertEqual(r_get.status_code, 405)
+        self.client.post(f'/accounts/resend-code/{self.user.pk}/')
         self.code.refresh_from_db()
         self.assertEqual(self.code.code, '123456')  # код не перевыпущен
+
+    def test_logout_requires_post(self):
+        self.user.is_active = True
+        self.user.save()
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get('/accounts/logout/').status_code, 405)
+        r = self.client.post('/accounts/logout/')
+        self.assertEqual(r.status_code, 302)
+
+
+class StrictPasswordResetTest(TestCase):
+    """Сброс пароля работает только для существующих активных аккаунтов с паролем."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.active_user = User.objects.create_user(
+            username='realuser', email='real@test.kg', password='SecurePass123!', phone='+996700000010'
+        )
+        self.inactive_user = User.objects.create_user(
+            username='pendinguser', email='pending@test.kg', password='SecurePass123!',
+            phone='+996700000011', is_active=False
+        )
+        self.google_user = User.objects.create_user(
+            username='googleuser', email='google@test.kg', password=None, phone='+996700000012'
+        )
+        self.google_user.set_unusable_password()
+        self.google_user.save()
+
+    def tearDown(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_nonexistent_email_shows_error_and_sends_nothing(self):
+        from django.core import mail
+        r = self.client.post('/accounts/password_reset/', {'email': 'doesnotexist@test.kg'})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'не найден в системе')
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_inactive_email_shows_error(self):
+        from django.core import mail
+        r = self.client.post('/accounts/password_reset/', {'email': 'pending@test.kg'})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'ещё не активирован')
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_google_only_account_shows_hint(self):
+        from django.core import mail
+        r = self.client.post('/accounts/password_reset/', {'email': 'google@test.kg'})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Google')
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_existing_active_account_receives_email(self):
+        from django.core import mail
+        r = self.client.post('/accounts/password_reset/', {'email': 'REAL@test.kg'})
+        self.assertRedirects(r, '/accounts/password_reset/done/')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['real@test.kg'])
+
+
+class AppsScriptEmailBackendTest(TestCase):
+    """Проверка валидации ответов AppsScriptEmailBackend."""
+
+    def test_rejects_html_login_redirect_page(self):
+        from unittest.mock import MagicMock, patch
+        from django.core.mail import EmailMessage
+        from django.test import override_settings
+        from clinic_queue.email_backend import AppsScriptEmailBackend
+
+        fake_resp = MagicMock(status_code=200, url='https://accounts.google.com/ServiceLogin', text='<!DOCTYPE html><html>Sign in</html>')
+        with override_settings(APPS_SCRIPT_URL='https://script.google.com/macros/s/test/exec', APPS_SCRIPT_SECRET='sec'):
+            with patch('clinic_queue.email_backend.requests.post', return_value=fake_resp):
+                backend = AppsScriptEmailBackend(fail_silently=False)
+                msg = EmailMessage('Subj', 'Body', 'from@test.kg', ['to@test.kg'])
+                with self.assertRaises(RuntimeError):
+                    backend.send_messages([msg])
+
+    def test_rejects_json_error_payload(self):
+        from unittest.mock import MagicMock, patch
+        from django.core.mail import EmailMessage
+        from django.test import override_settings
+        from clinic_queue.email_backend import AppsScriptEmailBackend
+
+        fake_resp = MagicMock(status_code=200, url='https://script.googleusercontent.com/echo', text='{"ok": false, "error": "Invalid secret"}')
+        with override_settings(APPS_SCRIPT_URL='https://script.google.com/macros/s/test/exec', APPS_SCRIPT_SECRET='bad'):
+            with patch('clinic_queue.email_backend.requests.post', return_value=fake_resp):
+                backend = AppsScriptEmailBackend(fail_silently=False)
+                msg = EmailMessage('Subj', 'Body', 'from@test.kg', ['to@test.kg'])
+                with self.assertRaises(RuntimeError):
+                    backend.send_messages([msg])
+
+    def test_accepts_json_ok_payload(self):
+        from unittest.mock import MagicMock, patch
+        from django.core.mail import EmailMessage
+        from django.test import override_settings
+        from clinic_queue.email_backend import AppsScriptEmailBackend
+
+        fake_resp = MagicMock(status_code=200, url='https://script.googleusercontent.com/echo', text='{"ok": true}')
+        with override_settings(APPS_SCRIPT_URL='https://script.google.com/macros/s/test/exec', APPS_SCRIPT_SECRET='good'):
+            with patch('clinic_queue.email_backend.requests.post', return_value=fake_resp) as mock_post:
+                backend = AppsScriptEmailBackend(fail_silently=False)
+                msg = EmailMessage('Subj', 'Body', 'from@test.kg', ['to@test.kg'])
+                self.assertEqual(backend.send_messages([msg]), 1)
+                sent_json = mock_post.call_args.kwargs['json']
+                self.assertNotIn('html', sent_json)

@@ -75,7 +75,8 @@
           <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Тип документа</label>
           <select name="file_type" class="att-input">
             <option value="analysis">Лабораторный анализ</option>
-            <option value="ultrasound">УЗИ / МРТ / КТ</option>
+            <option value="ultrasound">УЗИ корутундусу / УЗИ</option>
+            <option value="mri">МРТ / КТ</option>
             <option value="xray">Рентген / Снимок</option>
             <option value="other">Другой мед. документ</option>
           </select>
@@ -132,7 +133,7 @@
       </div>
 
       <div style="display: flex; gap: 0.6rem; padding-top: 0.65rem; border-top: 1px solid var(--border);">
-        <a href="{% url 'download_attachment' att.id %}" class="btn-outline-g" style="flex: 1; text-align: center;">
+        <a href="{% url 'download_attachment' att.id %}?download=1" class="btn-outline-g" style="flex: 1; text-align: center;">
           📥 Скачать файл
         </a>
         <form method="post" action="{% url 'patient_delete_attachment' att.id %}" style="margin: 0;" onsubmit="return confirm('Удалить этот документ?')">

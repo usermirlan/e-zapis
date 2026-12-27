@@ -10,12 +10,15 @@ try:
     # Attempt to wrap it with Channels if available
     from channels.routing import ProtocolTypeRouter, URLRouter
     from channels.auth import AuthMiddlewareStack
+    from channels.security.websocket import AllowedHostsOriginValidator
     from queue_app.routing import websocket_urlpatterns
-    
+
     application = ProtocolTypeRouter({
         "http": application,
-        "websocket": AuthMiddlewareStack(
-            URLRouter(websocket_urlpatterns)
+        "websocket": AllowedHostsOriginValidator(
+            AuthMiddlewareStack(
+                URLRouter(websocket_urlpatterns)
+            )
         ),
     })
 except ImportError:

@@ -214,6 +214,11 @@ def register_no_show(appointment, by_user=None, ip=None):
 
         penalty, created = PatientPenalty.objects.select_for_update().get_or_create(
             patient=appt.patient, defaults={'missed_count': 0})
+        # Если предыдущий срок блокировки уже истёк, сбрасываем его до учёта новой неявки
+        if penalty.is_blocked and penalty.blocked_until and penalty.blocked_until <= timezone.now():
+            penalty.is_blocked = False
+            penalty.missed_count = 0
+            penalty.blocked_until = None
         penalty.missed_count += 1
         penalty.reason = f'Неявка на приём №{appt.queue_number} ({appt.time_slot.date})'
         if penalty.missed_count >= NO_SHOW_LIMIT and not penalty.is_blocked:

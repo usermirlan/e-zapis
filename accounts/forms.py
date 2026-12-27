@@ -1,5 +1,8 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordResetForm
+from django.core.mail import EmailMultiAlternatives
+from django.template import loader
+from django.utils import timezone
 from .models import CustomUser
 
 
@@ -73,8 +76,8 @@ class RegisterForm(UserCreationForm):
         }
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if CustomUser.objects.filter(email=email).exists():
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        if CustomUser.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Пользователь с таким email уже существует.')
         return email
 
@@ -138,8 +141,8 @@ class ProfileEditForm(forms.ModelForm):
         }
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
-        qs = CustomUser.objects.filter(email=email).exclude(pk=self.instance.pk)
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        qs = CustomUser.objects.filter(email__iexact=email).exclude(pk=self.instance.pk)
         if qs.exists():
             raise forms.ValidationError('Пользователь с таким email уже существует.')
         return email
@@ -279,15 +282,23 @@ class DoctorRegisterForm(UserCreationForm):
         self.fields['service'].queryset = Service.objects.filter(is_active=True)
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if CustomUser.objects.filter(email=email).exists():
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        if CustomUser.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Пользователь с таким email уже существует.')
         return email
 
+    def clean(self):
+        cleaned = super().clean()
+        work_start = cleaned.get('work_start')
+        work_end = cleaned.get('work_end')
+        if work_start and work_end and work_start >= work_end:
+            self.add_error('work_end', 'Конец рабочего дня должен быть позже начала.')
+        return cleaned
+
     def save(self, commit=True):
         from queue_app.models import Specialist, TimeSlot
-        from datetime import date, datetime, timedelta
-        
+        from datetime import datetime, time as dt_time, timedelta
+
         user = super().save(commit=False)
         user.is_doctor = True
         if commit:
@@ -305,29 +316,74 @@ class DoctorRegisterForm(UserCreationForm):
                 bio=self.cleaned_data.get('bio', ''),
                 photo=self.cleaned_data.get('photo', None)
             )
-            
-            # Автоматическая генерация слотов (свободное время и число) на 14 дней
-            today = date.today()
-            duration = specialist.service.duration_minutes
-            for i in range(1, 15): 
+
+            # Автоматическая генерация слотов на 14 дней вперёд (локальная дата)
+            today = timezone.localdate()
+            duration = specialist.service.duration_minutes or 30
+            lunch_start = dt_time(13, 0)
+            lunch_end = dt_time(14, 0)
+            slots_to_create = []
+            for i in range(1, 15):
                 current_date = today + timedelta(days=i)
-                if current_date.weekday() < 5:  # Только будние дни (Пн-Пт)
+                if current_date.weekday() < 5:  # Пн-Пт
                     current_dt = datetime.combine(current_date, specialist.work_start)
                     end_dt = datetime.combine(current_date, specialist.work_end)
-                    
                     while current_dt + timedelta(minutes=duration) <= end_dt:
-                        # Обед с 13:00 до 14:00 (пропуск слотов)
-                        lunch_start = datetime.strptime('13:00', '%H:%M').time()
-                        lunch_end = datetime.strptime('14:00', '%H:%M').time()
-                        
                         if lunch_start <= current_dt.time() < lunch_end:
                             current_dt += timedelta(minutes=duration)
                             continue
-                            
-                        TimeSlot.objects.create(
+                        slots_to_create.append(TimeSlot(
                             specialist=specialist,
                             date=current_date,
-                            time=current_dt.time()
-                        )
+                            time=current_dt.time(),
+                        ))
                         current_dt += timedelta(minutes=duration)
+            if slots_to_create:
+                TimeSlot.objects.bulk_create(slots_to_create, ignore_conflicts=True)
         return user
+
+
+class StrictPasswordResetForm(PasswordResetForm):
+    """Сброс пароля только для реально существующих активных аккаунтов в БД."""
+
+    def clean_email(self):
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        users = list(CustomUser.objects.filter(email__iexact=email))
+        if not users:
+            raise forms.ValidationError(
+                'Аккаунт с таким email не найден в системе. Проверьте адрес или зарегистрируйтесь.'
+            )
+        active_users = [u for u in users if u.is_active]
+        if not active_users:
+            raise forms.ValidationError(
+                'Аккаунт с этим email ещё не активирован или заблокирован. '
+                'Подтвердите почту или обратитесь в поддержку.'
+            )
+        if not any(u.has_usable_password() for u in active_users):
+            raise forms.ValidationError(
+                'Этот аккаунт зарегистрирован через Google. '
+                'Войдите с помощью кнопки «Продолжить с Google» на странице входа.'
+            )
+        return email
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        subject = loader.render_to_string(subject_template_name, context)
+        subject = ''.join(subject.splitlines())
+        body = loader.render_to_string(email_template_name, context)
+
+        email_message = EmailMultiAlternatives(subject, body, from_email, [to_email])
+        if html_email_template_name is not None:
+            html_email = loader.render_to_string(html_email_template_name, context)
+            email_message.attach_alternative(html_email, 'text/html')
+
+        sent = email_message.send(fail_silently=False)
+        if not sent:
+            raise RuntimeError('Почтовый сервис не подтвердил отправку письма.')

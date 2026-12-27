@@ -1,21 +1,42 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout, authenticate, update_session_auth_hash
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from django.core.mail import send_mail
-from django.conf import settings
-from django.contrib.auth.views import PasswordChangeView
-from django.urls import reverse_lazy
-from django.utils.http import url_has_allowed_host_and_scheme
-from .forms import RegisterForm, LoginForm, ProfileEditForm
-from .models import CustomUser, EmailVerificationCode
 import logging
+import secrets
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import PasswordChangeView, PasswordResetView
+from django.core.mail import send_mail
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+from queue_app.services import get_client_ip
+from .forms import LoginForm, ProfileEditForm, RegisterForm, StrictPasswordResetForm
+from .models import CustomUser, EmailVerificationCode
 
 logger = logging.getLogger(__name__)
 
+
+def _ratelimit_ip(group, request):
+    """Определяет IP клиента с учётом TRUSTED_PROXY_COUNT."""
+    return get_client_ip(request) or 'unknown'
+
+
+def _mask_email(email):
+    """Маскирует email (user@example.com -> us***@example.com) для страниц без авторизации."""
+    if not email or '@' not in email:
+        return ''
+    local, domain = email.split('@', 1)
+    visible = local[:2] if len(local) > 2 else local[:1]
+    return f'{visible}***@{domain}'
+
+
 # Rate limiting (django-ratelimit) — с безопасным fallback на django.core.cache
 try:
-    # django-ratelimit >= 4.0 устанавливается как пакет django_ratelimit
     from django_ratelimit.decorators import ratelimit
     _RATELIMIT_AVAILABLE = True
 except ImportError:
@@ -34,7 +55,7 @@ except ImportError:
             @wraps(func)
             def wrapped(request, *args, **kwargs):
                 if request.method in methods:
-                    ip = request.META.get('REMOTE_ADDR', 'unknown')
+                    ip = key(None, request) if callable(key) else (get_client_ip(request) or 'unknown')
                     cache_key = f'rl:{func.__name__}:{ip}'
                     hits = cache.get(cache_key, 0) + 1
                     cache.set(cache_key, hits, timeout=window)
@@ -46,15 +67,19 @@ except ImportError:
         return decorator
 
 
+def _has_doctor_profile(user):
+    return user.is_doctor and hasattr(user, 'specialist_profile')
 
-@ratelimit(key='ip', rate='3/m', method='POST', block=False)
+
+@ratelimit(key=_ratelimit_ip, rate='3/m', method='POST', block=False)
 def register_view(request):
     if request.user.is_authenticated:
         if request.user.is_superuser or request.user.is_staff:
             return redirect('admin_dashboard')
+        if _has_doctor_profile(request.user):
+            return redirect('doctor_dashboard')
         return redirect('home')
 
-    # Не более 3 регистраций в минуту с одного IP (django-ratelimit)
     if getattr(request, 'limited', False):
         messages.error(request, 'Слишком много попыток регистрации. Повторите через 1 минуту.')
         return render(request, 'accounts/register.html', {'form': RegisterForm()}, status=429)
@@ -63,32 +88,44 @@ def register_view(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            # Деактивируем пользователя до подтверждения email
             user.is_active = False
-            user.save()
+            user.save(update_fields=['is_active'])
 
-            # Генерируем и сохраняем код
             code_str = EmailVerificationCode.generate_code()
-            EmailVerificationCode.objects.update_or_create(
-                user=user,
-                defaults={'code': code_str}
-            )
+            EmailVerificationCode.objects.filter(user=user).delete()
+            EmailVerificationCode.objects.create(user=user, code=code_str)
+            request.session['pending_verify_user_id'] = user.id
 
-            # Отправляем письмо
             try:
                 subject = 'Подтверждение регистрации — МедЗапись'
-                message = f'Здравствуйте, {user.get_full_name()}!\n\nВаш код для подтверждения регистрации: {code_str}\n\nВведите его на странице подтверждения, чтобы активировать аккаунт.'
-                send_mail(
+                message = (
+                    f'Здравствуйте, {user.get_full_name()}!\n\n'
+                    f'Ваш код для подтверждения регистрации: {code_str}\n\n'
+                    f'Код действует 10 минут. Введите его на странице подтверждения, чтобы активировать аккаунт.'
+                )
+                sent = send_mail(
                     subject,
                     message,
                     settings.DEFAULT_FROM_EMAIL,
                     [user.email],
                     fail_silently=False,
                 )
-                messages.success(request, 'Код подтверждения отправлен на ваш email.')
-            except Exception as e:
-                print(f"Error sending email: {e}")
-                messages.warning(request, 'Не удалось отправить email, но аккаунт создан. Пожалуйста, обратитесь в поддержку или попробуйте позже.')
+                if sent:
+                    messages.success(request, 'Код подтверждения отправлен на ваш email.')
+                else:
+                    logger.error('Verification email returned 0 sent for user=%s (%s)', user.id, user.email)
+                    messages.warning(
+                        request,
+                        'Аккаунт создан, но почтовый сервис не подтвердил отправку письма. '
+                        'Попробуйте запросить код повторно через минуту или войдите через Google.'
+                    )
+            except Exception:
+                logger.exception('Failed to send verification email to %s', user.email)
+                messages.warning(
+                    request,
+                    'Не удалось отправить письмо с кодом. Попробуйте запросить код повторно через минуту '
+                    'или обратитесь в поддержку.'
+                )
 
             return redirect('verify_email', user_id=user.id)
         else:
@@ -99,87 +136,106 @@ def register_view(request):
     return render(request, 'accounts/register.html', {'form': form})
 
 
+@ratelimit(key=_ratelimit_ip, rate='10/m', method='POST', block=False)
 def verify_email_view(request, user_id):
     user = get_object_or_404(CustomUser, id=user_id)
-    
+
     if user.is_active:
         messages.info(request, 'Ваш email уже подтвержден.')
         return redirect('login')
 
     if request.method == 'POST':
-        code_input = request.POST.get('code')
-        try:
-            verification = EmailVerificationCode.objects.get(user=user)
-            if verification.code == code_input:
+        if getattr(request, 'limited', False):
+            messages.error(request, 'Слишком много попыток. Повторите через 1 минуту.')
+            return render(request, 'accounts/verify_email.html', {
+                'target_user': user,
+                'masked_email': _mask_email(user.email),
+            }, status=429)
+
+        code_input = (request.POST.get('code') or '').strip()
+        with transaction.atomic():
+            verification = (
+                EmailVerificationCode.objects.select_for_update()
+                .filter(user=user)
+                .first()
+            )
+            if verification is None:
+                messages.error(request, 'Код не найден. Пожалуйста, запросите новый код.')
+            elif secrets.compare_digest(verification.code, code_input):
                 if verification.is_expired():
                     messages.error(request, 'Код истек. Пожалуйста, запросите новый код.')
                 else:
-                    # Успех!
                     user.is_active = True
-                    user.save()
+                    user.save(update_fields=['is_active'])
                     verification.delete()
-                    
-                    # Автоматический вход
+                    request.session.pop('pending_verify_user_id', None)
                     login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-                    messages.success(request, f'Добро пожаловать, {user.get_full_name()}! Ваш email успешно подтвержден.')
+                    messages.success(
+                        request,
+                        f'Добро пожаловать, {user.get_full_name()}! Ваш email успешно подтвержден.'
+                    )
                     return redirect('home')
             else:
                 verification.attempts += 1
                 if verification.attempts >= EmailVerificationCode.MAX_ATTEMPTS:
-                    # Слишком много ошибок — код больше не принимается, нужен новый
                     verification.delete()
                     messages.error(request, 'Слишком много неверных попыток. Запросите новый код.')
                 else:
                     verification.save(update_fields=['attempts'])
                     left = EmailVerificationCode.MAX_ATTEMPTS - verification.attempts
                     messages.error(request, f'Неверный код. Осталось попыток: {left}.')
-        except EmailVerificationCode.DoesNotExist:
-            messages.error(request, 'Код не найден. Пожалуйста, запросите новый код.')
 
-    return render(request, 'accounts/verify_email.html', {'target_user': user})
+    return render(request, 'accounts/verify_email.html', {
+        'target_user': user,
+        'masked_email': _mask_email(user.email),
+    })
 
 
-@ratelimit(key='ip', rate='5/m', block=False)
+@require_POST
+@ratelimit(key=_ratelimit_ip, rate='5/m', method='POST', block=False)
 def resend_code_view(request, user_id):
     user = get_object_or_404(CustomUser, id=user_id)
 
     if user.is_active:
         return redirect('login')
 
-    # Ограничение частоты: не чаще раза в минуту на аккаунт и не более 5 запросов в минуту с IP
     previous = EmailVerificationCode.objects.filter(user=user).first()
     if getattr(request, 'limited', False) or (previous and not previous.can_resend()):
         messages.error(request, 'Новый код можно запросить не чаще одного раза в минуту.')
         return redirect('verify_email', user_id=user.id)
 
-    # Генерируем новый код
     code_str = EmailVerificationCode.generate_code()
-    
-    # Удаляем старый код и создаем новый, чтобы обновить время создания (timestamp)
     EmailVerificationCode.objects.filter(user=user).delete()
     EmailVerificationCode.objects.create(user=user, code=code_str)
 
     try:
         subject = 'Новый код подтверждения — МедЗапись'
-        message = f'Ваш новый код для подтверждения регистрации: {code_str}'
-        send_mail(
+        message = (
+            f'Здравствуйте, {user.get_full_name()}!\n\n'
+            f'Ваш новый код для подтверждения регистрации: {code_str}\n\n'
+            f'Код действует 10 минут.'
+        )
+        sent = send_mail(
             subject,
             message,
             settings.DEFAULT_FROM_EMAIL,
             [user.email],
             fail_silently=False,
         )
-        messages.success(request, 'Новый код успешно отправлен на вашу почту.')
+        if sent:
+            messages.success(request, 'Новый код успешно отправлен на вашу почту.')
+        else:
+            logger.error('Resend verification email returned 0 for user=%s (%s)', user.id, user.email)
+            messages.error(request, 'Почтовый сервис не подтвердил отправку. Попробуйте позже.')
     except Exception:
-        messages.error(request, 'Ошибка при отправке почты.')
+        logger.exception('Failed to resend verification email to %s', user.email)
+        messages.error(request, 'Ошибка при отправке почты. Попробуйте позже.')
 
     return redirect('verify_email', user_id=user.id)
 
 
-
-@ratelimit(key='ip', rate='5/m', method='POST', block=False)
+@ratelimit(key=_ratelimit_ip, rate='5/m', method='POST', block=False)
 def login_view(request):
-    # Rate limit exceeded?  
     was_limited = getattr(request, 'limited', False)
     if was_limited:
         return render(request, 'accounts/login.html', {
@@ -190,7 +246,7 @@ def login_view(request):
     if request.user.is_authenticated:
         if request.user.is_superuser or request.user.is_staff:
             return redirect('admin_dashboard')
-        if request.user.is_doctor:
+        if _has_doctor_profile(request.user):
             return redirect('doctor_dashboard')
         return redirect('home')
 
@@ -200,14 +256,11 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, f'Добро пожаловать, {user.get_full_name()}!')
-            # Если администратор — перенаправить в админ-панель
             if user.is_superuser or user.is_staff:
                 return redirect('admin_dashboard')
-            # Если врач — перенаправить в кабинет врача
-            if user.is_doctor:
+            if _has_doctor_profile(user):
                 return redirect('doctor_dashboard')
-            next_url = request.GET.get('next', 'home')
-            # Защита от открытого перенаправления (open redirect) на чужой сайт
+            next_url = request.POST.get('next') or request.GET.get('next') or 'home'
             if next_url != 'home' and not url_has_allowed_host_and_scheme(
                     next_url, allowed_hosts={request.get_host()},
                     require_https=request.is_secure()):
@@ -221,6 +274,7 @@ def login_view(request):
     return render(request, 'accounts/login.html', {'form': form})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     messages.info(request, 'Вы успешно вышли из системы.')
@@ -229,10 +283,10 @@ def logout_view(request):
 
 @login_required
 def profile_view(request):
-    if request.user.is_doctor:
+    """Единый профиль пользователя (с редактированием)."""
+    if _has_doctor_profile(request.user):
         return redirect('doctor_dashboard')
-        
-    """Единый профиль пользователя (с радактированием)."""
+
     appointments = request.user.appointments.select_related(
         'specialist', 'service', 'time_slot'
     ).order_by('-created_at')
@@ -254,6 +308,7 @@ def profile_view(request):
         'form': form,
     })
 
+
 class CustomPasswordChangeView(PasswordChangeView):
     template_name = 'accounts/password_change.html'
     success_url = reverse_lazy('profile')
@@ -261,3 +316,35 @@ class CustomPasswordChangeView(PasswordChangeView):
     def form_valid(self, form):
         messages.success(self.request, 'Ваш пароль успешно изменен!')
         return super().form_valid(form)
+
+
+@method_decorator(ratelimit(key=_ratelimit_ip, rate='5/m', method='POST', block=False), name='dispatch')
+class StrictPasswordResetView(PasswordResetView):
+    """Сброс пароля только для существующих аккаунтов + rate limiting + обработка сбоев почты."""
+
+    form_class = StrictPasswordResetForm
+    html_email_template_name = 'registration/password_reset_email_html.html'
+
+    def post(self, request, *args, **kwargs):
+        if getattr(request, 'limited', False):
+            form = self.get_form()
+            return self.render_to_response(
+                self.get_context_data(
+                    form=form,
+                    rate_limit_error='Слишком много запросов на сброс пароля. Повторите через 1 минуту.',
+                ),
+                status=429,
+            )
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        try:
+            return super().form_valid(form)
+        except Exception:
+            logger.exception('Password reset email failed for %s', form.cleaned_data.get('email'))
+            form.add_error(
+                None,
+                'Не удалось отправить письмо для сброса пароля. '
+                'Попробуйте позже или обратитесь в поддержку.',
+            )
+            return self.form_invalid(form)

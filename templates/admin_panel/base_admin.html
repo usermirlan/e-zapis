@@ -889,9 +889,12 @@
                 <div class="sidebar-user-name" title="{{ request.user.get_full_name }}">{{ request.user.get_full_name }}</div>
                 <div class="sidebar-user-role">Администратор</div>
             </div>
-            <a href="{% url 'account_logout' %}" class="sidebar-logout-btn" title="Выйти">
-                <i class="bi bi-box-arrow-right"></i>
-            </a>
+            <form method="post" action="{% url 'logout' %}" style="margin:0; display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout-btn" title="Выйти" aria-label="Выйти" style="border:none; cursor:pointer;">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
         </div>
     </div>
 </aside>

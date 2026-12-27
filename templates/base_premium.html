@@ -1080,11 +1080,21 @@
       <i class="bi bi-sun icon-sun"></i>
     </button>
     {% if user.is_authenticated %}
+      {% if user.is_staff or user.is_superuser %}
+      <a href="{% url 'admin_dashboard' %}" class="nav-cabinet-pill nav-btn-hide" title="Админ-панель">
+        <span class="nav-cabinet-ava"><i class="bi bi-speedometer2"></i></span>
+        {% if request.LANGUAGE_CODE == 'ky' %}Админ{% else %}Админ-панель{% endif %}
+      </a>
+      {% else %}
       <a href="{% url 'my_appointments' %}" class="nav-cabinet-pill nav-btn-hide">
         <span class="nav-cabinet-ava"><i class="bi bi-person-fill"></i></span>
         {% if request.LANGUAGE_CODE == 'ky' %}Жеке кабинет{% else %}Личный кабинет{% endif %}
       </a>
-      <a href="{% url 'logout' %}" class="nav-ico-btn nav-btn-hide" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" style="color:var(--rose);"><i class="bi bi-box-arrow-right"></i></a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}" class="nav-btn-hide" style="margin:0; display:inline-flex;">
+        {% csrf_token %}
+        <button type="submit" class="nav-ico-btn" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" style="color:var(--rose); cursor:pointer;"><i class="bi bi-box-arrow-right"></i></button>
+      </form>
     {% else %}
       <a href="{% url 'login' %}" class="nav-cabinet-pill nav-btn-hide">
         <span class="nav-cabinet-ava"><i class="bi bi-person-fill"></i></span>
@@ -1275,9 +1285,12 @@
             {% endif %}
           </div>
         </div>
-        <a href="{% url 'logout' %}" class="mz-user-logout" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}">
-          <i class="bi bi-box-arrow-right"></i>
-        </a>
+        <form method="post" action="{% url 'logout' %}" style="margin:0; display:inline-flex;">
+          {% csrf_token %}
+          <button type="submit" class="mz-user-logout" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" style="border:none; cursor:pointer;">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </form>
       </div>
       {% if user.is_doctor %}
         <a href="{% url 'doctor_dashboard' %}" class="mz-btn mz-btn-primary">
@@ -1338,7 +1351,12 @@
       <ul>
         {% if user.is_authenticated %}
         <li><a href="{% url 'my_appointments' %}">Мои записи</a></li>
-        <li><a href="{% url 'logout' %}">Выйти</a></li>
+        <li>
+          <form method="post" action="{% url 'logout' %}" style="margin:0; display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; padding:0; color:inherit; font:inherit; cursor:pointer;">Выйти</button>
+          </form>
+        </li>
         {% else %}
         <li><a href="{% url 'login' %}">Войти</a></li>
         <li><a href="{% url 'register' %}">Регистрация</a></li>

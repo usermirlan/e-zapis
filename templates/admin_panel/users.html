@@ -92,23 +92,53 @@
     }
 </style>
 
+<!-- Role filter tabs -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'admin_users' %}?role=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+       class="btn-admin {% if role_filter == 'all' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
+        Все <span class="badge bg-light text-dark ms-1">{{ counts.all }}</span>
+    </a>
+    <a href="{% url 'admin_users' %}?role=patient{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+       class="btn-admin {% if role_filter == 'patient' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
+        Пациенты <span class="badge bg-light text-dark ms-1">{{ counts.patient }}</span>
+    </a>
+    <a href="{% url 'admin_users' %}?role=doctor{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+       class="btn-admin {% if role_filter == 'doctor' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
+        Врачи <span class="badge bg-light text-dark ms-1">{{ counts.doctor }}</span>
+    </a>
+    <a href="{% url 'admin_users' %}?role=admin{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+       class="btn-admin {% if role_filter == 'admin' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
+        Админы <span class="badge bg-light text-dark ms-1">{{ counts.admin }}</span>
+    </a>
+    <a href="{% url 'admin_users' %}?role=inactive{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+       class="btn-admin {% if role_filter == 'inactive' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
+        Неактивные <span class="badge bg-light text-dark ms-1">{{ counts.inactive }}</span>
+    </a>
+</div>
+
 <!-- Search & Actions -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <form method="get" class="d-flex flex-wrap gap-2" style="flex:1; min-width:240px; max-width:450px;">
+        <input type="hidden" name="role" value="{{ role_filter }}">
         <div class="search-wrapper" style="flex:1;">
             <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по имени, email, телефону…" class="search-input" style="width:100%;">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по логину, имени, email, телефону…" class="search-input" style="width:100%;">
         </div>
         <button type="submit" class="btn-admin btn-admin-primary"><i class="bi bi-search"></i> Найти</button>
-        {% if search_query %}
+        {% if search_query or role_filter != 'all' %}
         <a href="{% url 'admin_users' %}" class="btn-admin btn-admin-outline" style="text-decoration:none;">Сбросить</a>
         {% endif %}
     </form>
 
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'admin_add_user' %}" class="btn-admin btn-admin-primary" style="text-decoration:none;">
             <i class="bi bi-person-plus-fill"></i> Добавить пользователя
         </a>
+        {% if request.user.is_superuser %}
+        <a href="/admin/accounts/customuser/" target="_blank" class="btn-admin btn-admin-outline" style="text-decoration:none;" title="Открыть в Django Admin (прямой просмотр БД)">
+            <i class="bi bi-database"></i> Django Admin
+        </a>
+        {% endif %}
         <a href="{% url 'admin_export_users_csv' %}" class="btn-admin" style="background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;text-decoration:none;" title="Скачать Excel">
             <i class="bi bi-file-earmark-excel"></i> Excel
         </a>
@@ -191,7 +221,7 @@
                     <!-- Активность (Визиты + Дата регистрации) -->
                     <td style="white-space:nowrap;">
                         <div style="font-size:0.825rem; font-weight:700; color:var(--accent);">
-                            {{ u.appointments.count }} <span style="font-weight:400; color:var(--muted); font-size:0.76rem;">виз.</span>
+                            {{ u.appointments_count }} <span style="font-weight:400; color:var(--muted); font-size:0.76rem;">виз.</span>
                         </div>
                         <div style="font-size:0.74rem; color:var(--muted);">
                             с {{ u.date_joined|date:"d.m.Y" }}
@@ -203,6 +233,10 @@
                         {% if u.is_active %}
                         <span class="badge-status badge-completed">
                             <i class="bi bi-patch-check-fill me-1"></i>Активен
+                        </span>
+                        {% elif u.verification_code %}
+                        <span class="badge-status badge-pending" style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border-color: rgba(14, 165, 233, 0.25);">
+                            <i class="bi bi-envelope-exclamation me-1"></i>Ожидает email
                         </span>
                         {% else %}
                         <span class="badge-status badge-cancelled" style="background: rgba(245, 158, 11, 0.1); color: #d97706; border-color: rgba(245, 158, 11, 0.2);">
@@ -221,34 +255,40 @@
                                 <span class="d-none d-xl-inline ms-1">ЭМК</span>
                             </a>
 
+                            {% if not u.is_superuser or request.user.is_superuser %}
                             <div class="dropdown">
                                 <button class="btn-admin btn-admin-outline" type="button" data-bs-toggle="dropdown" aria-expanded="false"
                                         style="padding:0.35rem 0.55rem; font-size:0.78rem;" title="Ещё действия">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end action-dropdown-menu">
+                                    {% if u.is_doctor or u.specialist_profile %}
                                     <li>
                                         <a data-method="post" href="{% url 'admin_toggle_user_role' u.pk %}?role=doctor" class="dropdown-item">
                                             <i class="bi bi-heart-pulse {% if u.is_doctor %}text-danger{% else %}text-muted{% endif %}"></i>
                                             {% if u.is_doctor %}Снять роль Врача{% else %}Назначить Врачом{% endif %}
                                         </a>
                                     </li>
+                                    {% endif %}
+                                    {% if request.user.is_superuser and u != request.user %}
                                     <li>
                                         <a data-method="post" href="{% url 'admin_toggle_user_role' u.pk %}?role=staff" class="dropdown-item">
                                             <i class="bi bi-shield-lock {% if u.is_staff %}text-primary{% else %}text-muted{% endif %}"></i>
                                             {% if u.is_staff %}Снять права Админа{% else %}Сделать Админом{% endif %}
                                         </a>
                                     </li>
+                                    {% endif %}
                                     <li>
                                         <a href="{% url 'admin_user_change_password' u.pk %}" class="dropdown-item">
                                             <i class="bi bi-key-fill text-warning"></i> Сменить пароль
                                         </a>
                                     </li>
+                                    {% if u != request.user %}
                                     <li><hr class="dropdown-divider my-1"></li>
                                     <li>
                                         <a data-method="post" href="{% url 'admin_toggle_user' u.pk %}" class="dropdown-item">
                                             <i class="bi bi-{% if u.is_active %}lock text-warning{% else %}unlock text-success{% endif %}"></i>
-                                            {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                                            {% if u.is_active %}Заблокировать{% else %}Активировать / Разблокировать{% endif %}
                                         </a>
                                     </li>
                                     <li>
@@ -259,8 +299,10 @@
                                             </button>
                                         </form>
                                     </li>
+                                    {% endif %}
                                 </ul>
                             </div>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -284,10 +326,10 @@
         <span style="font-size:0.8rem; color:var(--muted);">Страница {{ users.number }} из {{ users.paginator.num_pages }}</span>
         <div class="d-flex gap-1">
             {% if users.has_previous %}
-            <a href="?page={{ users.previous_page_number }}&q={{ search_query }}" class="btn-admin btn-admin-outline" style="padding:0.35rem 0.75rem;font-size:0.8rem;text-decoration:none;"><i class="bi bi-chevron-left"></i></a>
+            <a href="?page={{ users.previous_page_number }}&role={{ role_filter }}&q={{ search_query|urlencode }}" class="btn-admin btn-admin-outline" style="padding:0.35rem 0.75rem;font-size:0.8rem;text-decoration:none;"><i class="bi bi-chevron-left"></i></a>
             {% endif %}
             {% if users.has_next %}
-            <a href="?page={{ users.next_page_number }}&q={{ search_query }}" class="btn-admin btn-admin-outline" style="padding:0.35rem 0.75rem;font-size:0.8rem;text-decoration:none;"><i class="bi bi-chevron-right"></i></a>
+            <a href="?page={{ users.next_page_number }}&role={{ role_filter }}&q={{ search_query|urlencode }}" class="btn-admin btn-admin-outline" style="padding:0.35rem 0.75rem;font-size:0.8rem;text-decoration:none;"><i class="bi bi-chevron-right"></i></a>
             {% endif %}
         </div>
     </div>

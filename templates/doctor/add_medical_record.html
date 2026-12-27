@@ -234,7 +234,7 @@
                         {% if att.comment %}
                         <div class="proto-sub-text mb-2" style="font-size: 0.78rem;">{{ att.comment }}</div>
                         {% endif %}
-                        <a href="{% url 'download_attachment' att.id %}" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold" style="font-size: 0.78rem;">
+                        <a href="{% url 'download_attachment' att.id %}?download=1" class="btn btn-sm btn-outline-success rounded-pill w-100 fw-semibold" style="font-size: 0.78rem;">
                             <i class="bi bi-download me-1"></i> Скачать файл
                         </a>
                     </div>

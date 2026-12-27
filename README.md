@@ -25,10 +25,11 @@ python manage.py runserver     # или: daphne clinic_queue.asgi:application
 docker-compose up --build
 ```
 
-## Тестирование
+## Тестирование и диагностика
 
 ```bash
 python manage.py test -v 2
+python manage.py test_email your@email.com   # проверка отправки почты (Apps Script / SMTP)
 ```
 
-Набор включает 92 автоматизированных теста. На SQLite выполняются 87 из них. Для 5 тестов параллельного бронирования и переноса нужен PostgreSQL (задайте `DATABASE_URL` для тестовой базы).
+Набор включает 113 автоматизированных тестов. На SQLite выполняются 108 из них. Для 5 тестов параллельного бронирования и переноса нужен PostgreSQL (задайте `DATABASE_URL` для тестовой базы).

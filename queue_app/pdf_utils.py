@@ -40,9 +40,9 @@ def _register_fonts():
             pdfmetrics.registerFont(TTFont('DejaVu', reg_path))
             if bold_path:
                 pdfmetrics.registerFont(TTFont('DejaVu-Bold', bold_path))
-                logger.warning("PDF fonts registered: reg=%s, bold=%s", reg_path, bold_path)
+                logger.debug("PDF fonts registered: reg=%s, bold=%s", reg_path, bold_path)
                 return 'DejaVu', 'DejaVu-Bold'
-            logger.warning("PDF fonts registered: reg=%s, bold-fallback_to_reg", reg_path)
+            logger.debug("PDF fonts registered: reg=%s, bold-fallback_to_reg", reg_path)
             return 'DejaVu', 'DejaVu'
         except Exception as exc:
             logger.warning("PDF font register failed: %s", exc)
@@ -141,12 +141,12 @@ def generate_ticket_pdf(appointment, verify_url):
     # Деталдар
     y -= 28 * mm
     patient_name = appointment.patient.get_full_name() or appointment.patient.username
-    cabinet = appointment.specialist.cabinet or 'уточняйте в регистратуре'
+    cabinet_str = f'Кабинет № {appointment.specialist.cabinet}' if appointment.specialist.cabinet else 'уточняйте в регистратуре'
     rows = [
         ('Пациент:', patient_name),
         ('Врач-специалист:', appointment.specialist.get_full_name()),
         ('Направление:', appointment.service.name),
-        ('Кабинет приёма:', f'Кабинет № {cabinet}'),
+        ('Кабинет приёма:', cabinet_str),
         ('Статус записи:', appointment.get_status_display()),
     ]
     for lbl, val in rows:
@@ -155,7 +155,8 @@ def generate_ticket_pdf(appointment, verify_url):
         c.drawString(card_x + 10 * mm, y, lbl)
         c.setFillColor(colors.HexColor('#0f172a'))
         c.setFont(font_bold, 10.5)
-        c.drawString(card_x + 52 * mm, y, str(val))
+        val_lines = simpleSplit(str(val), font_bold, 10.5, card_w - 60 * mm)
+        c.drawString(card_x + 52 * mm, y, val_lines[0] if val_lines else '')
         y -= 8 * mm
 
     # Бөлүүчү үзүк сызык
@@ -245,33 +246,54 @@ def generate_certificate_pdf(appointment, record, verify_url):
 
     # Бөлүмдөр: Даттануу, Диагноз, Сунуштар
     y -= 52 * mm
+    min_y_for_content = 72 * mm  # Место для подписи, печати и QR внизу страницы
 
     def draw_text_block(title, body_text, curr_y):
-        c.setFillColor(colors.HexColor('#0f766e'))
-        c.setFont(font_bold, 11)
-        c.drawString(margin, curr_y, title)
-        curr_y -= 5.5 * mm
-
         lines = simpleSplit(body_text or 'Не указано', font_reg, 10, content_w - 8 * mm)
-        box_h = max(14 * mm, len(lines) * 5.2 * mm + 6 * mm)
+        line_h = 5.2 * mm
+        idx = 0
+        first_chunk = True
+        while idx < len(lines) or first_chunk:
+            if curr_y - 22 * mm < min_y_for_content:
+                c.showPage()
+                curr_y = height - 25 * mm
+            header_title = title if first_chunk else f'{title} (продолжение)'
+            c.setFillColor(colors.HexColor('#0f766e'))
+            c.setFont(font_bold, 11)
+            c.drawString(margin, curr_y, header_title)
+            curr_y -= 5.5 * mm
 
-        c.setFillColor(colors.white)
-        c.setStrokeColor(colors.HexColor('#cbd5e1'))
-        c.roundRect(margin, curr_y - box_h + 3 * mm, content_w, box_h, 2.5 * mm, stroke=1, fill=1)
+            avail_h = max(14 * mm, curr_y - min_y_for_content)
+            max_lines = max(1, int((avail_h - 6 * mm) // line_h))
+            chunk = lines[idx:idx + max_lines] or ['Не указано']
+            idx += len(chunk)
+            first_chunk = False
 
-        c.setFillColor(colors.HexColor('#0f172a'))
-        c.setFont(font_reg, 10)
-        text_y = curr_y - 3 * mm
-        for line in lines:
-            c.drawString(margin + 4 * mm, text_y, line)
-            text_y -= 5.2 * mm
+            box_h = max(14 * mm, len(chunk) * line_h + 6 * mm)
+            c.setFillColor(colors.white)
+            c.setStrokeColor(colors.HexColor('#cbd5e1'))
+            c.roundRect(margin, curr_y - box_h + 3 * mm, content_w, box_h, 2.5 * mm, stroke=1, fill=1)
 
-        return curr_y - box_h - 5 * mm
+            c.setFillColor(colors.HexColor('#0f172a'))
+            c.setFont(font_reg, 10)
+            text_y = curr_y - 3 * mm
+            for line in chunk:
+                c.drawString(margin + 4 * mm, text_y, line)
+                text_y -= line_h
 
+            curr_y = curr_y - box_h - 5 * mm
+        return curr_y
+
+    section_num = 1
     if appointment.complaint:
-        y = draw_text_block('1. Жалобы при обращении:', appointment.complaint, y)
-    y = draw_text_block('2. Клинический диагноз:', record.diagnosis, y)
-    y = draw_text_block('3. Назначения и рекомендации врача:', record.recommendations, y)
+        y = draw_text_block(f'{section_num}. Жалобы при обращении:', appointment.complaint, y)
+        section_num += 1
+    y = draw_text_block(f'{section_num}. Клинический диагноз:', record.diagnosis, y)
+    section_num += 1
+    y = draw_text_block(f'{section_num}. Назначения и рекомендации врача:', record.recommendations, y)
+
+    if y < min_y_for_content:
+        c.showPage()
 
     # Төмөнкү бөлүк: Врачтын колу, Мөөр, QR жана Штрих-код
     footer_y = 48 * mm

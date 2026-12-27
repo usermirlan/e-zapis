@@ -1,5 +1,29 @@
--- Active: 1779368503816@@127.0.0.1@5432
+# Environment & secrets
+.env
+.env.*
+*.log
+
+# Virtual environments & caches
 venv/
-.git/
+.venv/
+env/
 __pycache__/
 *.pyc
+*.pyo
+
+# VCS & local data
+.git/
+.gitignore
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Dev & IDE clutter
+scratch/
+templates.zip
+.vscode/
+.idea/
+4.2.0
+cleanup_social.py
+debug_social.py

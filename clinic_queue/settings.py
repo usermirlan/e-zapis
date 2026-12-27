@@ -1,30 +1,26 @@
 from pathlib import Path
 import os
+import re
 import sys
 
 try:
-    from decouple import config
+    from decouple import config, Config, RepositoryEnv
     _USE_DECOUPLE = True
 except ImportError:
     _USE_DECOUPLE = False
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+_ENV_PATH = BASE_DIR / '.env'
+_ENV_CONFIG = Config(RepositoryEnv(str(_ENV_PATH))) if (_USE_DECOUPLE and _ENV_PATH.exists()) else None
 
 
 def _cfg(key, default=None, cast=None):
-    """Читает из .env через decouple, иначе из os.environ или default."""
+    """Читает из os.environ / .env через decouple, иначе из default."""
     if _USE_DECOUPLE:
-        from decouple import Config, RepositoryEnv
-        env_path = BASE_DIR / '.env'
-        if env_path.exists():
-            config_env = Config(RepositoryEnv(str(env_path)))
-            if cast is not None:
-                return config_env(key, default=default, cast=cast)
-            return config_env(key, default=default)
-
+        reader = _ENV_CONFIG if _ENV_CONFIG is not None else config
         if cast is not None:
-            return config(key, default=default, cast=cast)
-        return config(key, default=default)
+            return reader(key, default=default, cast=cast)
+        return reader(key, default=default)
     val = os.environ.get(key, default)
     if cast and val is not None:
         return cast(val)
@@ -52,11 +48,20 @@ TRUSTED_PROXY_COUNT = _cfg('TRUSTED_PROXY_COUNT', default=0, cast=int)
 # CSRF & Session Security for Production
 _csrf_origins = _cfg('CSRF_TRUSTED_ORIGINS', default='https://*.onrender.com,https://ezapis.pythonanywhere.com')
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(',') if o.strip()]
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+_TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
+SESSION_COOKIE_SECURE = (not DEBUG) and (not _TESTING)
+CSRF_COOKIE_SECURE = (not DEBUG) and (not _TESTING)
 CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
+SECURE_REFERRER_POLICY = 'same-origin'
+if not DEBUG and not _TESTING:
+    # На Render/Nginx редирект HTTP -> HTTPS обычно делает сам обратный прокси;
+    # при необходимости включите SECURE_SSL_REDIRECT=True в переменных окружения.
+    SECURE_SSL_REDIRECT = _cfg('SECURE_SSL_REDIRECT', default=False, cast=bool)
+    SECURE_HSTS_SECONDS = _cfg('SECURE_HSTS_SECONDS', default=31536000, cast=int)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = _cfg('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=True, cast=bool)
+    SECURE_HSTS_PRELOAD = _cfg('SECURE_HSTS_PRELOAD', default=False, cast=bool)
 
 # ─── Приложения ───────────────────────────────────────────────────────────────
 INSTALLED_APPS = [
@@ -126,7 +131,7 @@ else:
     }
 
 # Тесты не должны зависеть от того, выполнялась ли команда collectstatic
-if len(sys.argv) > 1 and sys.argv[1] == 'test':
+if _TESTING:
     STORAGES['staticfiles']['BACKEND'] = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 
 ROOT_URLCONF = 'clinic_queue.urls'
@@ -184,8 +189,11 @@ AUTHENTICATION_BACKENDS = [
 SITE_ID = 1
 
 # ─── Allauth Configuration ────────────────────────────────────────────────────
-ACCOUNT_LOGIN_METHODS = {'email'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+# Совместимо с django-allauth 64.x (в requirements.txt)
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'http' if DEBUG else 'https'
 ACCOUNT_EMAIL_SUBJECT_PREFIX = '[MedZapis] '
@@ -250,7 +258,9 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
 
 # ─── Email (Apps Script HTTPS / SMTP fallback) ───────────────────────────────
-if _cfg('APPS_SCRIPT_URL', default=''):
+APPS_SCRIPT_URL = _cfg('APPS_SCRIPT_URL', default='').strip()
+APPS_SCRIPT_SECRET = _cfg('APPS_SCRIPT_SECRET', default='').strip()
+if APPS_SCRIPT_URL:
     EMAIL_BACKEND = 'clinic_queue.email_backend.AppsScriptEmailBackend'
 else:
     EMAIL_BACKEND = _cfg('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
@@ -287,7 +297,7 @@ try:
             'allauth.socialaccount.providers.google',
         ]
     if 'allauth.account.middleware.AccountMiddleware' not in MIDDLEWARE:
-        MIDDLEWARE.insert(6, 'allauth.account.middleware.AccountMiddleware')
+        MIDDLEWARE.append('allauth.account.middleware.AccountMiddleware')
     if 'allauth.account.auth_backends.AuthenticationBackend' not in AUTHENTICATION_BACKENDS:
         AUTHENTICATION_BACKENDS.append('allauth.account.auth_backends.AuthenticationBackend')
     SOCIALACCOUNT_ADAPTER = 'accounts.adapter.RobustSocialAccountAdapter'
@@ -325,10 +335,12 @@ if DEBUG:
 else:
     CORS_ALLOW_ALL_ORIGINS = False
     CORS_ALLOWED_ORIGINS = [
-        h for h in [
-            f'https://{host}' for host in ALLOWED_HOSTS
-            if host not in ('localhost', '127.0.0.1', '*')
-        ]
+        f'https://{host}' for host in ALLOWED_HOSTS
+        if host not in ('localhost', '127.0.0.1', '*') and not host.startswith('.')
+    ]
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        rf'^https://[^/]+{re.escape(host)}$' for host in ALLOWED_HOSTS
+        if host.startswith('.') and len(host) > 1
     ]
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
@@ -358,6 +370,16 @@ LOGGING = {
             'propagate': False,
         },
         'queue_app': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'accounts': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'clinic_queue': {
             'handlers': ['console'],
             'level': 'DEBUG' if DEBUG else 'INFO',
             'propagate': False,
