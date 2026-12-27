@@ -344,7 +344,7 @@ class DoctorRegisterForm(UserCreationForm):
 
 
 class StrictPasswordResetForm(PasswordResetForm):
-    """Сброс пароля только для реально существующих активных аккаунтов в БД."""
+    """Сброс/установка пароля для всех реально существующих активных аккаунтов (включая Google)."""
 
     def clean_email(self):
         email = (self.cleaned_data.get('email') or '').strip().lower()
@@ -353,18 +353,16 @@ class StrictPasswordResetForm(PasswordResetForm):
             raise forms.ValidationError(
                 'Аккаунт с таким email не найден в системе. Проверьте адрес или зарегистрируйтесь.'
             )
-        active_users = [u for u in users if u.is_active]
-        if not active_users:
+        if not any(u.is_active for u in users):
             raise forms.ValidationError(
                 'Аккаунт с этим email ещё не активирован или заблокирован. '
                 'Подтвердите почту или обратитесь в поддержку.'
             )
-        if not any(u.has_usable_password() for u in active_users):
-            raise forms.ValidationError(
-                'Этот аккаунт зарегистрирован через Google. '
-                'Войдите с помощью кнопки «Продолжить с Google» на странице входа.'
-            )
         return email
+
+    def get_users(self, email):
+        """Возвращает активных пользователей с этим email, включая вошедших через Google."""
+        return CustomUser.objects.filter(email__iexact=email, is_active=True)
 
     def send_mail(
         self,

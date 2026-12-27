@@ -245,6 +245,8 @@
             text-decoration: none;
             flex-shrink: 0;
             margin-left: auto;
+            padding: 0;
+            cursor: pointer;
         }
         .sidebar-logout-btn:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
 
@@ -817,13 +819,33 @@
         [data-theme="dark"] .admin-table td { border-color: var(--border) !important; color: #e2e8f0; }
         [data-theme="dark"] .doctor-table tbody tr:hover,
         [data-theme="dark"] .admin-table tbody tr:hover { background: rgba(255,255,255,0.03) !important; }
-        [data-theme="dark"] .bg-light { background-color: #16223b !important; color: #e2e8f0 !important; }
+        [data-theme="dark"] .bg-light,
+        [data-theme="dark"] .bg-white { background-color: #16223b !important; color: #e2e8f0 !important; }
         [data-theme="dark"] .form-control,
-        [data-theme="dark"] .form-select {
+        [data-theme="dark"] .form-select,
+        [data-theme="dark"] .search-input {
             background-color: #16223b !important;
             color: #f1f5f9 !important;
-            border-color: rgba(255,255,255,0.12) !important;
+            border-color: rgba(255,255,255,0.14) !important;
         }
+        [data-theme="dark"] .form-control::placeholder,
+        [data-theme="dark"] .search-input::placeholder { color: #94a3b8 !important; }
+        [data-theme="dark"] .form-label { color: #cbd5e1 !important; }
+        [data-theme="dark"] .form-text { color: #94a3b8 !important; }
+        [data-theme="dark"] .btn-doctor-outline,
+        [data-theme="dark"] .btn-admin-outline {
+            color: #5eead4;
+            border-color: rgba(94, 234, 212, 0.35);
+            background: rgba(20, 184, 166, 0.08);
+        }
+        [data-theme="dark"] .dropdown-menu {
+            background: #16223b;
+            border-color: rgba(255,255,255,0.12);
+        }
+        [data-theme="dark"] .dropdown-item { color: #e2e8f0; }
+        [data-theme="dark"] .dropdown-item:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+        [data-theme="dark"] .mini-bar { background: rgba(255,255,255,0.1); }
+        [data-theme="dark"] .btn-close { filter: invert(1); }
         .text-primary { color: var(--accent) !important; }
         .border-primary { border-color: var(--accent) !important; }
         .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
@@ -915,9 +937,9 @@
                 <div class="sidebar-user-name" title="{{ user.get_full_name }}">{{ user.get_full_name }}</div>
                 <div class="sidebar-user-role">{{ user.specialist_profile.service.name|default:"Врач" }}</div>
             </div>
-            <form method="post" action="{% url 'logout' %}" style="margin:0; display:inline;">
+            <form method="post" action="{% url 'logout' %}" style="margin:0; display:inline-flex;">
                 {% csrf_token %}
-                <button type="submit" class="sidebar-logout-btn" title="Выйти" aria-label="Выйти" style="border:none; cursor:pointer;">
+                <button type="submit" class="sidebar-logout-btn" title="Выйти" aria-label="Выйти">
                     <i class="bi bi-box-arrow-right"></i>
                 </button>
             </form>

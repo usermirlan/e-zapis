@@ -90,29 +90,63 @@
     .action-dropdown-menu .dropdown-item.text-danger:hover {
         background: rgba(239, 68, 68, 0.08);
     }
+    .role-tab-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.1rem 0.48rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: rgba(15, 23, 42, 0.08);
+        color: inherit;
+    }
+    .btn-admin-primary .role-tab-count {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+    [data-theme="dark"] .user-name-text {
+        color: #f1f5f9;
+    }
+    [data-theme="dark"] .user-handle-badge {
+        color: #5eead4;
+        background: rgba(20, 184, 166, 0.16);
+    }
+    [data-theme="dark"] .action-dropdown-menu {
+        background: #16223b;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="dark"] .action-dropdown-menu .dropdown-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+    [data-theme="dark"] .role-tab-count {
+        background: rgba(255, 255, 255, 0.14);
+        color: #f1f5f9;
+    }
 </style>
 
 <!-- Role filter tabs -->
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a href="{% url 'admin_users' %}?role=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
        class="btn-admin {% if role_filter == 'all' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
-        Все <span class="badge bg-light text-dark ms-1">{{ counts.all }}</span>
+        Все <span class="role-tab-count">{{ counts.all }}</span>
     </a>
     <a href="{% url 'admin_users' %}?role=patient{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
        class="btn-admin {% if role_filter == 'patient' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
-        Пациенты <span class="badge bg-light text-dark ms-1">{{ counts.patient }}</span>
+        Пациенты <span class="role-tab-count">{{ counts.patient }}</span>
     </a>
     <a href="{% url 'admin_users' %}?role=doctor{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
        class="btn-admin {% if role_filter == 'doctor' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
-        Врачи <span class="badge bg-light text-dark ms-1">{{ counts.doctor }}</span>
+        Врачи <span class="role-tab-count">{{ counts.doctor }}</span>
     </a>
     <a href="{% url 'admin_users' %}?role=admin{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
        class="btn-admin {% if role_filter == 'admin' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
-        Админы <span class="badge bg-light text-dark ms-1">{{ counts.admin }}</span>
+        Админы <span class="role-tab-count">{{ counts.admin }}</span>
     </a>
     <a href="{% url 'admin_users' %}?role=inactive{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
        class="btn-admin {% if role_filter == 'inactive' %}btn-admin-primary{% else %}btn-admin-outline{% endif %}" style="text-decoration:none; font-size:0.82rem;">
-        Неактивные <span class="badge bg-light text-dark ms-1">{{ counts.inactive }}</span>
+        Неактивные <span class="role-tab-count">{{ counts.inactive }}</span>
     </a>
 </div>
 

@@ -1287,7 +1287,7 @@
         </div>
         <form method="post" action="{% url 'logout' %}" style="margin:0; display:inline-flex;">
           {% csrf_token %}
-          <button type="submit" class="mz-user-logout" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" style="border:none; cursor:pointer;">
+          <button type="submit" class="mz-user-logout" title="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" aria-label="{% if request.LANGUAGE_CODE == 'ky' %}Чыгуу{% else %}Выйти{% endif %}" style="cursor:pointer;">
             <i class="bi bi-box-arrow-right"></i>
           </button>
         </form>

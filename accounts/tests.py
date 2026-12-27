@@ -184,12 +184,28 @@ class StrictPasswordResetTest(TestCase):
         self.assertContains(r, 'ещё не активирован')
         self.assertEqual(len(mail.outbox), 0)
 
-    def test_google_only_account_shows_hint(self):
+    def test_google_only_account_can_reset_and_set_password(self):
+        import re
         from django.core import mail
         r = self.client.post('/accounts/password_reset/', {'email': 'google@test.kg'})
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'Google')
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertRedirects(r, '/accounts/password_reset/done/')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['google@test.kg'])
+
+        # Проверяем полный цикл: переход по ссылке из письма и установка нового пароля
+        match = re.search(r'/accounts/reset/([^/\s]+)/([^/\s]+)/', mail.outbox[0].body)
+        self.assertIsNotNone(match)
+        confirm_url = match.group(0)
+        r_get = self.client.get(confirm_url, follow=True)
+        self.assertEqual(r_get.status_code, 200)
+        post_url = r_get.redirect_chain[-1][0]
+        r_post = self.client.post(post_url, {
+            'new_password1': 'NewGooglePass123!',
+            'new_password2': 'NewGooglePass123!',
+        })
+        self.assertRedirects(r_post, '/accounts/reset/done/')
+        self.google_user.refresh_from_db()
+        self.assertTrue(self.google_user.check_password('NewGooglePass123!'))
 
     def test_existing_active_account_receives_email(self):
         from django.core import mail

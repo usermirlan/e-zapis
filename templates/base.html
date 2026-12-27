@@ -59,7 +59,11 @@
   /* Тёмная тема для элементов Bootstrap */
   body.dark-theme .text-dark { color: var(--text-main) !important; }
   body.dark-theme .bg-white, body.dark-theme .bg-light { background-color: var(--dark2) !important; }
+  body.dark-theme .form-control, body.dark-theme .form-select { background-color: var(--dark3); color: var(--text-main); border-color: var(--border); }
   body.dark-theme .form-control::placeholder { color: var(--text-light); }
+  body.dark-theme .form-label { color: var(--text-main); }
+  body.dark-theme .alert-danger { background: rgba(244,63,94,0.16); color: #fda4af; border-color: rgba(244,63,94,0.32); }
+  body.dark-theme .invalid-feedback { color: #fda4af; }
   body.dark-theme .btn-close { filter: invert(1); }
 </style>
 {% endblock %}
